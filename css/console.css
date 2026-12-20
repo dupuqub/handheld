@@ -315,11 +315,11 @@ img { -webkit-user-drag: none; }
   container-type: inline-size;
   mask: none;
   background: none;
-  color: white;
-  opacity: 1;
+  color: var(--label-color, #fafaf8);
 }
 .device:not(.customizing) .control-label[data-key]::after {
   content: attr(data-key);
+  white-space: nowrap;
   position: absolute;
   inset: 0;
   display: grid;
@@ -331,8 +331,8 @@ img { -webkit-user-drag: none; }
 [data-control="r"] .control-label[data-key]::after { margin-left: 35%; }
 
 .keyboard-row {
-  display: grid;
-  grid-template-columns: 1fr 28%;
+  display: flex;
+  --remap-width: 23%;
   align-items: stretch;
   padding: 1cqmin;
   border-radius: 2cqmin;
@@ -340,8 +340,15 @@ img { -webkit-user-drag: none; }
 }
 .keyboard-row:has(.chosen) { background: #ffdb79; }
 .keyboard-row button { margin: 0; padding: 1cqmin; background: transparent; }
+/* Balance the space occupied by REMAP without shrinking the touch target. */
+.keyboard-row button:first-child {
+  flex: 1;
+  padding-inline: var(--remap-width) 0;
+}
 .keyboard-row button[aria-pressed]::after { left: 6%; right: auto; }
 .keyboard-row button:last-child {
+  width: var(--remap-width);
+  padding-inline: 0;
   background: #14232b;
   color: #ffdb79;
   font-size: .78em;

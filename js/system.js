@@ -49,7 +49,7 @@ export function createSystem(dev, cartridge) {
       const key = keys[action];
       const text = keyLabels.get(key) ?? key.toUpperCase();
       el.dataset.symbol = text;
-      const short = key === 'shiftleft' ? '⇧E' : key === 'shiftright' ? '⇧D' : text;
+      const short = key === 'shiftleft' ? '⇧ Esq' : key === 'shiftright' ? '⇧ Dir' : text;
       label.dataset.key = short;
       const size = GAMEPAD_FACE.includes(action) ? 48 : action === 'l' || action === 'r' ? 22 : 16;
       label.style.setProperty('--key-size', Math.min(size, 80 / short.length) + 'cqw');
