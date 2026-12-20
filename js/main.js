@@ -1,3 +1,4 @@
+import { createSystem } from './system.js';
 // main.js: boots the console. Reads the art layout, builds the device once,
 // keeps it fitted to the phone in the right orientation, and connects the
 // controls, the customization mode and the cartridge on the screen.
@@ -104,7 +105,9 @@ const cartridge = createCartridge(dev.screen, games[0].path, {
   onKey: (key, down) => input.key(key, down),
 });
 
-const input = createInput(dev, (type, a, b) => {
+const system = createSystem(dev, cartridge);
+const input = createInput(dev, system, (type, a, b) => {
+  if (system.handle(type, a, input.state)) return;
   cartridge.send(type === 'analog' ? { type, x: a, y: b } : { type, button: a });
 });
 

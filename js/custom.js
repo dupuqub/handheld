@@ -130,6 +130,7 @@ export function createCustomizer({ dev, settings, analogCaps, onOpen, onClose, o
   }
 
   function openPanel() {
+    if (dev.device.classList.contains("in-system")) return;
     holdTimer = null;
     open = true;
     panel.hidden = false;

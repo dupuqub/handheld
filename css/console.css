@@ -183,3 +183,31 @@ img { -webkit-user-drag: none; }
 .pressed .gloss { transform: scale(.94); }
 .wireframe .pressed .cap { background: rgb(255 255 255 / .3); }
 .wireframe .style canvas { border-radius: 50%; outline: 1px solid rgb(255 255 255 / .4); }
+
+.system-menu {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  padding: 5cqmin 7cqmin;
+  background: #14232b;
+  color: #fff5dd;
+  font: 600 clamp(13px, 5cqmin, 22px)/1.2 system-ui;
+  text-align: center;
+}
+.system-menu strong { display: block; margin: 2cqmin 0 4cqmin; }
+.system-menu button {
+  display: block;
+  width: 100%;
+  margin: 1.5cqmin 0;
+  padding: 2cqmin;
+  min-height: 36px;
+  border: 0;
+  border-radius: 2cqmin;
+  background: #30454d;
+  color: inherit;
+  font: inherit;
+}
+.system-menu small { display: block; font-weight: 400; }
+.system-menu .chosen { background: #ffdb79; color: #14232b; }

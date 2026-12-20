@@ -7,10 +7,6 @@
 // it leaves the stick.
 
 const BUTTONS = ['a', 'b', 'c', 'd', 'l', 'r', 'select', 'start'];
-// Keyboard: each button on the key with its own letter, so nothing depends on
-// how the face buttons are arranged on the device.
-const BUTTON_KEYS = { a: 'a', b: 'b', c: 'c', d: 'd', l: 'l', r: 'r', enter: 'start', shift: 'select' };
-const MOVE_KEYS = { arrowup: 'up', arrowdown: 'down', arrowleft: 'left', arrowright: 'right' };
 const DIRECTION_ON = 0.5;    // tilt that presses a direction...
 const DIRECTION_OFF = 0.35;  // ...and the tilt that lets go of it: the gap stops flicker at the edge
 const CAP_TRAVEL = 18;       // how far the cap moves at full tilt, in % of its own size
@@ -21,12 +17,16 @@ export function buzz(ms) {
   if (navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(ms);
 }
 
-export function createInput(dev, emit) {
+export function createInput(dev, system, emit) {
   const state = { x: 0, y: 0 };
   for (const name of [...BUTTONS, 'up', 'down', 'left', 'right']) state[name] = false;
   const holders = Object.fromEntries(BUTTONS.map((button) => [button, new Set()]));   // fingers and keys on each button
   const fingers = new Map();   // pointerId -> the button under that finger (null when on none)
   const moveKeys = new Set();
+  const pressedKeys = new Map();
+  const padButtons = new Map();
+  let padX = 0;
+  let padY = 0;
   const analog = dev.controls.analog;
   let analogFinger = null;
   let analogCenter = { x: 0, y: 0 };
@@ -93,7 +93,7 @@ export function createInput(dev, emit) {
   function releaseAnalog() {
     analogFinger = null;
     analog.el.classList.remove('held');
-    setAnalog(0, 0);
+    updateStick();
   }
 
   function setAnalog(x, y) {
@@ -128,22 +128,61 @@ export function createInput(dev, emit) {
   analog.hit.addEventListener('lostpointercapture', endFinger);
 
   // Keyboard: on desktop, and keys typed inside a cartridge (it forwards them here).
+  function updateStick() {
+    if (analogFinger !== null) return;
+    const x = Number(moveKeys.has('right')) - Number(moveKeys.has('left'));
+    const y = Number(moveKeys.has('down')) - Number(moveKeys.has('up'));
+    setAnalog(x || padX, y || padY);
+  }
+
   function key(name, down) {
     name = name.toLowerCase();
-    if (down && !enabled) return false;
-    if (BUTTON_KEYS[name]) {
-      hold(BUTTON_KEYS[name], `key:${name}`, down);
-      return true;
+    if (!enabled) return false;
+    if (down && system.intercept(name)) return true;
+    const action = down ? system.actionFor(name) : pressedKeys.get(name);
+    if (!action) return false;
+    if (down) pressedKeys.set(name, action);
+    else pressedKeys.delete(name);
+    if (BUTTONS.includes(action)) hold(action, `key:${name}`, down);
+    else {
+      if (down) moveKeys.add(action);
+      else moveKeys.delete(action);
+      updateStick();
     }
-    if (MOVE_KEYS[name]) {
-      if (down) moveKeys.add(name);
-      else moveKeys.delete(name);
-      const held = (direction) => [...moveKeys].some((k) => MOVE_KEYS[k] === direction);
-      setAnalog(Number(held('right')) - Number(held('left')), Number(held('down')) - Number(held('up')));
-      return true;
-    }
-    return false;
+    return true;
   }
+
+  function pollGamepad() {
+    requestAnimationFrame(pollGamepad);
+    if (!enabled || document.hidden || !document.hasFocus()) return;
+    const pad = Array.from(navigator.getGamepads()).find(p => p?.mapping === 'standard');
+    const pressed = i => Boolean(pad?.buttons[i]?.pressed);
+    const mapping = [...system.face, 'l', 'r', null, null, 'select', 'start'];
+    // Keep each binding until release, even if the player changes profile.
+    mapping.forEach((button, i) => {
+      if (!button || pressed(i) === padButtons.has(i)) return;
+      if (pressed(i)) {
+        padButtons.set(i, button);
+        hold(button, 'pad:' + i, true);
+      } else {
+        hold(padButtons.get(i), 'pad:' + i, false);
+        padButtons.delete(i);
+      }
+    });
+    const axis = i => {
+      const value = pad?.axes[i] || 0;
+      return Math.abs(value) < 0.18 ? 0 : value;
+    };
+    const x = Number(pressed(15)) - Number(pressed(14)) || axis(0);
+    const y = Number(pressed(13)) - Number(pressed(12)) || axis(1);
+    if (x !== padX || y !== padY) {
+      padX = x;
+      padY = y;
+      updateStick();
+    }
+  }
+  if (navigator.getGamepads) requestAnimationFrame(pollGamepad);
+
   addEventListener('keydown', (e) => {
     if (!e.repeat && key(e.key, true)) e.preventDefault();
   });
@@ -156,6 +195,9 @@ export function createInput(dev, emit) {
   function releaseAll() {
     for (const id of [...fingers.keys()]) endFinger({ pointerId: id });
     for (const button of BUTTONS) for (const holder of [...holders[button]]) hold(button, holder, false);
+    pressedKeys.clear();
+    padButtons.clear();
+    padX = padY = 0;
     moveKeys.clear();
     if (analogFinger !== null) releaseAnalog();
     else setAnalog(0, 0);
