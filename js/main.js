@@ -70,6 +70,23 @@ async function paint(withBody) {
       ctx.drawImage(dev.source, 724, 10, 145, 79, 724, 10, 145, 79);
       ctx.drawImage(dev.source, 724, 89, 60, 171, 724, 89, 60, 171);
       ctx.restore();
+
+      // Feather the horizontal cut below R into the same tinted side wall.
+      // The fade follows the raised rim, leaving the curved highlight intact.
+      const wall = ctx.getImageData(2750, 387, 95, 87);
+      const pixels = wall.data;
+      for (let x = 2750; x < 2845; x++) {
+        const start = 399 - Math.max(0, x - 2800) * .25;
+        for (let y = Math.ceil(start); y < 429; y++) {
+          const blend = Math.min(1, (x - 2750) / 38, (y - start) / (419 - start), (429 - y) / 6);
+          const weight = blend * blend * (3 - 2 * blend);
+          const offset = ((y - 387) * wall.width + x - 2750) * 4;
+          for (let i = offset; i < offset + 3; i++) {
+            pixels[i] += weight * (pixels[i + 45 * wall.width * 4] - pixels[i]);
+          }
+        }
+      }
+      ctx.putImageData(wall, 2750, 387, 0, 0, 95, 42);
     }
     dev.source.getContext('2d').drawImage(model.fixed, 0, 0);
     drawShell(dev);
