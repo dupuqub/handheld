@@ -87,7 +87,7 @@ img { -webkit-user-drag: none; }
   filter: saturate(var(--saturation, 1)) brightness(.9) drop-shadow(calc(var(--u) * .1) calc(var(--u) * .2) calc(var(--u) * .3) rgb(0 0 0 / .3));
 }
 .analog .cap {
-  filter: drop-shadow(calc(var(--u) * .5) calc(var(--u) * 1) calc(var(--u) * 1.2) rgb(0 0 0 / .35));
+  filter: drop-shadow(0 calc(var(--u) * .45) calc(var(--u) * 1.2) rgb(0 0 0 / .35));
   transition: transform 120ms ease-out;   /* springs back to the centre when let go */
 }
 .analog.held .cap { transition: none; }   /* follows the thumb with no lag */
