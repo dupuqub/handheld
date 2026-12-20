@@ -325,7 +325,13 @@ img { -webkit-user-drag: none; }
   display: grid;
   place-items: center;
   font: 800 var(--key-size)/1 system-ui, sans-serif;
-  text-shadow: 0 1px 2px #000b, 0 0 3px #0008;
+  text-shadow: 0 -.055em .04em #060608bb, 0 .065em .035em #ffffff9c;
+}
+
+/* Match the recessed L/R lettering on the dark shoulder caps. */
+.device:not(.customizing) .triangle .control-label[data-key]::after {
+  color: #595758;
+  text-shadow: 0 -.065em .04em #060608, 0 .075em .045em #aaa7a8;
 }
 [data-control="l"] .control-label[data-key]::after { margin-right: 35%; }
 [data-control="r"] .control-label[data-key]::after { margin-left: 35%; }
