@@ -371,7 +371,7 @@ img { -webkit-user-drag: none; }
 }
 .keyboard-row button:last-child.chosen { background: #ffdb79; color: #14232b; }
 
-/* Boot screen (js/splash.js): the logo fades in, stays, fades out; 3 s in all. */
+/* Boot screen (js/splash.js): black screen; the script fades the logo in and out. */
 .splash {
   position: absolute;
   inset: 0;
@@ -381,14 +381,12 @@ img { -webkit-user-drag: none; }
   background: #000;
   pointer-events: none;
 }
-.splash-logo { display: grid; width: 72%; opacity: 0; animation: splash 3s ease-in-out forwards; }
-.splash .wordmark { filter: invert(1); }   /* dark wordmark → light on the black screen */
+.splash-logo { display: grid; width: 72%; opacity: 0; }
+.splash-logo.fading { animation: splash 3s ease-in-out forwards; }
 @keyframes splash {
   0% { opacity: 0; }
   30% { opacity: 1; }
   70% { opacity: 1; }
   100% { opacity: 0; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .splash-logo { animation: none; opacity: 1; }
-}
+.splash .wordmark { filter: invert(1); }   /* dark wordmark → light on the black screen */

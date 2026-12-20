@@ -77,6 +77,11 @@ async function paint(withBody) {
   tint(dev.controls.analog.cap, analogCaps[settings.analog], settings.colors[settings.analog]);
 }
 
+// Resolves once the device is painted the first time (or found to have no art): the boot
+// screen waits for it, so its fade runs on a quiet phone instead of during the painting.
+let firstPaintDone;
+const firstPaint = new Promise((resolve) => { firstPaintDone = resolve; });
+
 // The model follows how the phone is held; the device fills as much of it as it can.
 let orientation = null;
 function update() {
@@ -84,7 +89,7 @@ function update() {
   if (o !== orientation) {
     orientation = o;
     dev.device.dataset.orientation = o;
-    paint(true);
+    paint(true).finally(firstPaintDone);
   }
   fitDevice(dev, stage, layout[o]);
 }
@@ -116,7 +121,7 @@ const input = createInput(dev, system, (type, a, b) => {
 
 // Boot screen on every start: no input until it ends, then the cartridge runs.
 input.setEnabled(false);
-showSplash(dev.screen, LAYERS + 'logo.png').then(() => {
+showSplash(dev.screen, LAYERS + 'logo.png', firstPaint).then(() => {
   booting = false;
   input.setEnabled(true);
   if (cartridgeReady && !system.paused) cartridge.send({ type: 'resume' });

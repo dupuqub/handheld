@@ -1,11 +1,12 @@
 // splash.js: the boot screen. On every start the POKETO logo fades in and out on the
-// console's screen (3 s, see .splash in console.css) while the cartridge loads behind it.
-// The logo is the same as on the plastic: the wordmark (lightened for the black screen)
-// and the four dots, which keep the stock colours.
+// console's screen (3 s) while the cartridge loads behind it. The screen goes black at
+// once; the fade starts only when `ready` resolves (the device is painted) and the logo
+// image is decoded, so a busy phone can't swallow it. The logo is the same as on the
+// plastic: the wordmark (lightened for the black screen) and the four stock-colour dots.
 
 const DURATION = 3000;
 
-export function showSplash(screen, logoSrc) {
+export function showSplash(screen, logoSrc, ready = Promise.resolve()) {
   return new Promise((resolve) => {
     const splash = document.createElement('div');
     splash.className = 'splash';
@@ -34,7 +35,16 @@ export function showSplash(screen, logoSrc) {
       splash.remove();
       resolve();
     }
-    logo.addEventListener('animationend', finish);
-    setTimeout(finish, DURATION + 300);   // also ends it when animations are off
+    // A short breath after painting, so the first frames of the fade are not dropped.
+    const settle = () => new Promise((next) => setTimeout(next, 150));
+    Promise.all([ready, wordmark.decode().catch(() => {})])
+      .then(settle)
+      .then(() => {
+        // A plain opacity fade (.fading in console.css), kept even when the phone asks for
+        // reduced motion (developer mode often switches animations off): nothing moves.
+        logo.addEventListener('animationend', finish);
+        logo.classList.add('fading');
+        setTimeout(finish, DURATION + 2000);   // never let the boot screen stay up
+      });
   });
 }
