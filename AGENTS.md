@@ -11,8 +11,7 @@ localStorage under `handheld-settings-v1` (checked on load: bad values fall back
 
 ## Decided with the user (2026-12-19) — keep these
 - **Mobile first.** Vertical model (portrait) and horizontal model (landscape), chosen from
-  how the phone is held. The art is 20:9 and high resolution; black fills whatever the
-  phone's shape leaves over.
+  how the phone is held. The shell fills the viewport. Adapt the 20:9 art through the display and plain plastic while keeping controls aligned.
 - **The art is bitmap, made by an image generator** with `art/PROMPT-MASTER.md`, in two
   stages: mocks first, the user approves (replies "APROVADO"), then the layers.
   Do not draw the device by code (no SVG/CSS/canvas-drawn device art) and do not make
@@ -79,7 +78,7 @@ at phone sizes.
 ## How to test
 - Serve the repo root (`python3 -m http.server`) and open it at phone sizes, portrait
   (e.g. 390×844) and landscape (844×390), and on desktop. No console errors.
-- Check: the device fills the screen with black around it; turning swaps the model and
+- Check: the device fills the screen without black bars; turning swaps the model and
   the cartridge keeps running; the analog moves and springs back; buttons press; holding
   the plastic opens customization; colours and style stay after a reload.
 

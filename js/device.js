@@ -18,9 +18,7 @@ export function buildDevice(stage) {
   const device = make('div', 'device');
   const screen = make('div', 'screen');
   const plastic = make('canvas', 'layer body-plastic');
-  const fixed = make('img', 'layer body-fixed');
-  fixed.alt = '';
-  fixed.draggable = false;
+  const source = document.createElement('canvas');
   // The logo sits on its plate in the plastic, never coloured (layout.json "logo" rect).
   const logo = make('div', 'logo');
   const wordmark = make('img', 'wordmark');
@@ -31,7 +29,7 @@ export function buildDevice(stage) {
   for (const action of 'cbda') mark.append(make('span', action));
   logo.append(wordmark, mark);
   logo.hidden = true;
-  device.append(screen, plastic, fixed, logo);
+  device.append(screen, plastic, logo);
 
   const controls = {};
   for (const name of ['analog', ...CAPS]) {
@@ -56,7 +54,7 @@ export function buildDevice(stage) {
     controls[name] = { el, cap, gloss, hit };
   }
   stage.append(device);
-  return { device, screen, plastic, fixed, logo, wordmark, controls };
+  return { device, screen, plastic, source, logo, wordmark, controls };
 }
 
 // spec: one orientation of layout.json. x and y (the centre of a part) are fractions
@@ -93,11 +91,56 @@ export function placeDevice(dev, spec) {
   dev.controls.analog.hit.style.inset = percent(-((a.well * 1.1) / a.w - 1) / 2);
 }
 
-export function fitDevice(dev, stage, [width, height]) {
-  const scale = Math.min(stage.clientWidth / width, stage.clientHeight / height);
-  dev.device.style.width = `${width * scale}px`;
-  dev.device.style.height = `${height * scale}px`;
-  dev.device.style.setProperty('--u', `${(Math.min(width, height) * scale) / 100}px`);
+// Trim transparent margins. Only stretch a strip through the display and plain
+// plastic, so the wells, buttons and printed logo keep their original proportions.
+export function fitDevice(dev, stage, spec) {
+  const [w, h] = spec.size;
+  const landscape = w > h;
+  const [left, top, right, bottom] = landscape ? [35, 37, 35, 44] : [30, 28, 30, 27];
+  const width = w - left - right;
+  const height = h - top - bottom;
+  // Bound backing-store allocation for unusually narrow windows. Leave room
+  // for the menu even in a nearly square portrait viewport.
+  const aspect = stage.clientWidth / stage.clientHeight;
+  const ratio = landscape ? Math.min(4, Math.max(1, aspect)) : Math.min(.73, Math.max(.25, aspect));
+  const across = landscape && ratio > width / height;
+  const delta = Math.round(across ? height * ratio - width : width / ratio - height);
+  const [start, end] = across ? [1110, 1130] : landscape ? [940, 960] : [220, 1490];
+  const dw = width + (across ? delta : 0);
+  const dh = height + (across ? 0 : delta);
+  const unit = 1296 / dw;
+  const x = value => (value * w - left + (across && value * w >= end ? delta : 0)) / dw;
+  const y = value => (value * h - top + (!across && value * h >= end ? delta : 0)) / dh;
+  const rect = r => ({
+    x: x(r.x), y: y(r.y), w: x(r.x + r.w) - x(r.x), h: y(r.y + r.h) - y(r.y),
+  });
+  const layout = { size: [dw, dh], screen: rect(spec.screen), logo: rect(spec.logo) };
+  for (const key of Object.keys(dev.controls)) {
+    const part = spec[key];
+    layout[key] = { ...part, x: x(part.x), y: y(part.y), w: part.w * 1296 / Math.min(dw, dh) };
+  }
+  dev.device.style.setProperty('--u', stage.clientWidth * unit / 100 + 'px');
+  placeDevice(dev, layout);
+  dev.slices = { sourceWidth: w, across, start, end, delta, left, top, dw, dh, width, height };
+  drawShell(dev);
+}
+
+export function drawShell(dev) {
+  if (!dev.slices || dev.source.width !== dev.slices.sourceWidth) return;
+  const { across, start, end, delta, left, top, dw, dh, width, height } = dev.slices;
+  const canvas = dev.plastic;
+  canvas.width = dw;
+  canvas.height = dh;
+  const ctx = canvas.getContext('2d');
+  const offset = across ? left : top;
+  const length = across ? width : height;
+  function strip(from, size, to, span) {
+    if (across) ctx.drawImage(dev.source, from, top, size, height, to, 0, span, dh);
+    else ctx.drawImage(dev.source, left, from, width, size, 0, to, dw, span);
+  }
+  strip(offset, start - offset, 0, start - offset);
+  strip(start, end - start, start - offset, end - start + delta);
+  strip(end, offset + length - end, end - offset + delta, offset + length - end);
 }
 
 function make(tag, className) {

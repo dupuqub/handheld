@@ -9,6 +9,10 @@ O POKETO é instalável pelo navegador em /handheld/. Os ícones padrão e adapt
 
 Em Start → Configurações → QR Code, art/icons/qr.svg aponta para https://dupuqub.github.io/handheld/ e funciona offline. B volta à opção QR Code.
 
+## Ajuste da carenagem
+
+Em js/device.js, fitDevice remove as bordas transparentes e adapta uma faixa da carenagem à tela. Se a arte mudar, confira os recortes em retrato e paisagem. No menu, js/input.js captura o ponteiro até soltar para a troca do Switch não acionar B sob o dedo. Durante o jogo continua possível deslizar entre botões.
+
 ## Retomada dos controles · 20/12/2026
 
 Start ou Enter pausa o cartucho e abre o menu do sistema. Em Configurações, Teclado permite remapear teclas e Gamepad muda a arte e o mapeamento. O perfil padrão é POKETO. Xbox, PlayStation e Switch usam a prancha art/layers/gamepads.png. A escolha fica em poketo-controls-v1.

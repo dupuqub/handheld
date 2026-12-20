@@ -60,7 +60,9 @@ export function createInput(dev, system, emit) {
       e.preventDefault();
       // Touch keeps sending a finger's events to the first thing it touched;
       // letting go of it lets the finger roll onto a neighbour button.
-      if (hit.hasPointerCapture(e.pointerId)) hit.releasePointerCapture(e.pointerId);
+      // A profile swap can move B under the finger that just pressed A.
+      if (dev.device.classList.contains('in-system')) hit.setPointerCapture(e.pointerId);
+      else if (hit.hasPointerCapture(e.pointerId)) hit.releasePointerCapture(e.pointerId);
       setFinger(e.pointerId, button);
     });
     hit.addEventListener('pointerenter', (e) => {

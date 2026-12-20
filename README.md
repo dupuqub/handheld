@@ -12,7 +12,7 @@ Static site for GitHub Pages: plain HTML, CSS and JavaScript, no build step.
 Settings are saved in the browser (localStorage).
 
 - **Two models**, picked from how the phone is held: vertical (portrait) and
-  horizontal (landscape). The art is 20:9; black fills the rest of the screen.
+  horizontal (landscape). The 20:9 shell adapts to the viewport in both orientations.
 - **Art in layers**, bitmap, made by an image generator from
   [`art/PROMPT-MASTER.md`](art/PROMPT-MASTER.md): one body per model, each of
   its buttons cut where it sits, and two analog caps. Nothing is written in the

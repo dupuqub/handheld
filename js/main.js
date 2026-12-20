@@ -6,7 +6,7 @@ import { createSystem } from './system.js';
 // an image generator, see art/README.md): this code only places, paints and
 // moves those layers.
 
-import { buildDevice, placeDevice, fitDevice, CAPS } from './device.js';
+import { buildDevice, drawShell, fitDevice, CAPS } from './device.js';
 import { loadImage, tint, placeWells } from './art.js';
 import { createInput } from './input.js';
 import { loadSettings, saveSettings, createCustomizer } from './custom.js';
@@ -58,20 +58,21 @@ async function paint(withBody) {
   dev.device.classList.toggle('wireframe', !model);   // no art (yet): only the touch areas show
   if (!model) return;
   if (withBody) {
-    tint(dev.plastic, model.plastic, settings.colors.plastic);
-    placeWells(dev.plastic, layout[o]);
-    if (o === "h" && dev.plastic.width === 2880) {
+    tint(dev.source, model.plastic, settings.colors.plastic);
+    placeWells(dev.source, layout[o]);
+    if (o === "h" && dev.source.width === 2880) {
       // Reuse the clean left bezel around the screen axis (x = 1441.5).
       // Stay outside the transparent display and below the shell edge.
-      const ctx = dev.plastic.getContext("2d");
+      const ctx = dev.source.getContext("2d");
       ctx.save();
       ctx.translate(2883, 0);
       ctx.scale(-1, 1);
-      ctx.drawImage(dev.plastic, 724, 10, 145, 79, 724, 10, 145, 79);
-      ctx.drawImage(dev.plastic, 724, 89, 60, 171, 724, 89, 60, 171);
+      ctx.drawImage(dev.source, 724, 10, 145, 79, 724, 10, 145, 79);
+      ctx.drawImage(dev.source, 724, 89, 60, 171, 724, 89, 60, 171);
       ctx.restore();
     }
-    dev.fixed.src = model.fixed.src;
+    dev.source.getContext('2d').drawImage(model.fixed, 0, 0);
+    drawShell(dev);
     dev.logo.hidden = !layout[o].logo;
   }
   for (const name of CAPS) {
@@ -90,10 +91,9 @@ function update() {
   if (o !== orientation) {
     orientation = o;
     dev.device.dataset.orientation = o;
-    placeDevice(dev, layout[o]);
     paint(true);
   }
-  fitDevice(dev, stage, layout[o].size);
+  fitDevice(dev, stage, layout[o]);
 }
 dev.wordmark.src = `${LAYERS}logo.png`;
 dev.wordmark.onerror = () => dev.logo.remove();   // no logo yet: the plate stays empty
