@@ -72,7 +72,10 @@ export function placeDevice(dev, spec) {
   }
 
   // Keep the artwork, hit area and logical action together when changing profiles.
-  const slots = dev.device.dataset.profile === 'PlayStation' ? { b: 'd', d: 'b' } : {};
+  const slots = {
+    PlayStation: { b: 'd', d: 'b' },
+    Xbox: { b: 'd', c: 'b', d: 'c' },
+  }[dev.device.dataset.profile] || {};
   for (const [name, control] of Object.entries(dev.controls)) {
     const p = spec[slots[name] || name];
     Object.assign(control.el.style, { left: percent(p.x), top: percent(p.y), width: percent((p.w * short) / width) });
