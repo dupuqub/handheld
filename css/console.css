@@ -329,3 +329,23 @@ img { -webkit-user-drag: none; }
 }
 [data-control="l"] .control-label[data-key]::after { margin-right: 35%; }
 [data-control="r"] .control-label[data-key]::after { margin-left: 35%; }
+
+.keyboard-row {
+  display: grid;
+  grid-template-columns: 1fr 28%;
+  align-items: stretch;
+  padding: 1cqmin;
+  border-radius: 2cqmin;
+  background: #30454d;
+}
+.keyboard-row:has(.chosen) { background: #ffdb79; }
+.keyboard-row button { margin: 0; padding: 1cqmin; background: transparent; }
+.keyboard-row button[aria-pressed]::after { left: 6%; right: auto; }
+.keyboard-row button:last-child {
+  background: #14232b;
+  color: #ffdb79;
+  font-size: .78em;
+  font-weight: 750;
+}
+.keyboard-row button:last-child.chosen { background: #ffdb79; color: #14232b; }
+.keyboard-row:has(:last-child.chosen) button:first-child { background: #30454d; }

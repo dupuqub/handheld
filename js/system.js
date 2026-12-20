@@ -9,10 +9,10 @@ const keyNames = { select: 'PAUSE', start: 'SYSTEM', up: 'Cima', down: 'Baixo', 
 // Symbols in Gamepad API order. Artwork never determines the input position.
 const profiles = {
   POKETO: ['A', 'B', 'D', 'C'],
-  Keyboard: [],
   Xbox: ['A', 'B', 'X', 'Y'],
   PlayStation: ['×', '○', '□', '△'],
   Switch: ['B', 'A', 'Y', 'X'],
+  Keyboard: [],
 };
 // Centres in gamepads.png, in the same physical order as the Gamepad API.
 const artwork = {
@@ -150,6 +150,7 @@ export function createSystem(dev, cartridge) {
       };
       list.append(button);
       rows.push(button);
+      return button;
     }
     if (page === 'home') {
       title.textContent = 'Poketo';
@@ -157,21 +158,28 @@ export function createSystem(dev, cartridge) {
       item(paused ? 'Voltar ao jogo pausado' : 'Continuar', close);
     } else if (page === 'settings') {
       title.textContent = 'Configurações';
-      item('Teclado', () => show('keys'));
       item('Gamepad', () => show('pad'));
       item('QR Code', () => show('qr'));
     } else if (page === 'pad') {
-      title.textContent = 'Escolha o perfil do seu controle';
+      title.textContent = 'Gamepad';
       for (const name of Object.keys(profiles)) {
         item(name === 'POKETO' ? 'Poketo' : name, () => {
           profile = name;
           save();
           show('pad', Object.keys(profiles).indexOf(name));
         });
-        rows.at(-1).setAttribute('aria-pressed', String(profile === name));
+        const option = rows.at(-1);
+        option.setAttribute('aria-pressed', String(profile === name));
+        if (name === 'Keyboard') {
+          const group = document.createElement('div');
+          group.className = 'keyboard-row';
+          const remap = item('REMAP', () => show('keys'));
+          group.append(option, remap);
+          list.append(group);
+        }
       }
     } else {
-      title.textContent = 'Teclado';
+      title.textContent = 'Keyboard · REMAP';
       for (const [action, key] of Object.entries(keys)) {
         const name = keyNames[action] || action.toUpperCase();
         item(name + ' · ' + (keyLabels.get(key) ?? key.toUpperCase()), () => {
@@ -206,7 +214,8 @@ export function createSystem(dev, cartridge) {
     if (capture) show('keys', Object.keys(keys).indexOf(capture));
     else if (page === 'home') close();
     else if (page === 'settings') show('home');
-    else show('settings', ['keys', 'pad', 'qr'].indexOf(page));
+    else if (page === 'keys') show('pad', Object.keys(profiles).length);
+    else show('settings', page === 'pad' ? 0 : 1);
   }
   function actionFor(key) {
     const exact = Object.keys(keys).find(action => keys[action] === key);
@@ -268,6 +277,11 @@ export function createSystem(dev, cartridge) {
       if (button === 'b') back();
       else if (page === 'qr') return true;
       else if (!capture && button === 'a') rows[selected].click();
+      else if (page === 'pad' && (button === 'left' || button === 'right') &&
+               rows[selected].parentElement.classList.contains('keyboard-row')) {
+        selected = rows.length - (button === 'left' ? 2 : 1);
+        highlight();
+      }
       else if (!capture && (button === 'down' || button === 'up')) {
         selected = (selected + (button === 'down' ? 1 : -1) + rows.length) % rows.length;
         highlight();
