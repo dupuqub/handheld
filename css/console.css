@@ -87,6 +87,8 @@ img { -webkit-user-drag: none; }
 [data-orientation="v"] .triangle .control-label { top: 14.5%; bottom: -14.5%; }
 .wireframe .control-label { display: none; }
 .button { --saturation: 1.1; }
+.button .cap { aspect-ratio: 1; }
+.button .hit { inset: -11.8%; }
 .pressed .control-label { transform: scale(.94); }
 .gloss { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: transform 50ms ease-out; }
 .pressed .gloss { transform: scale(.94); }

@@ -6,7 +6,7 @@
 // moves those layers.
 
 import { buildDevice, placeDevice, fitDevice, CAPS } from './device.js';
-import { loadImage, tint } from './art.js';
+import { loadImage, tint, placeWells } from './art.js';
 import { createInput } from './input.js';
 import { loadSettings, saveSettings, createCustomizer } from './custom.js';
 import { createCartridge } from './cartridge.js';
@@ -58,6 +58,7 @@ async function paint(withBody) {
   if (!model) return;
   if (withBody) {
     tint(dev.plastic, model.plastic, settings.colors.plastic);
+    placeWells(dev.plastic, layout[o]);
     if (o === "h" && dev.plastic.width === 2880) {
       // Reuse the clean left bezel around the screen axis (x = 1441.5).
       // Stay outside the transparent display and below the shell edge.
