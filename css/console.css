@@ -292,3 +292,11 @@ img { -webkit-user-drag: none; }
   border-radius: inherit;
   background: radial-gradient(circle closest-side, rgb(0 0 0 / .27) 63%, transparent 76%);
 }
+
+.menu-list.qr-view {
+  display: grid;
+  place-items: center;
+  padding: 2cqmin;
+  container-type: size;
+}
+.qr-view img { width: min(96cqmin, 370px); height: min(96cqmin, 370px); }

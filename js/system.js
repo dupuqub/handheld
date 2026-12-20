@@ -103,9 +103,18 @@ export function createSystem(dev, cartridge) {
     list.replaceChildren();
     list.scrollTop = 0;
     footer.replaceChildren();
+    rows = [];
+    list.classList.toggle('qr-view', page === 'qr');
+    if (page === 'qr') {
+      const code = document.createElement('img');
+      code.src = 'art/icons/qr.svg';
+      code.alt = 'Abrir POKETO em https://dupuqub.github.io/handheld/';
+      list.append(code);
+      shortcut('b', 'Voltar', back);
+      return;
+    }
     shortcut('a', 'Selecionar', () => rows[selected].click());
     shortcut('b', 'Voltar', back);
-    rows = [];
     const title = document.createElement('strong');
     list.append(title);
     function item(label, run) {
@@ -129,6 +138,7 @@ export function createSystem(dev, cartridge) {
       title.textContent = 'Configurações';
       item('Teclado', () => show('keys'));
       item('Gamepad', () => show('pad'));
+      item('QR Code', () => show('qr'));
     } else if (page === 'pad') {
       title.textContent = 'Escolha o perfil do seu controle';
       for (const name of Object.keys(profiles)) {
@@ -176,7 +186,7 @@ export function createSystem(dev, cartridge) {
     if (capture) show('keys', Object.keys(keys).indexOf(capture));
     else if (page === 'home') close();
     else if (page === 'settings') show('home');
-    else show('settings', Number(page === 'pad'));
+    else show('settings', ['keys', 'pad', 'qr'].indexOf(page));
   }
   function actionFor(key) {
     return Object.keys(keys).find(action => keys[action] === key);
@@ -214,6 +224,7 @@ export function createSystem(dev, cartridge) {
     if (panel.hidden) return false;
     if (type === 'press') {
       if (button === 'b') back();
+      else if (page === 'qr') return true;
       else if (!capture && button === 'a') rows[selected].click();
       else if (!capture && (button === 'down' || button === 'up')) {
         selected = (selected + (button === 'down' ? 1 : -1) + rows.length) % rows.length;

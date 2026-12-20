@@ -11,7 +11,7 @@ const layers = [
   ]),
 ];
 const files = [
-  './', 'index.html', 'manifest.webmanifest', 'css/console.css',
+  './', 'index.html', 'art/icons/qr.svg', 'manifest.webmanifest', 'css/console.css',
   'games/list.json', 'games/input-test/', 'games/input-test/index.html', 'sdk/handheld.js',
   ...['art', 'cartridge', 'custom', 'device', 'input', 'main', 'system'].map(name => 'js/' + name + '.js'),
   ...['192', '512', 'maskable'].map(name => 'art/icons/poketo-' + name + '.png'),
