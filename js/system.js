@@ -128,16 +128,13 @@ export function createSystem(dev, cartridge) {
       item('Gamepad', () => show('pad'));
     } else if (page === 'pad') {
       title.textContent = 'Qual perfil de gamepad você prefere?';
-      for (const [name, [map, labels]] of Object.entries(profiles)) {
+      for (const name of Object.keys(profiles)) {
         item((profile === name ? '✓ ' : '') + name, () => {
           profile = name;
           applyProfile();
           save();
           show('pad', Object.keys(profiles).indexOf(name));
         });
-        const detail = document.createElement('small');
-        detail.textContent = labels + '  →  ' + map.toUpperCase().split('').join(' ');
-        rows.at(-1).append(detail);
       }
     } else {
       title.textContent = 'Teclado';

@@ -206,7 +206,6 @@ img { -webkit-user-drag: none; }
   color: inherit;
   font: inherit;
 }
-.system-menu small { display: block; font-weight: 400; }
 .system-menu .chosen { background: #ffdb79; color: #14232b; }
 
 /* The profile artwork has its own light and ink. Keep the original cap for its shadow. */
