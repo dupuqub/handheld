@@ -68,7 +68,7 @@
       const spacing = (w * 0.42) / 4;
       ['a', 'b', 'c', 'd'].forEach((name, i) => {
         circle(w * 0.55 + spacing * (i + 0.5), h * 0.45, Math.min(unit * 1.1, spacing * 0.4));
-        fillOrOutline(name);
+        fillOrOutline(name, Handheld.positions[i + 1]);
       });
 
       pill(w * 0.41, h * 0.86, unit * 1.5, unit * 0.55);
@@ -113,8 +113,8 @@
       ctx.closePath();
     }
 
-    function fillOrOutline(button) {
-      if (Handheld.state[button]) {
+    function fillOrOutline(button, pressed = Handheld.state[button]) {
+      if (pressed) {
         ctx.fillStyle = colors[button];
         ctx.fill();
       } else {

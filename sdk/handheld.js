@@ -9,6 +9,8 @@
 //   Handheld.on('theme', (colors) => ...)      current colours of the plastic and buttons
 //   Handheld.state                             everything that is held right now
 (function () {
+  // Face positions 1–4 are physical. The first callback argument remains the logical action.
+  const positions = { 1: false, 2: false, 3: false, 4: false };
   const listeners = {};
   const state = {
     a: false, b: false, c: false, d: false, l: false, r: false, select: false, start: false,
@@ -25,7 +27,9 @@
     if (message.type === 'press' || message.type === 'release') {
       if (!(message.button in state)) return;
       state[message.button] = message.type === 'press';
-      emit(message.type, message.button);
+      const position = message.position ?? ({ a: 1, b: 2, c: 3, d: 4 })[message.button];
+      if (Object.hasOwn(positions, position)) positions[position] = state[message.button];
+      emit(message.type, message.button, position);
     } else if (message.type === 'analog') {
       state.x = Number(message.x) || 0;
       state.y = Number(message.y) || 0;
@@ -47,6 +51,7 @@
 
   window.Handheld = {
     state,
+    positions,
     on(type, listener) {
       (listeners[type] = listeners[type] || []).push(listener);
     },

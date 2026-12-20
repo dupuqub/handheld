@@ -108,7 +108,7 @@ const cartridge = createCartridge(dev.screen, games[0].path, {
 const system = createSystem(dev, cartridge);
 const input = createInput(dev, system, (type, a, b) => {
   if (system.handle(type, a, input.state)) return;
-  cartridge.send(type === 'analog' ? { type, x: a, y: b } : { type, button: a });
+  cartridge.send(type === 'analog' ? { type, x: a, y: b } : { type, button: a, position: b });
 });
 
 createCustomizer({

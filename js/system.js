@@ -1,16 +1,16 @@
-import { placeDevice } from './device.js';
+import { GAMEPAD_FACE, positions, wire } from './input.js';
 
 const defaults = {
   up: 'arrowup', down: 'arrowdown', left: 'arrowleft', right: 'arrowright',
   a: 'a', b: 'b', c: 'c', d: 'd', l: 'l', r: 'r', select: 'shift', start: 'enter',
 };
 const directions = { up: 'Cima', down: 'Baixo', left: 'Esquerda', right: 'Direita' };
-// Standard Gamepad API order: south, east, west, north.
+// Symbols in Gamepad API order. Artwork never determines the input position.
 const profiles = {
-  POKETO: ['abdc', '↓ → ← ↑'],
-  Xbox: ['abcd', 'A B X Y'],
-  PlayStation: ['abdc', '× ○ □ △'],
-  Switch: ['badc', 'B A Y X'],
+  POKETO: ['A', 'B', 'D', 'C'],
+  Xbox: ['A', 'B', 'X', 'Y'],
+  PlayStation: ['×', '○', '□', '△'],
+  Switch: ['B', 'A', 'Y', 'X'],
 };
 // Centres in gamepads.png, in the same physical order as the Gamepad API.
 const artwork = {
@@ -38,10 +38,9 @@ export function createSystem(dev, cartridge) {
 
   function applyProfile() {
     dev.device.dataset.profile = profile;
-    placeDevice(dev, dev.layout);
     const side = 218;
-    const [map, labels] = profiles[profile];
-    for (const [i, action] of [...map].entries()) {
+    const labels = profiles[profile];
+    for (const [i, action] of GAMEPAD_FACE.entries()) {
       const { el } = dev.controls[action];
       const centre = artwork[profile]?.[i];
       el.classList.toggle('profile-art', !!centre);
@@ -49,7 +48,7 @@ export function createSystem(dev, cartridge) {
         el.removeAttribute('data-symbol');
         continue;
       }
-      el.dataset.symbol = labels.split(' ')[i];
+      el.dataset.symbol = labels[i];
       const [x, y] = centre;
       el.style.setProperty('--face-x', ((x - side / 2) / (2172 - side)) * 100 + '%');
       el.style.setProperty('--face-y', ((y - side / 2) / (724 - side)) * 100 + '%');
@@ -72,7 +71,7 @@ export function createSystem(dev, cartridge) {
   panel.append(list, footer);
 
   function shortcut(action, text, run) {
-    const { el, cap } = dev.controls[action];
+    const { el, cap } = dev.controls[wire(profile, action)];
     const button = document.createElement('button');
     button.type = 'button';
     button.onclick = run;
@@ -211,7 +210,7 @@ export function createSystem(dev, cartridge) {
       else {
         // Clear the cartridge's held inputs before routing events to the menu.
         for (const [name, held] of Object.entries(state)) {
-          if (held === true && name !== 'start') cartridge.send({ type: 'release', button: name });
+          if (held === true && name !== 'start') cartridge.send({ type: 'release', button: wire(profile, name), position: positions[name] });
         }
         cartridge.send({ type: 'analog', x: 0, y: 0 });
         cartridge.send({ type: 'pause' });
@@ -233,5 +232,5 @@ export function createSystem(dev, cartridge) {
     }
     return true;
   }
-  return { handle, actionFor, intercept, get face() { return profiles[profile][0]; } };
+  return { handle, actionFor, intercept };
 }

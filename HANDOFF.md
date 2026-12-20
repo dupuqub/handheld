@@ -15,11 +15,20 @@ Em js/device.js, fitDevice remove as bordas transparentes e adapta uma faixa da 
 
 ## Retomada dos controles · 20/12/2026
 
-Start ou Enter pausa o cartucho e abre o menu do sistema. Em Configurações, Teclado permite remapear teclas e Gamepad muda a arte e o mapeamento. O perfil padrão é POKETO. Xbox, PlayStation e Switch usam a prancha art/layers/gamepads.png. A escolha fica em poketo-controls-v1.
+Start ou Enter pausa o cartucho e abre o menu do sistema. Em Configurações, Teclado permite remapear teclas e Gamepad muda a arte e a convenção de navegação do menu. O perfil padrão é POKETO. Xbox, PlayStation e Switch usam a prancha art/layers/gamepads.png. A escolha fica em poketo-controls-v1.
 
 O rodapé fixo do menu usa a arte do perfil ativo. A seleciona e B volta (× e ○ no PlayStation). Os atalhos aceitam clique e toque. Ao remapear uma tecla, só Cancelar permanece. O mouse destaca a linha sob o ponteiro.
 
-Em js/system.js, profiles descreve as ações na ordem física sul, leste, oeste, norte. applyProfile usa essa mesma ordem para associar a arte às ações. No POKETO, A verde inicia no canto inferior direito. Em sentido anti-horário seguem B vermelho, C amarelo e D azul. A marca usa a mesma ordem em CSS e preserva a tipografia de logo.png. O ponto indica o perfil ativo e a linha amarela acompanha o foco. No Switch, a fileira superior é X A e a inferior Y B. No Xbox, a fileira superior é Y B e a inferior X A. No PlayStation, placeDevice troca os encaixes de B e D para deixar ○ em cima à direita e □ embaixo à esquerda. A ação B continua sendo voltar. A personalização mostra as cores originais. O SDK continua enviando a, b, c e d.
+As luzes e as posições físicas são fixas em sentido anti-horário, começando embaixo à direita. Os índices padrão da Gamepad API chegam na ordem 1, 2, 4, 3. GAMEPAD_FACE em js/input.js converte esses índices uma única vez. A função wire em js/input.js troca os sinais A/B do Switch antes do menu e do cartucho.
+
+| Posição | SDK padrão | POKETO | Xbox | PlayStation | Switch |
+| --- | --- | --- | --- | --- | --- |
+| 1 inferior direita | a | A verde | A | × | B |
+| 2 superior direita | b | B vermelho | B | ○ | A |
+| 3 superior esquerda | c | C amarelo | Y | △ | X |
+| 4 inferior esquerda | d | D azul | X | □ | Y |
+
+Handheld.positions[1..4] indica as posições físicas. Handheld.state e o primeiro argumento de press/release indicam a ação lógica. O segundo argumento identifica a posição. No Switch, 1 envia b (voltar) e 2 envia a (selecionar), inclusive para jogos. As luzes continuam na ordem física.
 
 Testados no Chrome em 390×844, 844×390 e 1280×800 os quatro perfis e a persistência após recarga. Falta conferir os quatro botões e Start em controle físico, nas duas orientações. O cartucho input-test continua ativo.
 

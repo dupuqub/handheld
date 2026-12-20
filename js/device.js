@@ -75,13 +75,9 @@ export function placeDevice(dev, spec) {
     Object.assign(dev.logo.style, { left: percent(l.x), top: percent(l.y), width: percent(l.w), height: percent(l.h) });
   }
 
-  // Keep the artwork, hit area and logical action together when changing profiles.
-  const slots = {
-    POKETO: { b: 'd', d: 'b' },
-    PlayStation: { b: 'd', d: 'b' },
-    Xbox: { b: 'd', c: 'b', d: 'c' },
-    Switch: { a: 'd', b: 'a', d: 'b' },
-  }[dev.device.dataset.profile] || {};
+  // The source art uses different well names. Keep SDK positions 1–4 fixed
+  // counterclockwise from bottom right, regardless of the printed symbols.
+  const slots = { b: 'd', d: 'b' };
   for (const [name, control] of Object.entries(dev.controls)) {
     const p = spec[slots[name] || name];
     Object.assign(control.el.style, { left: percent(p.x), top: percent(p.y), width: percent((p.w * short) / width) });

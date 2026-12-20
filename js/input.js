@@ -6,6 +6,16 @@
 // one button onto the next, and the analog keeps following its finger even after
 // it leaves the stick.
 
+// Standard Gamepad API indices 0–3 are south, east, west, north (1, 2, 4, 3).
+export const GAMEPAD_FACE = ['a', 'b', 'd', 'c'];
+export const positions = { a: 1, b: 2, c: 3, d: 4 };
+
+// The Switch swaps two wires. The same swap maps an action back to its cap.
+export function wire(profile, key) {
+  if (profile === 'Switch' && (key === 'a' || key === 'b')) return key === 'a' ? 'b' : 'a';
+  return key;
+}
+
 const BUTTONS = ['a', 'b', 'c', 'd', 'l', 'r', 'select', 'start'];
 const DIRECTION_ON = 0.5;    // tilt that presses a direction...
 const DIRECTION_OFF = 0.35;  // ...and the tilt that lets go of it: the gap stops flicker at the edge
@@ -25,6 +35,7 @@ export function createInput(dev, system, emit) {
   const moveKeys = new Set();
   const pressedKeys = new Map();
   const padButtons = new Map();
+  const bindings = new Map();
   let padX = 0;
   let padY = 0;
   const analog = dev.controls.analog;
@@ -42,7 +53,11 @@ export function createInput(dev, system, emit) {
     state[button] = pressed;
     dev.controls[button].el.classList.toggle('pressed', pressed);
     if (pressed) buzz(8);
-    emit(pressed ? 'press' : 'release', button);
+    // Release the action bound on press, even if the profile changed meanwhile.
+    if (pressed) bindings.set(button, wire(dev.device.dataset.profile, button));
+    const action = bindings.get(button);
+    if (!pressed) bindings.delete(button);
+    emit(pressed ? 'press' : 'release', action, positions[button]);
   }
 
   function setFinger(id, button) {
@@ -60,7 +75,7 @@ export function createInput(dev, system, emit) {
       e.preventDefault();
       // Touch keeps sending a finger's events to the first thing it touched;
       // letting go of it lets the finger roll onto a neighbour button.
-      // A profile swap can move B under the finger that just pressed A.
+      // Keep a menu press on its original control until the pointer lifts.
       if (dev.device.classList.contains('in-system')) hit.setPointerCapture(e.pointerId);
       else if (hit.hasPointerCapture(e.pointerId)) hit.releasePointerCapture(e.pointerId);
       setFinger(e.pointerId, button);
@@ -159,7 +174,7 @@ export function createInput(dev, system, emit) {
     if (!enabled || document.hidden || !document.hasFocus()) return;
     const pad = Array.from(navigator.getGamepads()).find(p => p?.mapping === 'standard');
     const pressed = i => Boolean(pad?.buttons[i]?.pressed);
-    const mapping = [...system.face, 'l', 'r', null, null, 'select', 'start'];
+    const mapping = [...GAMEPAD_FACE, 'l', 'r', null, null, 'select', 'start'];
     // Keep each binding until release, even if the player changes profile.
     mapping.forEach((button, i) => {
       if (!button || pressed(i) === padButtons.has(i)) return;
