@@ -10,6 +10,12 @@ const profiles = {
   PlayStation: ['abdc', '× ○ □ △'],
   Switch: ['badc', 'B A Y X'],
 };
+// Centres in gamepads.png, in the same physical order as the Gamepad API.
+const artwork = {
+  Xbox: [[365, 544], [548, 356], [182, 356], [365, 173]],
+  PlayStation: [[1082, 546], [1268, 357], [900, 357], [1083, 171]],
+  Switch: [[1806, 546], [1990, 356], [1620, 356], [1805, 171]],
+};
 const storage = 'poketo-controls-v1';
 
 export function createSystem(dev, cartridge) {
@@ -27,6 +33,26 @@ export function createSystem(dev, cartridge) {
       for (const action of Object.keys(keys)) keys[action] = saved.keys[action];
     }
   } catch { /* Storage can be unavailable. */ }
+
+  function applyProfile() {
+    // Follow the current mapping without moving the touch targets or changing user colours.
+    const side = 218;
+    const [map, labels] = profiles[profile];
+    for (const [i, action] of [...map].entries()) {
+      const { el } = dev.controls[action];
+      const centre = artwork[profile]?.[i];
+      el.classList.toggle('profile-art', !!centre);
+      if (!centre) {
+        el.removeAttribute('data-symbol');
+        continue;
+      }
+      el.dataset.symbol = labels.split(' ')[i];
+      const [x, y] = centre;
+      el.style.setProperty('--face-x', ((x - side / 2) / (2172 - side)) * 100 + '%');
+      el.style.setProperty('--face-y', ((y - side / 2) / (724 - side)) * 100 + '%');
+    }
+  }
+  applyProfile();
 
   function validKey(key) {
     return typeof key === 'string' && key.length > 0 && key.length < 32 &&
@@ -70,6 +96,7 @@ export function createSystem(dev, cartridge) {
       for (const [name, [map, labels]] of Object.entries(profiles)) {
         item((profile === name ? '✓ ' : '') + name, () => {
           profile = name;
+          applyProfile();
           save();
           show('pad', Object.keys(profiles).indexOf(name));
         });

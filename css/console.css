@@ -211,3 +211,13 @@ img { -webkit-user-drag: none; }
 }
 .system-menu small { display: block; font-weight: 400; }
 .system-menu .chosen { background: #ffdb79; color: #14232b; }
+
+/* The profile artwork has its own light and ink. Keep the original cap for its shadow. */
+.device:not(.customizing) .profile-art .control-label {
+  mask: none;
+  opacity: 1;
+  border-radius: 50%;
+  background: url("../art/layers/gamepads.png") var(--face-x) var(--face-y)
+    / calc(100% * 2172 / 218) calc(100% * 724 / 218) no-repeat;
+}
+.device:not(.customizing) .profile-art .gloss { display: none; }
