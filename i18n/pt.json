@@ -1,0 +1,23 @@
+{
+  "@html": "pt-BR",
+  "language": "Português",
+  "settings": "Configurações",
+  "resume": "Continuar",
+  "backToPaused": "Voltar ao jogo pausado",
+  "select": "Selecionar",
+  "back": "Voltar",
+  "cancel": "Cancelar",
+  "pressKey": "Pressione uma tecla",
+  "restore": "Restaurar padrão",
+  "openAt": "Abrir Poketo em {url}",
+  "offline": "POKETO disponível apenas com conexão.",
+  "space": "Espaço",
+  "shiftLeft": "Shift esquerdo",
+  "shiftRight": "Shift direito",
+  "shiftLeftShort": "⇧ Esq",
+  "shiftRightShort": "⇧ Dir",
+  "up": "Cima",
+  "down": "Baixo",
+  "left": "Esquerda",
+  "right": "Direita"
+}

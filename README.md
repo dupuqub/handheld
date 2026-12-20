@@ -36,12 +36,15 @@ js/art.js               loads layers and paints the recolourable ones
 js/input.js             touch, mouse and keyboard -> buttons and analog
 js/custom.js            colours, analog style, customization mode
 js/cartridge.js         the game on the screen (iframe + messages)
+js/i18n.js              language choice and texts (t)
+i18n/<code>.json        the console's texts, one file per language
 sdk/handheld.js         what a cartridge includes to read the input
 games/list.json         the cartridges; each one is games/<id>/index.html
 art/PROMPT-MASTER.md    the prompt for the image generator (two stages)
 art/source/             the generator's images, as delivered
 art/layers/             the cut layers + layout.json (positions)
 tools/cut_layers.py     cuts art/source into art/layers (needs Pillow)
+tools/i18n_check.py     checks that every language has the same keys
 ```
 
 ## Making a cartridge
@@ -56,6 +59,10 @@ It runs on the console's screen and reads the input with the SDK:
   Handheld.on('release', (button) => {});
   Handheld.on('analog', (x, y) => { /* -1..1, right and down are positive */ });
   // Handheld.state has everything that is held right now.
+
+  // Texts follow the language chosen in SYSTEM → Settings:
+  const t = Handheld.texts({ pt: { hello: 'Olá, {name}' }, en: { hello: 'Hello, {name}' } });
+  Handheld.on('language', () => { /* redraw texts with t('hello', { name }) */ });
 </script>
 ```
 

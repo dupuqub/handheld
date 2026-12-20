@@ -67,11 +67,22 @@ at phone sizes.
   boots). It runs in an iframe on the screen and talks to the console only through
   messages; `sdk/handheld.js` wraps them for the game.
 - Console → cartridge: `{type:'press'|'release', button}`, `{type:'analog', x, y}`,
-  `{type:'pause'}`, `{type:'resume'}`, `{type:'theme', colors}`.
+  `{type:'pause'}`, `{type:'resume'}`, `{type:'theme', colors}`, `{type:'language', language}`.
   Cartridge → console: `{type:'ready'}`, `{type:'key', key, down}` (keys typed while the
   cartridge has focus; the console owns all input).
 - Not built yet: a home screen to choose among cartridges, saves for cartridges,
   sandboxing third-party cartridges.
+
+## Languages
+- No user-facing text in code: every text is a key in `i18n/<code>.json` (console) read
+  with `t(key, {values})` from `js/i18n.js`. Add each new key to every language.
+- Languages are listed in `js/i18n.js` (`LANGUAGES`, the first is the fallback) and in
+  `sw.js`. SYSTEM → Settings has an item that cycles them; the choice is saved in
+  `poketo-language-v1` (first visit: the browser's language if available, else pt).
+- Cartridges get the language through the SDK (`Handheld.language`, the `language` event)
+  and translate their own texts with `Handheld.texts({...})` or `Handheld.loadTexts([...])`
+  from `games/<id>/i18n/<code>.json`.
+- Run `python3 tools/i18n_check.py` after touching any dictionary.
 
 ## Input
 - Touch: every finger on its own; a finger can roll from one button onto the next; the

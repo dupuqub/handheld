@@ -1,0 +1,23 @@
+{
+  "@html": "en",
+  "language": "English",
+  "settings": "Settings",
+  "resume": "Resume",
+  "backToPaused": "Back to paused game",
+  "select": "Select",
+  "back": "Back",
+  "cancel": "Cancel",
+  "pressKey": "Press a key",
+  "restore": "Restore defaults",
+  "openAt": "Open Poketo at {url}",
+  "offline": "POKETO is only available online.",
+  "space": "Space",
+  "shiftLeft": "Left Shift",
+  "shiftRight": "Right Shift",
+  "shiftLeftShort": "⇧ L",
+  "shiftRightShort": "⇧ R",
+  "up": "Up",
+  "down": "Down",
+  "left": "Left",
+  "right": "Right"
+}

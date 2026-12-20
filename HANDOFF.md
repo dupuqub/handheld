@@ -34,6 +34,10 @@ As luzes e as posições físicas são fixas em sentido anti-horário, começand
 
 Handheld.positions[1..4] indica as posições físicas. Handheld.state e o primeiro argumento de press/release indicam a ação lógica. O segundo argumento identifica a posição. No Switch, 1 envia b (voltar) e 2 envia a (selecionar), inclusive para jogos. As luzes continuam na ordem física.
 
+## Idiomas · 20/12/2026
+
+SYSTEM → Configurações tem um item que alterna o idioma (Português ↔ English) e fica salvo. Textos do console ficam em i18n/<código>.json e são lidos por js/i18n.js. O cartucho recebe o idioma pelo SDK (Handheld.language e o evento language) e traduz os próprios textos com Handheld.texts ou Handheld.loadTexts (games/ID/i18n/<código>.json). tools/i18n_check.py confere as chaves.
+
 ## Validação e pendências
 
 - Chrome com emulação móvel confirmou a instalação disponível, a recarga offline e a leitura do QR Code. A carenagem e a troca de perfil foram verificadas em nove dimensões.

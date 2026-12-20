@@ -1,11 +1,12 @@
 import { GAMEPAD_FACE, positions, wire } from './input.js';
+import { t, nextLanguage } from './i18n.js';
 
 const defaults = {
   up: 'w', down: 's', left: 'a', right: 'd',
   a: 'k', b: 'l', c: 'i', d: 'j', l: 'shiftleft', r: 'shiftright', select: ' ', start: 'enter',
 };
-const keyLabels = new Map([[' ', 'Espaço'], ['shiftleft', 'Shift esquerdo'], ['shiftright', 'Shift direito']]);
-const keyNames = { select: 'PAUSE', start: 'SYSTEM', up: 'Cima', down: 'Baixo', left: 'Esquerda', right: 'Direita' };
+const keyLabel = (key) => ({ ' ': t('space'), shiftleft: t('shiftLeft'), shiftright: t('shiftRight') })[key] ?? key.toUpperCase();
+const keyName = (action) => ({ select: 'PAUSE', start: 'SYSTEM', up: t('up'), down: t('down'), left: t('left'), right: t('right') })[action] ?? action.toUpperCase();
 // Symbols in Gamepad API order. Artwork never determines the input position.
 const profiles = {
   POKETO: ['A', 'B', 'D', 'C'],
@@ -47,9 +48,9 @@ export function createSystem(dev, cartridge) {
       delete label.dataset.key;
       if (profile !== 'Keyboard') continue;
       const key = keys[action];
-      const text = keyLabels.get(key) ?? key.toUpperCase();
+      const text = keyLabel(key);
       el.dataset.symbol = text;
-      const short = key === 'shiftleft' ? '⇧ Esq' : key === 'shiftright' ? '⇧ Dir' : text;
+      const short = key === 'shiftleft' ? t('shiftLeftShort') : key === 'shiftright' ? t('shiftRightShort') : text;
       label.dataset.key = short;
       const size = GAMEPAD_FACE.includes(action) ? 48 : action === 'l' || action === 'r' ? 22 : 16;
       label.style.setProperty('--key-size', Math.min(size, 80 / short.length) + 'cqw');
@@ -129,13 +130,13 @@ export function createSystem(dev, cartridge) {
     if (page === 'qr') {
       const code = document.createElement('img');
       code.src = 'art/icons/qr.svg';
-      code.alt = 'Abrir Poketo em https://dupuqub.github.io/handheld/';
+      code.alt = t('openAt', { url: 'https://dupuqub.github.io/handheld/' });
       list.append(code);
-      shortcut('b', 'Voltar', back);
+      shortcut('b', t('back'), back);
       return;
     }
-    shortcut('a', 'Selecionar', () => rows[selected].click());
-    shortcut('b', 'Voltar', back);
+    shortcut('a', t('select'), () => rows[selected].click());
+    shortcut('b', t('back'), back);
     const title = document.createElement('strong');
     list.append(title);
     function item(label, run) {
@@ -154,12 +155,18 @@ export function createSystem(dev, cartridge) {
     }
     if (page === 'home') {
       title.textContent = 'Poketo';
-      item('Configurações', () => show('settings'));
-      item(paused ? 'Voltar ao jogo pausado' : 'Continuar', close);
+      item(t('settings'), () => show('settings'));
+      item(paused ? t('backToPaused') : t('resume'), close);
     } else if (page === 'settings') {
-      title.textContent = 'Configurações';
+      title.textContent = t('settings');
       item('Gamepad', () => show('pad'));
       item('QR Code', () => show('qr'));
+      // One press switches the language; the item then shows the new language's name.
+      item(t('language'), () => {
+        nextLanguage();
+        applyProfile();   // key labels on the device follow the language too
+        show('settings', 2);
+      });
     } else if (page === 'pad') {
       title.textContent = 'Gamepad';
       for (const name of Object.keys(profiles)) {
@@ -181,17 +188,17 @@ export function createSystem(dev, cartridge) {
     } else {
       title.textContent = 'Keyboard · REMAP';
       for (const [action, key] of Object.entries(keys)) {
-        const name = keyNames[action] || action.toUpperCase();
-        item(name + ' · ' + (keyLabels.get(key) ?? key.toUpperCase()), () => {
+        const name = keyName(action);
+        item(name + ' · ' + keyLabel(key), () => {
           capture = action;
           list.replaceChildren(title);
           footer.replaceChildren();
-          shortcut('b', 'Cancelar', back);
-          title.textContent = name + ' · Pressione uma tecla';
+          shortcut('b', t('cancel'), back);
+          title.textContent = name + ' · ' + t('pressKey');
 
         });
       }
-      item('Restaurar padrão', () => {
+      item(t('restore'), () => {
         keys = { ...defaults };
         save();
         show('keys');

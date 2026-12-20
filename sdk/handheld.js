@@ -8,6 +8,15 @@
 //   Handheld.on('pause' | 'resume', () => ...) the console opened or closed its own panel
 //   Handheld.on('theme', (colors) => ...)      current colours of the plastic and buttons
 //   Handheld.state                             everything that is held right now
+//   Handheld.on('language', (code) => ...)     the player switched the console's language
+//   Handheld.language                          current language code ('pt', 'en', ...)
+//
+// Texts: give one dictionary per language (same keys in each; the first is the fallback)
+// and get a t(key, values) that always follows the console's language:
+//   const t = Handheld.texts({ pt: { start: 'Começar {n}' }, en: { start: 'Start {n}' } });
+//   t('start', { n: 1 })
+// Or keep them as files next to the game, i18n/<code>.json (tools/i18n_check.py checks
+// them), and load them:  const t = await Handheld.loadTexts(['pt', 'en']);
 (function () {
   // Face positions 1–4 are physical. The first callback argument remains the logical action.
   const positions = { 1: false, 2: false, 3: false, 4: false };
@@ -38,6 +47,11 @@
       emit('theme', message.colors || {});
     } else if (message.type === 'pause' || message.type === 'resume') {
       emit(message.type);
+    } else if (message.type === 'language' && typeof message.language === 'string') {
+      if (message.language === Handheld.language) return;
+      Handheld.language = message.language;
+      document.documentElement.lang = message.language;
+      emit('language', message.language);
     }
   });
 
@@ -49,9 +63,34 @@
     });
   }
 
+  // Until the console says otherwise, guess from the browser (the console sends its
+  // language as soon as the cartridge is ready).
+  const browserLanguage = String(navigator.language || '').slice(0, 2).toLowerCase();
+
+  function texts(dictionaries) {
+    const fallback = dictionaries[Object.keys(dictionaries)[0]] || {};
+    return function t(key, values) {
+      const own = dictionaries[window.Handheld.language] || {};
+      const text = String(own[key] ?? fallback[key] ?? key);
+      return text.replace(/\{(\w+)\}/g, (match, name) => (values && name in values ? String(values[name]) : match));
+    };
+  }
+
+  async function loadTexts(languages, base) {
+    const dictionaries = {};
+    await Promise.all(languages.map(async (code) => {
+      const response = await fetch((base || 'i18n/') + code + '.json');
+      if (response.ok) dictionaries[code] = await response.json();
+    }));
+    return texts(dictionaries);
+  }
+
   window.Handheld = {
     state,
     positions,
+    language: browserLanguage,
+    texts,
+    loadTexts,
     on(type, listener) {
       (listeners[type] = listeners[type] || []).push(listener);
     },

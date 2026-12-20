@@ -11,6 +11,7 @@ import { loadImage, tint, placeWells } from './art.js';
 import { createInput } from './input.js';
 import { loadSettings, saveSettings, createCustomizer } from './custom.js';
 import { createCartridge } from './cartridge.js';
+import { loadLanguages, language, onLanguage, t } from './i18n.js';
 
 const LAYERS = 'art/layers/';
 
@@ -18,6 +19,7 @@ const [layout, games] = await Promise.all([
   fetch(LAYERS + 'layout.json').then((response) => response.json()),
   fetch('games/list.json').then((response) => response.json()),
 ]);
+await loadLanguages();
 const settings = loadSettings();
 const stage = document.getElementById('stage');
 const dev = buildDevice(stage);
@@ -109,11 +111,16 @@ new ResizeObserver(update).observe(stage);
 update();
 
 const cartridge = createCartridge(dev.screen, games[0].path, {
-  onReady: () => cartridge.send({ type: 'theme', colors: settings.colors }),
+  onReady: () => {
+    cartridge.send({ type: 'theme', colors: settings.colors });
+    cartridge.send({ type: 'language', language: language() });
+  },
   onKey: (...args) => input.key(...args),
 });
 
 const system = createSystem(dev, cartridge);
+// Cartridges translate their own texts (sdk/handheld.js): tell them when it changes.
+onLanguage((code) => cartridge.send({ type: 'language', language: code }));
 const input = createInput(dev, system, (type, a, b) => {
   if (system.handle(type, a, input.state)) return;
   cartridge.send(type === 'analog' ? { type, x: a, y: b } : { type, button: a, position: b });
@@ -154,6 +161,6 @@ stage.addEventListener('pointerup', () => {
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {
-    console.warn('POKETO disponível apenas com conexão.');
+    console.warn(t('offline'));
   });
 }
