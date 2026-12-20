@@ -107,5 +107,4 @@ at phone sizes.
   `art/source/`, run the tool, check on phone sizes, commit, push.
 - Open: the new face-button arrangement (changed for ergonomics) is not described in the
   prompt yet; ask the user for the mock or a description and write it in.
-- Open: the repo is private and GitHub Pages needs it public on the free plan; making it
-  public waits for the user's OK. Once public: enable Pages from `main` (root).
+- The repo is public and GitHub Pages serves `main` (root): https://dupuqub.github.io/handheld/
