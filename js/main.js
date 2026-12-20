@@ -7,7 +7,7 @@ import { createSystem } from './system.js';
 // moves those layers.
 
 import { buildDevice, drawShell, fitDevice, CAPS } from './device.js';
-import { loadImage, tint, placeWells } from './art.js';
+import { loadImage, tint, placeWells, polishBezel } from './art.js';
 import { createInput } from './input.js';
 import { loadSettings, saveSettings, createCustomizer } from './custom.js';
 import { createCartridge } from './cartridge.js';
@@ -64,10 +64,11 @@ async function paint(withBody) {
       // Reuse the clean left bezel around the screen axis (x = 1441.5).
       // Stay outside the transparent display and below the shell edge.
       const ctx = dev.source.getContext("2d");
+      polishBezel(ctx);
       ctx.save();
       ctx.translate(2883, 0);
       ctx.scale(-1, 1);
-      ctx.drawImage(dev.source, 724, 10, 145, 79, 724, 10, 145, 79);
+      ctx.drawImage(dev.source, 724, 10, 161, 79, 724, 10, 161, 79);
       ctx.drawImage(dev.source, 724, 89, 60, 171, 724, 89, 60, 171);
       ctx.restore();
 

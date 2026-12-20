@@ -79,3 +79,43 @@ export function placeWells(canvas, spec) {
     ctx.drawImage(well, x - radius, y - radius);
   }
 }
+
+// Carry the existing straight bezel finishes around the upper corners.
+// Coordinates are in the uncropped 2880px landscape layer.
+export function polishBezel(ctx) {
+  const patch = ctx.getImageData(715, 38, 176, 245);
+  const original = patch.data.slice();
+  const stride = patch.width * 4;
+  const at = (x, y) => (y - 38) * stride + (x - 715) * 4;
+  function smooth(t) {
+    t = Math.max(0, Math.min(1, t));
+    return t * t * (3 - 2 * t);
+  }
+  for (let y = 45; y < 260; y++) {
+    for (let x = 728; x < 885; x++) {
+      const dx = Math.max(828 - x, 0);
+      const dy = Math.max(129 - y, 0);
+      const depth = 66.5 - Math.hypot(dx, dy);
+      if (depth < -34 || depth > 11) continue;
+      const fade = smooth((depth + 34) / 9) * smooth((11 - depth) / 6)
+        * smooth((885 - x) / 46) * smooth((260 - y) / 44) * smooth((y - 45) / 9);
+      const top = dy * dy / (dx * dx + dy * dy);
+      const offset = Math.floor(depth);
+      const fraction = depth - offset;
+      const sideIndex = at(762 + offset, 235);
+      const topIndex = at(870, 63 + Math.max(-24, offset));
+      const dest = at(x, y);
+      for (let c = 0; c < 3; c++) {
+        const s = sideIndex + c;
+        const t = topIndex + c;
+        const side = original[s] + fraction * (original[s + 4] - original[s]);
+        const upper = original[t] + fraction * (original[t + stride] - original[t]);
+        const finish = side + top * (upper - side);
+        const plastic = original[at(717 + x % 9, y) + c];
+        const target = plastic + smooth((depth + 17) / 12) * (finish - plastic);
+        patch.data[dest + c] += fade * (target - original[dest + c]);
+      }
+    }
+  }
+  ctx.putImageData(patch, 715, 38, 13, 7, 157, 215);
+}
