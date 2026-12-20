@@ -24,7 +24,7 @@ Handheld.on('resume', resumeGame)
 
 As funções do exemplo são do jogo. Pause a simulação e o áudio enquanto a personalização estiver aberta. Ao voltar, reinicie a referência de tempo do quadro para evitar saltos. Há também release, analog e theme. O SDK encaminha as teclas ao console. Setas movem, A/B/C/D/L/R usam a própria tecla, Enter aciona Start e Shift aciona Select.
 
-**Atenção ao desenhar tutoriais.** Em 20/12 o layout publicado usa A/C em cima e B/D embaixo, da esquerda para a direita. A disposição visual desejada é C/D em cima e B/A embaixo, como os pontos verde, azul, amarelo e vermelho do logo. A troca de posição dos controles ainda está pendente. Confira art/layers/layout.json antes de associar uma ação a uma posição. Cores são personalizáveis.
+**Disposição dos controles** — C/D em cima e B/A embaixo, da esquerda para a direita. As letras ficam em art/layers/labels, sobre a cor e sob o brilho. Use --label-color no tema ou em cada controle. O usuário pode personalizar as cores.
 
 ## Estado do console
 - Triângulos com toque recortado, encaixes horizontais espelhados, tela vertical ampliada e logo atualizado. Commits 13b2b42, ea155c3 e 62b6ce7.

@@ -26,7 +26,7 @@ from cut_layers import remove_magenta, drop_hidden_colour  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 LAYERS = ROOT / 'art' / 'layers'
 LONG_SIDE = 2880
-NAMES = {'RED': 'a', 'YELLOW': 'b', 'TEAL': 'c', 'BLUE': 'd',
+NAMES = {'RED': 'c', 'YELLOW': 'b', 'TEAL': 'd', 'BLUE': 'a',
          'SELECT': 'select', 'START': 'start', 'L1': 'l', 'R1': 'r'}
 ANALOG_WELL = 1.75   # the analog's touch area, relative to its cap
 
