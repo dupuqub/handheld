@@ -79,6 +79,9 @@ at phone sizes.
   (`{type:'system-buttons', take}`): PAUSE and SYSTEM go to the game as 'select'/'start'
   instead of pausing or opening the menu; cleared when the cartridge changes. Input Test
   uses it.
+- Keyboard or gamepad input hides the mouse pointer and hover effects (`html.no-mouse`,
+  js/input.js); moving the mouse brings them back. Cartridges get `{type:'pointer', hidden}`
+  (the SDK applies it) and send `{type:'pointer-moved'}`.
 - Leaving a game, everywhere: hold PAUSE + SYSTEM for 1 s (js/system.js `watchExit`);
   it unloads the cartridge and opens the Library.
 - Not built yet: organizing the Library (sorting, groups), saves for cartridges,

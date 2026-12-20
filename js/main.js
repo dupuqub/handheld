@@ -125,6 +125,9 @@ function exitGame() {
   system.openMenu('library');
 }
 const system = createSystem(dev, cartridge, games, { exit: exitGame });
+// The pointer hides while the keyboard or a gamepad is in use (js/input.js); the cartridge
+// hides it on its own page too, and tells us when the mouse moves over it.
+addEventListener('poketo-pointer', (e) => cartridge.send({ type: 'pointer', hidden: e.detail }));
 // Cartridges translate their own texts (sdk/handheld.js): tell them when it changes.
 onLanguage((code) => cartridge.send({ type: 'language', language: code }));
 const input = createInput(dev, system, (type, a, b) => {

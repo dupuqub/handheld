@@ -173,6 +173,18 @@ export function createInput(dev, system, emit) {
     return true;
   }
 
+  // Using the keyboard or a gamepad hides the mouse pointer and its hover effects; moving
+  // the mouse brings them back. The cartridge hears about it too (it has its own page).
+  let pointerHidden = false;
+  function hidePointer(hidden) {
+    if (hidden === pointerHidden) return;
+    pointerHidden = hidden;
+    document.documentElement.classList.toggle('no-mouse', hidden);
+    dispatchEvent(new CustomEvent('poketo-pointer', { detail: hidden }));
+  }
+  addEventListener('mousemove', (e) => { if (e.movementX || e.movementY) hidePointer(false); });
+  addEventListener('poketo-pointer-moved', () => hidePointer(false));
+
   function pollGamepad() {
     requestAnimationFrame(pollGamepad);
     if (!enabled || document.hidden || !document.hasFocus()) return;
@@ -183,6 +195,7 @@ export function createInput(dev, system, emit) {
     mapping.forEach((button, i) => {
       if (!button || pressed(i) === padButtons.has(i)) return;
       if (pressed(i)) {
+        hidePointer(true);
         padButtons.set(i, button);
         hold(button, 'pad:' + i, true);
       } else {
@@ -197,6 +210,7 @@ export function createInput(dev, system, emit) {
     const x = Number(pressed(15)) - Number(pressed(14)) || axis(0);
     const y = Number(pressed(13)) - Number(pressed(12)) || axis(1);
     if (x !== padX || y !== padY) {
+      if (x || y) hidePointer(true);
       padX = x;
       padY = y;
       updateStick();
@@ -205,7 +219,10 @@ export function createInput(dev, system, emit) {
   if (navigator.getGamepads) requestAnimationFrame(pollGamepad);
 
   addEventListener('keydown', (e) => {
-    if (!e.repeat && key(e.key, true, e.code, e.location)) e.preventDefault();
+    if (!e.repeat && key(e.key, true, e.code, e.location)) {
+      e.preventDefault();
+      hidePointer(true);
+    }
   });
   addEventListener('keyup', (e) => {
     if (key(e.key, false, e.code, e.location)) e.preventDefault();

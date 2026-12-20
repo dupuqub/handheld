@@ -37,9 +37,20 @@
     (listeners[type] || []).forEach((listener) => listener(...args));
   }
 
+  let pointerHidden = false;
+  window.addEventListener('mousemove', (e) => {
+    if (pointerHidden && (e.movementX || e.movementY)) window.parent.postMessage({ type: 'pointer-moved' }, '*');
+  });
+
   window.addEventListener('message', (e) => {
     if (e.source !== window.parent) return;   // only the console talks to us
     const message = e.data || {};
+    if (message.type === 'pointer') {
+      // The console hides the mouse while a keyboard or gamepad is in use.
+      pointerHidden = Boolean(message.hidden);
+      document.documentElement.style.cursor = pointerHidden ? 'none' : '';
+      return;
+    }
     if (message.type === 'press' || message.type === 'release') {
       if (!(message.button in state)) return;
       state[message.button] = message.type === 'press';

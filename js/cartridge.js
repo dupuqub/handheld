@@ -16,6 +16,7 @@ export function createCartridge(screen, path, { onReady, onKey, onExit, onSystem
     const message = e.data || {};
     if (message.type === 'ready') onReady();
     else if (message.type === 'exit') onExit?.();
+    else if (message.type === 'pointer-moved') dispatchEvent(new Event('poketo-pointer-moved'));
     else if (message.type === 'system-buttons') onSystemButtons?.(Boolean(message.take));
     else if (message.type === 'key') onKey(String(message.key), Boolean(message.down), message.code, message.location);
   });
