@@ -92,3 +92,16 @@ at phone sizes.
 - Code must stay readable: short comments explaining *why*, clear names, no clever tricks.
 - Test every change in a browser at phone sizes before pushing.
 - Commit with a clear message and push to `main`; Pages redeploys in 1–2 minutes.
+
+## Status / handoff (2026-12-19)
+- Done: console structure, layers system, colours, analog styles, L/R triangle buttons,
+  input, cartridge SDK + input-test cartridge, `tools/cut_layers.py` (tested locally with
+  stand-in art, never committed). Page shows only touch-area outlines until the art arrives.
+- Waiting on the user: art from the image generator (`art/PROMPT-MASTER.md`). If the
+  generator was started with the old prompt, the user pastes the UPDATE block (triangle
+  buttons + Stage 2 = BODY-V/H and PARTS-V/H in place). Then: save the six images in
+  `art/source/`, run the tool, check on phone sizes, commit, push.
+- Open: the new face-button arrangement (changed for ergonomics) is not described in the
+  prompt yet; ask the user for the mock or a description and write it in.
+- Open: the repo is private and GitHub Pages needs it public on the free plan; making it
+  public waits for the user's OK. Once public: enable Pages from `main` (root).
