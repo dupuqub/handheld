@@ -159,7 +159,7 @@ export function createSystem(dev, cartridge) {
       item(paused ? t('backToPaused') : t('resume'), close);
     } else if (page === 'settings') {
       title.textContent = t('settings');
-      item('Gamepad', () => show('pad'));
+      item(t('gamepad'), () => show('pad'));
       item('QR Code', () => show('qr'));
       // One press switches the language; the item then shows the new language's name.
       item(t('language'), () => {
@@ -168,9 +168,9 @@ export function createSystem(dev, cartridge) {
         show('settings', 2);
       });
     } else if (page === 'pad') {
-      title.textContent = 'Gamepad';
+      title.textContent = t('gamepad');
       for (const name of Object.keys(profiles)) {
-        item(name === 'POKETO' ? 'Poketo' : name, () => {
+        item(name === 'POKETO' ? 'Poketo' : name === 'Keyboard' ? t('keyboard') : name, () => {
           profile = name;
           save();
           show('pad', Object.keys(profiles).indexOf(name));
@@ -180,13 +180,13 @@ export function createSystem(dev, cartridge) {
         if (name === 'Keyboard') {
           const group = document.createElement('div');
           group.className = 'keyboard-row';
-          const remap = item('REMAP', () => show('keys'));
+          const remap = item(t('remap'), () => show('keys'));
           group.append(option, remap);
           list.append(group);
         }
       }
     } else {
-      title.textContent = 'Keyboard · REMAP';
+      title.textContent = t('keyboard') + ' · ' + t('remap');
       for (const [action, key] of Object.entries(keys)) {
         const name = keyName(action);
         item(name + ' · ' + keyLabel(key), () => {
