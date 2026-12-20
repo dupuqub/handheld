@@ -23,7 +23,7 @@ const artwork = {
 };
 const storage = 'poketo-controls-v1';
 
-export function createSystem(dev, cartridge, games = []) {
+export function createSystem(dev, cartridge, games = [], { exit } = {}) {
   // The library: games/list.json plus each cartridge's games/<id>/info.json (title, colour,
   // glyph, genre and synopsis per language, last update date and build id).
   let library = null;
@@ -353,7 +353,20 @@ export function createSystem(dev, cartridge, games = []) {
   let given = false;
   function giveSystemButtons(take) { given = take; }
 
+  // Holding PAUSE and SYSTEM together for a second leaves any game, back to the Library.
+  // It works the same in every cartridge, also in one that took both buttons.
+  const EXIT_HOLD = 1000;
+  let exitTimer = null;
+  function watchExit(state) {
+    clearTimeout(exitTimer);
+    exitTimer = null;
+    if (state.select && state.start && cartridge.path) {
+      exitTimer = setTimeout(() => { exitTimer = null; exit?.(); }, EXIT_HOLD);
+    }
+  }
+
   function handle(type, button, state) {
+    if (button === 'select' || button === 'start') watchExit(state);
     if (given && panel.hidden && (button === 'select' || button === 'start')) return false;
     // Keep the old binding IDs so saved controls and custom colours still work.
     if (button === 'select') {

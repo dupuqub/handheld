@@ -7,20 +7,16 @@
   <style>
     html, body { margin: 0; height: 100%; background: #0b0d10; overflow: hidden; touch-action: none; }
     canvas { display: block; width: 100%; height: 100%; }
-    /* The test takes PAUSE and SYSTEM (to show them), so the way out is this touch button.
-       It never takes focus, so Enter and Space stay PAUSE and SYSTEM. */
+    /* The test takes PAUSE and SYSTEM (to show them); the way out is the console's own:
+       hold PAUSE and SYSTEM together. */
     .tools { position: fixed; top: 2vmin; left: 0; right: 0; display: grid; justify-items: center; gap: 1.6vmin; pointer-events: none; }
     .tools p { margin: 0 6vmin; text-align: center; font: 600 3.2vmin/1.3 system-ui, sans-serif; color: #fff5ddaa; white-space: pre-line; }
-    .tools button { pointer-events: auto; border: 0; border-radius: 2vmin; padding: 1.6vmin 4vmin; font: 700 3.6vmin system-ui, sans-serif; background: #30454d; color: #fff5dd; cursor: pointer; }
-    /* Same hover as the console's menu items. */
-    @media (any-hover: hover) { .tools button:hover { box-shadow: inset 0 0 0 2px #fff5dd; } }
   </style>
 </head>
 <body>
   <canvas id="view"></canvas>
   <div class="tools">
     <p id="notice"></p>
-    <button id="exit" tabindex="-1"></button>
   </div>
   <script src="../../sdk/handheld.js"></script>
   <script>
@@ -41,16 +37,12 @@
     // PAUSE and SYSTEM are shown here like any other button, so they can't leave the test.
     Handheld.takeSystemButtons(true);
     const t = Handheld.texts({
-      pt: { notice: 'PAUSE e SYSTEM não funcionam nesta cena.\nPara sair, toque no botão abaixo.', exit: 'Voltar' },
-      en: { notice: 'PAUSE and SYSTEM don\'t work in this scene.\nTo leave, tap the button below.', exit: 'Back' },
+      pt: { notice: 'PAUSE e SYSTEM não funcionam nesta cena.\nPara sair, segure PAUSE e SYSTEM juntos.' },
+      en: { notice: 'PAUSE and SYSTEM don\'t work in this scene.\nTo leave, hold PAUSE and SYSTEM together.' },
     });
-    const exitButton = document.getElementById('exit');
     function labels() {
       document.getElementById('notice').textContent = t('notice');
-      exitButton.textContent = t('exit');
     }
-    exitButton.addEventListener('mousedown', (e) => e.preventDefault());
-    exitButton.addEventListener('click', () => Handheld.exit());
     Handheld.on('language', labels);
     labels();
 

@@ -78,7 +78,9 @@ at phone sizes.
 - SDK extras: `Handheld.exit()` (`{type:'exit'}`); `Handheld.takeSystemButtons(on)`
   (`{type:'system-buttons', take}`): PAUSE and SYSTEM go to the game as 'select'/'start'
   instead of pausing or opening the menu; cleared when the cartridge changes. Input Test
-  uses it and has a Back button.
+  uses it.
+- Leaving a game, everywhere: hold PAUSE + SYSTEM for 1 s (js/system.js `watchExit`);
+  it unloads the cartridge and opens the Library.
 - Not built yet: organizing the Library (sorting, groups), saves for cartridges,
   sandboxing third-party cartridges.
 

@@ -111,17 +111,20 @@ const cartridge = createCartridge(dev.screen, null, {
     if (booting) cartridge.send({ type: 'pause' });
   },
   onKey: (...args) => input.key(...args),
-  // The game asked to leave (Handheld.exit()): take it out and go back to the Library.
-  onExit: () => {
-    cartridge.unload();
-    cartridgeReady = false;
-    system.openMenu('library');
-  },
+  // The game asked to leave (Handheld.exit()).
+  onExit: exitGame,
   // The game wants PAUSE and SYSTEM for itself (Handheld.takeSystemButtons).
   onSystemButtons: (take) => system.giveSystemButtons(take),
 });
 
-const system = createSystem(dev, cartridge, games);
+// Leaving a game (Handheld.exit(), or holding PAUSE + SYSTEM): take the cartridge out and
+// go back to the Library.
+function exitGame() {
+  cartridge.unload();
+  cartridgeReady = false;
+  system.openMenu('library');
+}
+const system = createSystem(dev, cartridge, games, { exit: exitGame });
 // Cartridges translate their own texts (sdk/handheld.js): tell them when it changes.
 onLanguage((code) => cartridge.send({ type: 'language', language: code }));
 const input = createInput(dev, system, (type, a, b) => {

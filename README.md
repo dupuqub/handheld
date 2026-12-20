@@ -68,7 +68,8 @@ It runs on the console's screen and reads the input with the SDK:
   Handheld.on('language', () => { /* redraw texts with t('hello', { name }) */ });
 
   // Handheld.exit() goes back to the Library. Handheld.takeSystemButtons(true)
-  // gives the game PAUSE and SYSTEM as 'select' and 'start' (then offer a way out).
+  // gives the game PAUSE and SYSTEM as 'select' and 'start'.
+  // Holding PAUSE + SYSTEM for a second always leaves the game.
 </script>
 ```
 

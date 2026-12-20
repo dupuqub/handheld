@@ -12,10 +12,11 @@
 //   Handheld.language                          current language code ('pt', 'en', ...)
 //
 //   Handheld.exit()                            leave the game: the console goes back to its Library
+//                                              (the player can always leave by holding PAUSE + SYSTEM)
 //   Handheld.takeSystemButtons(true | false)   the game gets PAUSE and SYSTEM as plain buttons
 //                                              ('select', 'start') instead of the console pausing
-//                                              or opening its menu. Give the player another way out
-//                                              (Handheld.exit()). Reset when another cartridge loads.
+//                                              or opening its menu. Holding both still leaves the
+//                                              game. Reset when another cartridge loads.
 //
 // Texts: give one dictionary per language (same keys in each; the first is the fallback)
 // and get a t(key, values) that always follows the console's language:
