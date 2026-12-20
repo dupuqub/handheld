@@ -55,7 +55,8 @@ img { -webkit-user-drag: none; }
 }
 /* Touch areas are bigger than the caps: easier for thumbs, still apart from each other. */
 .hit { position: absolute; inset: -20%; border-radius: 50%; touch-action: none; }
-.pill .hit { inset: -60% -20%; border-radius: 999px; }
+.pill .hit { inset: -60% -8%; border-radius: 999px; }   /* SELECT and START sit close: grow mostly up and down */
+.triangle .hit { inset: -12%; border-radius: 24%; }
 
 .pressed .cap {
   transform: scale(.94);
@@ -137,6 +138,12 @@ img { -webkit-user-drag: none; }
 .wireframe .screen { outline: 1px solid rgb(255 255 255 / .2); }
 .wireframe .cap { outline: 1px solid rgb(255 255 255 / .4); border-radius: 50%; }
 .wireframe .pill .cap { border-radius: 999px; }
+/* Triangle buttons fill their corner: bottom corners on the vertical model, top on the horizontal. */
+.wireframe .triangle .cap { outline: 0; border-radius: 0; background: rgb(255 255 255 / .14); }
+.wireframe[data-orientation="v"] [data-control="l"] .cap { clip-path: polygon(0 0, 0 100%, 100% 100%); }
+.wireframe[data-orientation="v"] [data-control="r"] .cap { clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.wireframe[data-orientation="h"] [data-control="l"] .cap { clip-path: polygon(0 0, 100% 0, 0 100%); }
+.wireframe[data-orientation="h"] [data-control="r"] .cap { clip-path: polygon(0 0, 100% 0, 100% 100%); }
 .wireframe .hit { outline: 1px dashed rgb(255 255 255 / .15); }
-.wireframe .pressed .cap { background: rgb(255 255 255 / .25); }
+.wireframe .pressed .cap { background: rgb(255 255 255 / .3); }
 .wireframe .style canvas { border-radius: 50%; outline: 1px solid rgb(255 255 255 / .4); }

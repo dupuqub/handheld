@@ -1,18 +1,16 @@
 // input.js: turns touches, mouse and keyboard into console input.
-// Buttons: a b c d select start. Analog: x and y in -1..1 (right and down are
-// positive), plus the four directions it points to (up down left right), so a
-// game that wants a D-pad gets one.
+// Buttons: a b c d (face), l r (the triangle buttons in the corners), select, start.
+// Analog: x and y in -1..1 (right and down are positive), plus the four directions
+// it points to (up down left right), so a game that wants a D-pad gets one.
 // Touch comes first: every finger is followed on its own, a finger can roll from
 // one button onto the next, and the analog keeps following its finger even after
 // it leaves the stick.
 
-const BUTTONS = ['a', 'b', 'c', 'd', 'select', 'start'];
-// Keyboard: I J L K sit like the diamond (A top, B left, C right, D bottom).
-const BUTTON_KEYS = { i: 'a', j: 'b', l: 'c', k: 'd', enter: 'start', shift: 'select' };
-const MOVE_KEYS = {
-  arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down',
-  arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right',
-};
+const BUTTONS = ['a', 'b', 'c', 'd', 'l', 'r', 'select', 'start'];
+// Keyboard: each button on the key with its own letter, so nothing depends on
+// how the face buttons are arranged on the device.
+const BUTTON_KEYS = { a: 'a', b: 'b', c: 'c', d: 'd', l: 'l', r: 'r', enter: 'start', shift: 'select' };
+const MOVE_KEYS = { arrowup: 'up', arrowdown: 'down', arrowleft: 'left', arrowright: 'right' };
 const DIRECTION_ON = 0.5;    // tilt that presses a direction...
 const DIRECTION_OFF = 0.35;  // ...and the tilt that lets go of it: the gap stops flicker at the edge
 const CAP_TRAVEL = 18;       // how far the cap moves at full tilt, in % of its own size

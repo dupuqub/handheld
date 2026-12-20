@@ -2,7 +2,7 @@
 // console's input. Plain script, no build step:
 //
 //   <script src="../../sdk/handheld.js"></script>
-//   Handheld.on('press', (button) => ...)      a b c d select start up down left right
+//   Handheld.on('press', (button) => ...)      a b c d l r select start up down left right
 //   Handheld.on('release', (button) => ...)
 //   Handheld.on('analog', (x, y) => ...)       x and y in -1..1, right and down positive
 //   Handheld.on('pause' | 'resume', () => ...) the console opened or closed its own panel
@@ -11,7 +11,7 @@
 (function () {
   const listeners = {};
   const state = {
-    a: false, b: false, c: false, d: false, select: false, start: false,
+    a: false, b: false, c: false, d: false, l: false, r: false, select: false, start: false,
     up: false, down: false, left: false, right: false, x: 0, y: 0,
   };
 

@@ -2,10 +2,17 @@
 // Layer order matters: the screen sits under the body art (the art has a
 // transparent window over it) and the controls sit on top of everything.
 
-const CONTROLS = ['analog', 'a', 'b', 'c', 'd', 'select', 'start'];
-const KIND = { analog: 'analog', a: 'button', b: 'button', c: 'button', d: 'button', select: 'pill', start: 'pill' };
+// Every control but the analog: four face buttons, SELECT, START and the two
+// triangle buttons (L, R) in the corners.
+export const CAPS = ['a', 'b', 'c', 'd', 'select', 'start', 'l', 'r'];
+const KIND = {
+  analog: 'analog',
+  a: 'button', b: 'button', c: 'button', d: 'button',
+  select: 'pill', start: 'pill',
+  l: 'triangle', r: 'triangle',
+};
 // Proportions of the caps until their art exists (width, height).
-const PLACEHOLDER = { analog: [100, 100], button: [100, 100], pill: [260, 100] };
+const PLACEHOLDER = { analog: [100, 100], button: [100, 100], pill: [260, 100], triangle: [100, 100] };
 
 export function buildDevice(stage) {
   const device = make('div', 'device');
@@ -17,7 +24,7 @@ export function buildDevice(stage) {
   device.append(screen, plastic, fixed);
 
   const controls = {};
-  for (const name of CONTROLS) {
+  for (const name of ['analog', ...CAPS]) {
     const el = make('div', `control ${KIND[name]}`);
     el.dataset.control = name;
     const cap = make('canvas', 'cap');
@@ -31,8 +38,9 @@ export function buildDevice(stage) {
   return { device, screen, plastic, fixed, controls };
 }
 
-// spec: one orientation of layout.json. x and y are fractions of the body image;
-// sizes are fractions of its short side, so the same numbers fit both orientations.
+// spec: one orientation of layout.json. x and y (the centre of a part) are fractions
+// of the body image; w (the part's width) and well are fractions of its short side,
+// so the same numbers mean the same size in both orientations.
 export function placeDevice(dev, spec) {
   const [width, height] = spec.size;
   const short = Math.min(width, height);
@@ -44,12 +52,11 @@ export function placeDevice(dev, spec) {
 
   for (const [name, control] of Object.entries(dev.controls)) {
     const p = spec[name];
-    const size = name === 'analog' ? p.cap : (p.d ?? p.w);
-    Object.assign(control.el.style, { left: percent(p.x), top: percent(p.y), width: percent((size * short) / width) });
+    Object.assign(control.el.style, { left: percent(p.x), top: percent(p.y), width: percent((p.w * short) / width) });
   }
   // The thumb can land anywhere on the analog's well (and a little beyond), not only on the cap.
   const a = spec.analog;
-  dev.controls.analog.hit.style.inset = percent(-((a.well * 1.1) / a.cap - 1) / 2);
+  dev.controls.analog.hit.style.inset = percent(-((a.well * 1.1) / a.w - 1) / 2);
 }
 
 export function fitDevice(dev, stage, [width, height]) {

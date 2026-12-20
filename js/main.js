@@ -5,14 +5,13 @@
 // an image generator, see art/README.md): this code only places, paints and
 // moves those layers.
 
-import { buildDevice, placeDevice, fitDevice } from './device.js';
+import { buildDevice, placeDevice, fitDevice, CAPS } from './device.js';
 import { loadImage, tint } from './art.js';
 import { createInput } from './input.js';
 import { loadSettings, saveSettings, createCustomizer } from './custom.js';
 import { createCartridge } from './cartridge.js';
 
 const LAYERS = 'art/layers/';
-const PART_OF = { a: 'button', b: 'button', c: 'button', d: 'button', select: 'pill', start: 'pill' };
 
 const [layout, games] = await Promise.all([
   fetch(LAYERS + 'layout.json').then((response) => response.json()),
@@ -23,38 +22,43 @@ const stage = document.getElementById('stage');
 const dev = buildDevice(stage);
 dev.device.dataset.analog = settings.analog;
 
-// Parts are shared by both orientations; each orientation has its own body.
-const parts = layout.art ? await loadParts().catch(() => null) : null;
-if (!parts) dev.device.classList.add('wireframe');   // no art yet: only the touch areas show
-const bodies = {};
+// The two analog caps are shared by both models. Everything else comes per model:
+// its body and its own buttons, each cut where it sits so its light is right.
+const analogCaps = layout.art ? await loadAnalogCaps().catch(() => null) : null;
+const models = {};
 
-function loadParts() {
-  const names = ['button', 'pill', 'joystick', 'pad'];
-  return Promise.all(names.map((name) => loadImage(`${LAYERS}part-${name}.png`)))
-    .then((images) => Object.fromEntries(names.map((name, i) => [name, images[i]])));
+function loadAnalogCaps() {
+  return Promise.all([loadImage(`${LAYERS}part-joystick.png`), loadImage(`${LAYERS}part-pad.png`)])
+    .then(([joystick, pad]) => ({ joystick, pad }));
 }
 
-function loadBody(o) {
-  bodies[o] ??= Promise.all([
+function loadModel(o) {
+  models[o] ??= Promise.all([
     loadImage(`${LAYERS}body-${o}-plastic.png`),
     loadImage(`${LAYERS}body-${o}-fixed.png`),
-  ]).then(([plastic, fixed]) => ({ plastic, fixed }));
-  return bodies[o];
+    ...CAPS.map((name) => loadImage(`${LAYERS}part-${o}-${name}.png`)),
+  ]).then(([plastic, fixed, ...caps]) => ({
+    plastic,
+    fixed,
+    caps: Object.fromEntries(CAPS.map((name, i) => [name, caps[i]])),
+  }));
+  return models[o];
 }
 
-async function paintBody() {
-  if (!parts) return;
+// Paints the current model in the player's colours. The body is the big layer, so it
+// is only repainted when the model changes or the plastic colour does.
+async function paint(withBody) {
   const o = orientation;
-  const body = await loadBody(o).catch(() => null);
-  if (!body || o !== orientation) return;   // missing, or the phone turned while it loaded
-  tint(dev.plastic, body.plastic, settings.colors.plastic);
-  dev.fixed.src = body.fixed.src;
-}
-
-function paintControls() {
-  if (!parts) return;
-  for (const [name, part] of Object.entries(PART_OF)) tint(dev.controls[name].cap, parts[part], settings.colors[name]);
-  tint(dev.controls.analog.cap, parts[settings.analog], settings.colors[settings.analog]);
+  const model = analogCaps ? await loadModel(o).catch(() => null) : null;
+  if (o !== orientation) return;   // the phone turned while it loaded
+  dev.device.classList.toggle('wireframe', !model);   // no art (yet): only the touch areas show
+  if (!model) return;
+  if (withBody) {
+    tint(dev.plastic, model.plastic, settings.colors.plastic);
+    dev.fixed.src = model.fixed.src;
+  }
+  for (const name of CAPS) tint(dev.controls[name].cap, model.caps[name], settings.colors[name]);
+  tint(dev.controls.analog.cap, analogCaps[settings.analog], settings.colors[settings.analog]);
 }
 
 // The model follows how the phone is held; the device fills as much of it as it can.
@@ -63,12 +67,12 @@ function update() {
   const o = innerWidth > innerHeight ? 'h' : 'v';
   if (o !== orientation) {
     orientation = o;
+    dev.device.dataset.orientation = o;
     placeDevice(dev, layout[o]);
-    paintBody();
+    paint(true);
   }
   fitDevice(dev, stage, layout[o].size);
 }
-paintControls();
 new ResizeObserver(update).observe(stage);
 update();
 
@@ -84,7 +88,7 @@ const input = createInput(dev, (type, a, b) => {
 createCustomizer({
   dev,
   settings,
-  parts,
+  analogCaps,
   onOpen() {
     input.setEnabled(false);
     cartridge.send({ type: 'pause' });
@@ -96,8 +100,7 @@ createCustomizer({
   onChange(what) {
     saveSettings(settings);
     dev.device.dataset.analog = settings.analog;
-    if (what === 'plastic' || what === 'all') paintBody();
-    paintControls();
+    paint(what === 'plastic' || what === 'all');
     cartridge.send({ type: 'theme', colors: settings.colors });
   },
 });

@@ -15,10 +15,16 @@
   <script>
     // Input test: shows everything the console sends, with no text.
     // Left: the analog (a dot that follows the stick, four marks for the directions).
-    // Right: the four face buttons, in the device's colours. Bottom: SELECT and START.
+    // Right: the four face buttons in a row, in the device's colours (the device's own
+    // arrangement comes from its art). Bottom: SELECT and START. Corners: the two
+    // triangle buttons, at the bottom on a tall screen and at the top on a wide one,
+    // like on the device.
     const view = document.getElementById('view');
     const ctx = view.getContext('2d');
-    let colors = { a: '#E8533D', b: '#F2AE30', c: '#0A8C70', d: '#2F5FA6', select: '#4A4743', start: '#4A4743' };
+    let colors = {
+      a: '#E8533D', b: '#F2AE30', c: '#0A8C70', d: '#2F5FA6',
+      select: '#4A4743', start: '#4A4743', l: '#4A4743', r: '#4A4743',
+    };
     let paused = false;
 
     Handheld.on('theme', (themeColors) => { colors = { ...colors, ...themeColors }; draw(); });
@@ -59,18 +65,26 @@
       circle(ax + s.x * ring * 0.7, ay + s.y * ring * 0.7, unit * 0.9);
       ctx.fill();
 
-      const bx = w * 0.73;
-      const by = h * 0.45;
-      const gap = unit * 2.2;
-      const diamond = { a: [0, -1], b: [-1, 0], c: [1, 0], d: [0, 1] };
-      for (const [name, [dx, dy]] of Object.entries(diamond)) {
-        circle(bx + dx * gap, by + dy * gap, unit * 1.1);
+      const spacing = (w * 0.42) / 4;
+      ['a', 'b', 'c', 'd'].forEach((name, i) => {
+        circle(w * 0.55 + spacing * (i + 0.5), h * 0.45, Math.min(unit * 1.1, spacing * 0.4));
         fillOrOutline(name);
-      }
+      });
+
       pill(w * 0.41, h * 0.86, unit * 1.5, unit * 0.55);
       fillOrOutline('select');
       pill(w * 0.59, h * 0.86, unit * 1.5, unit * 0.55);
       fillOrOutline('start');
+
+      const size = unit * 2.4;
+      const margin = unit * 0.6;
+      const top = w > h;
+      const y = top ? margin : h - margin;
+      const up = top ? 1 : -1;
+      corner(margin, y, 1, up, size);
+      fillOrOutline('l');
+      corner(w - margin, y, -1, up, size);
+      fillOrOutline('r');
 
       if (paused) {
         ctx.fillStyle = 'rgba(0,0,0,.6)';
@@ -90,14 +104,30 @@
       ctx.closePath();
     }
 
+    // A right triangle with its square corner at (x, y), legs going dx sideways and dy up or down.
+    function corner(x, y, dx, dy, size) {
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + dx * size, y);
+      ctx.lineTo(x, y + dy * size);
+      ctx.closePath();
+    }
+
     function fillOrOutline(button) {
       if (Handheld.state[button]) {
         ctx.fillStyle = colors[button];
         ctx.fill();
       } else {
-        ctx.strokeStyle = colors[button];
+        ctx.strokeStyle = outlineFor(colors[button]);
         ctx.stroke();
       }
+    }
+
+    // Dark colours get a light outline so they still show on the black screen.
+    function outlineFor(color) {
+      const n = parseInt(color.slice(1), 16);
+      const light = (0.3 * (n >> 16) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255)) / 255;
+      return light < 0.35 ? 'rgba(255,255,255,.35)' : color;
     }
 
     draw();

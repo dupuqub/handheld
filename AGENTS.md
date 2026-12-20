@@ -20,8 +20,14 @@ localStorage under `handheld-settings-v1` (checked on load: bad values fall back
 - **Nothing written anywhere in the art**: no letters, numbers, logos or symbols, not even
   on buttons (no A/B/C/D, no SELECT/START labels). Text comes later as overlays.
 - **Layers**, so parts move and take any colour: a body per orientation (plastic + fixed
-  parts), the face button (used for A B C D), the pill button (SELECT, START), and one
-  analog cap per style. The analog cap follows the thumb; buttons sink when pressed.
+  parts), every button of each model cut where it sits (so its light is right), and one
+  analog cap per style, shared by both models. The analog cap follows the thumb;
+  buttons sink when pressed.
+- **Buttons**: analog, four face buttons (A B C D), SELECT, START, and two fairly large
+  triangular buttons (L, R) in the corners: bottom corners on the vertical model, top
+  corners on the horizontal one.
+- **Face-button arrangement**: changed from the diamond for ergonomics. It comes from
+  the art (positions are cut from it); nothing in the code may assume a diamond.
 - **Customization**: plastic colour, each button's colour on its own, analog style
   (joystick and pad to start; more styles can be added). Opened by holding a finger on
   the plastic; no text in it (swatches and icons).
@@ -31,9 +37,10 @@ localStorage under `handheld-settings-v1` (checked on load: bad values fall back
 
 ## How the device is put together
 - `art/layers/layout.json` says where everything is, per orientation (`v`, `h`):
-  `x`/`y` are the centre of a part as fractions of the body image; sizes (`d`, `w`, `cap`,
-  `well`, screen `r`) are fractions of the body's short side. `"art": false` means the
-  art has not arrived: the page shows only thin outlines of the touch areas.
+  `x`/`y` are the centre of a part as fractions of the body image; `w` (a part's width),
+  the analog's `well` and the screen's `r` are fractions of the body's short side.
+  `tools/cut_layers.py` writes all of it. `"art": false` means the art has not arrived:
+  the page shows only thin outlines of the touch areas.
 - Recolourable layers are neutral grey with the middle tone at 50%. `js/art.js` paints
   them with the canvas 'overlay' blend: 50% grey becomes exactly the chosen colour, light
   and shadow stay. The body's `fixed` layer (black bezel, LED, anything strongly
@@ -46,8 +53,9 @@ localStorage under `handheld-settings-v1` (checked on load: bad values fall back
   cartridge never reloads.
 
 ## Art pipeline
-See `art/README.md`: generator → `art/source/` → `python3 tools/cut_layers.py` →
-`art/layers/` → measure the controls into `layout.json` → test at phone sizes.
+See `art/README.md`: generator (MOCK, BODY and PARTS per model, same canvas) →
+`art/source/` → `python3 tools/cut_layers.py` → `art/layers/` + `layout.json` → test
+at phone sizes.
 
 ## Cartridges
 - A cartridge is a page in `games/<id>/`, listed in `games/list.json` (the first one
@@ -63,8 +71,8 @@ See `art/README.md`: generator → `art/source/` → `python3 tools/cut_layers.p
 ## Input
 - Touch: every finger on its own; a finger can roll from one button onto the next; the
   analog keeps following its finger outside the stick. Hit areas are bigger than the caps.
-- Keyboard: arrows/WASD = analog; I J L K = A B C D (the diamond); Enter = START;
-  Shift = SELECT.
+- Keyboard: arrows = analog; A B C D L R = the buttons with those letters (so nothing
+  depends on the face-button arrangement); Enter = START; Shift = SELECT.
 - Directions (up/down/left/right) come from the analog, with hysteresis (on at 0.5,
   off at 0.35) so they don't flicker.
 

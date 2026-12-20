@@ -15,6 +15,7 @@ export const DEFAULTS = {
     plastic: '#F0E4CC',
     a: '#E8533D', b: '#F2AE30', c: '#0A8C70', d: '#2F5FA6',
     select: '#4A4743', start: '#4A4743',
+    l: '#4A4743', r: '#4A4743',
     joystick: '#4A4743', pad: '#CFCBC3',
   },
 };
@@ -41,9 +42,9 @@ export function saveSettings(settings) {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch { /* full or blocked: keep playing */ }
 }
 
-export function createCustomizer({ dev, settings, parts, onOpen, onClose, onChange }) {
+export function createCustomizer({ dev, settings, analogCaps, onOpen, onClose, onChange }) {
   let open = false;
-  let chosen = 'plastic';   // what gets painted: plastic, a b c d select start, or analog
+  let chosen = 'plastic';   // what gets painted: plastic, a b c d select start l r, or analog
 
   // The panel lives on the screen, over the cartridge.
   const panel = make('div', 'panel');
@@ -168,7 +169,7 @@ export function createCustomizer({ dev, settings, parts, onOpen, onClose, onChan
     picker.value = current.toLowerCase();
     for (const style of STYLES) {
       thumbs[style].button.classList.toggle('on', style === settings.analog);
-      if (parts) tint(thumbs[style].thumb, parts[style], settings.colors[style]);
+      if (analogCaps) tint(thumbs[style].thumb, analogCaps[style], settings.colors[style]);
     }
   }
 }
