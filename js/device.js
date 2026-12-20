@@ -87,56 +87,27 @@ export function placeDevice(dev, spec) {
   dev.controls.analog.hit.style.inset = percent(-((a.well * 1.1) / a.w - 1) / 2);
 }
 
-// Trim transparent margins. Only stretch a strip through the display and plain
-// plastic, so the wells, buttons and printed logo keep their original proportions.
+// Fixed shape: the whole art canvas (20:9 lying down, 9:20 standing), as large as the
+// stage allows. Nothing is stretched: whatever the phone has beyond it stays black.
 export function fitDevice(dev, stage, spec) {
   const [w, h] = spec.size;
-  const landscape = w > h;
-  const [left, top, right, bottom] = landscape ? [35, 37, 35, 44] : [30, 28, 30, 27];
-  const width = w - left - right;
-  const height = h - top - bottom;
-  // Bound backing-store allocation for unusually narrow windows. Leave room
-  // for the menu even in a nearly square portrait viewport.
-  const aspect = stage.clientWidth / stage.clientHeight;
-  const ratio = landscape ? Math.min(4, Math.max(1, aspect)) : Math.min(.73, Math.max(.25, aspect));
-  const across = landscape && ratio > width / height;
-  const delta = Math.round(across ? height * ratio - width : width / ratio - height);
-  const [start, end] = across ? [1110, 1130] : landscape ? [940, 960] : [220, 1490];
-  const dw = width + (across ? delta : 0);
-  const dh = height + (across ? 0 : delta);
-  const unit = 1296 / dw;
-  const x = value => (value * w - left + (across && value * w >= end ? delta : 0)) / dw;
-  const y = value => (value * h - top + (!across && value * h >= end ? delta : 0)) / dh;
-  const rect = r => ({
-    x: x(r.x), y: y(r.y), w: x(r.x + r.w) - x(r.x), h: y(r.y + r.h) - y(r.y),
-  });
-  const layout = { size: [dw, dh], screen: rect(spec.screen), logo: rect(spec.logo) };
-  for (const key of Object.keys(dev.controls)) {
-    const part = spec[key];
-    layout[key] = { ...part, x: x(part.x), y: y(part.y), w: part.w * 1296 / Math.min(dw, dh) };
-  }
-  dev.device.style.setProperty('--u', stage.clientWidth * unit / 100 + 'px');
-  placeDevice(dev, layout);
-  dev.slices = { sourceWidth: w, across, start, end, delta, left, top, dw, dh, width, height };
+  const scale = Math.min(stage.clientWidth / w, stage.clientHeight / h);
+  dev.device.style.width = w * scale + 'px';
+  dev.device.style.height = h * scale + 'px';
+  dev.device.style.setProperty('--u', Math.min(w, h) * scale / 100 + 'px');
+  placeDevice(dev, spec);
+  dev.slices = { sourceWidth: w };
   drawShell(dev);
 }
 
+// Copies the painted body (dev.source) onto the visible plastic layer, once it matches
+// the current model.
 export function drawShell(dev) {
   if (!dev.slices || dev.source.width !== dev.slices.sourceWidth) return;
-  const { across, start, end, delta, left, top, dw, dh, width, height } = dev.slices;
   const canvas = dev.plastic;
-  canvas.width = dw;
-  canvas.height = dh;
-  const ctx = canvas.getContext('2d');
-  const offset = across ? left : top;
-  const length = across ? width : height;
-  function strip(from, size, to, span) {
-    if (across) ctx.drawImage(dev.source, from, top, size, height, to, 0, span, dh);
-    else ctx.drawImage(dev.source, left, from, width, size, 0, to, dw, span);
-  }
-  strip(offset, start - offset, 0, start - offset);
-  strip(start, end - start, start - offset, end - start + delta);
-  strip(end, offset + length - end, end - offset + delta, offset + length - end);
+  canvas.width = dev.source.width;
+  canvas.height = dev.source.height;
+  canvas.getContext('2d').drawImage(dev.source, 0, 0);
 }
 
 function make(tag, className) {

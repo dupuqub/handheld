@@ -15,7 +15,7 @@ Em SYSTEM → Configurações → QR Code, art/icons/qr.svg aponta para https://
 
 ## Ajuste da carenagem
 
-Em js/device.js, fitDevice remove as bordas transparentes e adapta uma faixa da carenagem à tela. Se a arte mudar, confira os recortes em retrato e paisagem. No menu, js/input.js captura o ponteiro até soltar para a troca do Switch não acionar B sob o dedo. Durante o jogo continua possível deslizar entre botões.
+Em js/device.js, fitDevice mostra o canvas inteiro da arte em proporção fixa (20:9 deitado, 9:20 em pé), sem esticar; o resto da tela fica preto. O corpo horizontal foi remontado em 20/12/2026 por tools/rebuild_h_body.py: tela 4:3 maior, PAUSE/SYSTEM e logo nas laterais. No menu, js/input.js captura o ponteiro até soltar para a troca do Switch não acionar B sob o dedo. Durante o jogo continua possível deslizar entre botões.
 
 ## Retomada dos controles · 20/12/2026
 

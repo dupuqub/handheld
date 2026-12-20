@@ -11,11 +11,17 @@ localStorage under `handheld-settings-v1` (checked on load: bad values fall back
 
 ## Decided with the user (2026-12-19) — keep these
 - **Mobile first.** Vertical model (portrait) and horizontal model (landscape), chosen from
-  how the phone is held. The shell fills the viewport. Adapt the 20:9 art through the display and plain plastic while keeping controls aligned.
+  how the phone is held. The device is always the whole 20:9 art canvas (9:20 standing),
+  as large as fits; nothing is stretched and the rest of the phone stays black.
+- **Game screen (2026-12-20)**: the same 3:4 glass in both models, only rotated
+  (vertical 1152×1536, horizontal 1496×1122 in art pixels). Game resolution 360×480 /
+  480×360. `mocks/tela.html` compares scaling modes and text legibility.
 - **The art is bitmap, made by an image generator** with `art/PROMPT-MASTER.md`, in two
   stages: mocks first, the user approves (replies "APROVADO"), then the layers.
   Do not draw the device by code (no SVG/CSS/canvas-drawn device art) and do not make
   art yourself. If art is missing, ask the user for it.
+  Exception approved by the user (2026-12-20): `tools/rebuild_h_body.py` moved the
+  recesses already painted in the horizontal body to a new layout, reusing its own pixels.
 - **Nothing written anywhere in the art**: no letters, numbers, logos or symbols, not even
   on buttons (no A/B/C/D, no SELECT/START labels). Text comes later as overlays.
 - **Layers**, so parts move and take any colour: a body per orientation (plastic + fixed

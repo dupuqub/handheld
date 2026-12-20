@@ -7,7 +7,7 @@ import { createSystem } from './system.js';
 // moves those layers.
 
 import { buildDevice, drawShell, fitDevice, CAPS } from './device.js';
-import { loadImage, tint, placeWells, polishBezel } from './art.js';
+import { loadImage, tint, placeWells } from './art.js';
 import { createInput } from './input.js';
 import { loadSettings, saveSettings, createCustomizer } from './custom.js';
 import { createCartridge } from './cartridge.js';
@@ -61,17 +61,7 @@ async function paint(withBody) {
     tint(dev.source, model.plastic, settings.colors.plastic);
     placeWells(dev.source, layout[o]);
     if (o === "h" && dev.source.width === 2880) {
-      // Reuse the clean left bezel around the screen axis (x = 1441.5).
-      // Stay outside the transparent display and below the shell edge.
       const ctx = dev.source.getContext("2d");
-      polishBezel(ctx);
-      ctx.save();
-      ctx.translate(2883, 0);
-      ctx.scale(-1, 1);
-      ctx.drawImage(dev.source, 724, 10, 161, 79, 724, 10, 161, 79);
-      ctx.drawImage(dev.source, 724, 89, 60, 171, 724, 89, 60, 171);
-      ctx.restore();
-
       // Feather the horizontal cut below R into the same tinted side wall.
       // The fade follows the raised rim, leaving the curved highlight intact.
       const wall = ctx.getImageData(2750, 387, 95, 87);
