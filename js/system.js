@@ -130,7 +130,7 @@ export function createSystem(dev, cartridge) {
       item('Teclado', () => show('keys'));
       item('Gamepad', () => show('pad'));
     } else if (page === 'pad') {
-      title.textContent = 'Qual perfil de gamepad você prefere?';
+      title.textContent = 'Escolha o perfil do seu controle';
       for (const name of Object.keys(profiles)) {
         item((profile === name ? '✓ ' : '') + name, () => {
           profile = name;
