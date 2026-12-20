@@ -11,6 +11,7 @@ import { loadImage, tint, placeWells } from './art.js';
 import { createInput } from './input.js';
 import { loadSettings, saveSettings, createCustomizer } from './custom.js';
 import { createCartridge } from './cartridge.js';
+import { showSplash } from './splash.js';
 import { loadLanguages, language, onLanguage, t } from './i18n.js';
 
 const LAYERS = 'art/layers/';
@@ -92,10 +93,15 @@ dev.wordmark.onerror = () => dev.logo.remove();   // no logo yet: the plate stay
 new ResizeObserver(update).observe(stage);
 update();
 
+// The cartridge loads behind the boot screen; it is held paused until the logo is gone.
+let booting = true;
+let cartridgeReady = false;
 const cartridge = createCartridge(dev.screen, games[0].path, {
   onReady: () => {
+    cartridgeReady = true;
     cartridge.send({ type: 'theme', colors: settings.colors });
     cartridge.send({ type: 'language', language: language() });
+    if (booting) cartridge.send({ type: 'pause' });
   },
   onKey: (...args) => input.key(...args),
 });
@@ -108,6 +114,14 @@ const input = createInput(dev, system, (type, a, b) => {
   cartridge.send(type === 'analog' ? { type, x: a, y: b } : { type, button: a, position: b });
 });
 
+// Boot screen on every start: no input until it ends, then the cartridge runs.
+input.setEnabled(false);
+showSplash(dev.screen, LAYERS + 'logo.png').then(() => {
+  booting = false;
+  input.setEnabled(true);
+  if (cartridgeReady && !system.paused) cartridge.send({ type: 'resume' });
+});
+
 createCustomizer({
   dev,
   settings,
@@ -117,6 +131,7 @@ createCustomizer({
     if (!system.paused) cartridge.send({ type: 'pause' });
   },
   onClose() {
+    if (booting) return;   // the boot screen turns input and the cartridge back on itself
     input.setEnabled(true);
     if (!system.paused) cartridge.send({ type: 'resume' });
   },

@@ -370,3 +370,25 @@ img { -webkit-user-drag: none; }
   font-weight: 750;
 }
 .keyboard-row button:last-child.chosen { background: #ffdb79; color: #14232b; }
+
+/* Boot screen (js/splash.js): the logo fades in, stays, fades out; 3 s in all. */
+.splash {
+  position: absolute;
+  inset: 0;
+  z-index: 10;                        /* over the cartridge and the panels */
+  display: grid;
+  place-items: center;
+  background: #000;
+  pointer-events: none;
+}
+.splash-logo { display: grid; width: 72%; opacity: 0; animation: splash 3s ease-in-out forwards; }
+.splash .wordmark { filter: invert(1); }   /* dark wordmark → light on the black screen */
+@keyframes splash {
+  0% { opacity: 0; }
+  30% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash-logo { animation: none; opacity: 1; }
+}

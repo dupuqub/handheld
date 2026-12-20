@@ -70,6 +70,9 @@ at phone sizes.
   `{type:'pause'}`, `{type:'resume'}`, `{type:'theme', colors}`, `{type:'language', language}`.
   Cartridge → console: `{type:'ready'}`, `{type:'key', key, down}` (keys typed while the
   cartridge has focus; the console owns all input).
+- Boot screen (`js/splash.js`): on every start the logo fades in and out on the screen
+  for 3 s. The cartridge loads behind it and gets `pause` on ready, then `resume` when
+  it ends; input is off meanwhile.
 - Not built yet: a home screen to choose among cartridges, saves for cartridges,
   sandboxing third-party cartridges.
 

@@ -14,7 +14,7 @@ const files = [
   './', 'index.html', 'art/icons/qr.svg', 'manifest.webmanifest', 'css/console.css',
   ...['pt', 'en'].map(code => 'i18n/' + code + '.json'),
   'games/list.json', 'games/input-test/', 'games/input-test/index.html', 'sdk/handheld.js',
-  ...['art', 'cartridge', 'custom', 'device', 'i18n', 'input', 'main', 'system'].map(name => 'js/' + name + '.js'),
+  ...['art', 'cartridge', 'custom', 'device', 'i18n', 'input', 'main', 'splash', 'system'].map(name => 'js/' + name + '.js'),
   ...['192', '512', 'maskable'].map(name => 'art/icons/poketo-' + name + '.png'),
   ...layers.map(file => 'art/layers/' + file),
 ];
