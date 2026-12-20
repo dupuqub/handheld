@@ -26,13 +26,20 @@ const storage = 'poketo-controls-v1';
 export function createSystem(dev, cartridge, games = [], { exit } = {}) {
   // The library: games/list.json plus each cartridge's games/<id>/info.json (title, colour,
   // glyph, genre and synopsis per language, last update date and build id).
+  // A card whose info.json didn't load (offline, mid-deploy) is fetched again the next time
+  // the Library opens, instead of staying bare for the rest of the session.
   let library = null;
   let libraryIndex = 0;
+  let libraryComplete = false;
   function loadLibrary() {
-    return Promise.all(games.map((game) => fetch(game.path + 'info.json', { cache: 'no-cache' })
-      .then((response) => (response.ok ? response.json() : {}))
-      .catch(() => ({}))))
-      .then((infos) => { library = games.map((game, i) => ({ title: game.id, color: '#30454d', ...infos[i], ...game })); });
+    return Promise.all(games.map((game, i) => (library?.[i]?.loaded ? library[i] : fetch(game.path + 'info.json', { cache: 'no-cache' })
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(response.status))))
+      .then((info) => ({ ...info, loaded: true }))
+      .catch(() => ({})))))
+      .then((infos) => {
+        library = games.map((game, i) => ({ title: game.id, color: '#30454d', ...infos[i], ...game }));
+        libraryComplete = library.every((game) => game.loaded);
+      });
   }
   const own = (value) => (value && typeof value === 'object' ? value[language()] ?? Object.values(value)[0] : value ?? '');
 
@@ -177,6 +184,7 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
         loadLibrary().then(() => { if (page === 'library') show('library', index); });
         item('…', () => {});
       } else {
+        if (!libraryComplete) loadLibrary().then(() => { if (page === 'library' && libraryComplete) show('library', selected); });
         library.forEach((game, i) => {
           const row = item(own(game.title), () => { libraryIndex = i; show('game'); });
           row.classList.add('game-row');
