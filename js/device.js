@@ -75,6 +75,7 @@ export function placeDevice(dev, spec) {
   const slots = {
     PlayStation: { b: 'd', d: 'b' },
     Xbox: { b: 'd', c: 'b', d: 'c' },
+    Switch: { a: 'd', b: 'a', d: 'b' },
   }[dev.device.dataset.profile] || {};
   for (const [name, control] of Object.entries(dev.controls)) {
     const p = spec[slots[name] || name];
