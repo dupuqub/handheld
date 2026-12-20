@@ -20,6 +20,8 @@ const files = [
 ];
 const urls = new Set(files.map(path => new URL(path, self.registration.scope).href));
 self.addEventListener('install', event => {
+  // Take over at once, so a fixed worker does not wait for every tab to close.
+  self.skipWaiting();
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)));
 });
 self.addEventListener('activate', event => {
@@ -32,7 +34,10 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
     try {
-      const response = await fetch(request);
+      // Revalidate with the server every time (Pages lets browsers keep files for 10
+      // minutes): otherwise new art could meet an old layout.json, or the other way round.
+      // A navigation request can't be copied with new options: fetch its URL instead.
+      const response = await fetch(request.mode === 'navigate' ? request.url : request, { cache: 'no-cache' });
       if (response.ok) {
         await cache.put(request, response.clone()).catch(() => {});
         return response;

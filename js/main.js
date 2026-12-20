@@ -16,8 +16,9 @@ import { loadLanguages, language, onLanguage, t } from './i18n.js';
 const LAYERS = 'art/layers/';
 
 const [layout, games] = await Promise.all([
-  fetch(LAYERS + 'layout.json').then((response) => response.json()),
-  fetch('games/list.json').then((response) => response.json()),
+  // no-cache: always check with the server, so the layout matches the art it was cut for.
+  fetch(LAYERS + 'layout.json', { cache: 'no-cache' }).then((response) => response.json()),
+  fetch('games/list.json', { cache: 'no-cache' }).then((response) => response.json()),
 ]);
 await loadLanguages();
 const settings = loadSettings();

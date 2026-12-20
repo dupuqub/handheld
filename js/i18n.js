@@ -14,7 +14,7 @@ let current = LANGUAGES[0];
 // browser's languages that exists here, else the fallback.
 export async function loadLanguages(base = 'i18n/') {
   await Promise.all(LANGUAGES.map(async (code) => {
-    dictionaries[code] = await fetch(`${base}${code}.json`).then((response) => response.json());
+    dictionaries[code] = await fetch(`${base}${code}.json`, { cache: 'no-cache' }).then((response) => response.json());
   }));
   let saved = null;
   try { saved = localStorage.getItem(STORAGE); } catch { /* Storage can be unavailable. */ }
