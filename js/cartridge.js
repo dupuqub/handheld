@@ -14,7 +14,7 @@ export function createCartridge(screen, path, { onReady, onKey }) {
     if (e.source !== frame.contentWindow) return;   // only our cartridge talks to us
     const message = e.data || {};
     if (message.type === 'ready') onReady();
-    else if (message.type === 'key') onKey(String(message.key), Boolean(message.down));
+    else if (message.type === 'key') onKey(String(message.key), Boolean(message.down), message.code, message.location);
   });
 
   return {

@@ -152,7 +152,11 @@ export function createInput(dev, system, emit) {
     setAnalog(x || padX, y || padY);
   }
 
-  function key(name, down) {
+  function key(name, down, code, location) {
+    if (name === 'Shift') {
+      if (code === 'ShiftLeft' || code === 'ShiftRight') name = code;
+      else if (location === 1 || location === 2) name = location === 1 ? 'ShiftLeft' : 'ShiftRight';
+    }
     name = name.toLowerCase();
     if (!enabled) return false;
     if (down && system.intercept(name)) return true;
@@ -201,10 +205,10 @@ export function createInput(dev, system, emit) {
   if (navigator.getGamepads) requestAnimationFrame(pollGamepad);
 
   addEventListener('keydown', (e) => {
-    if (!e.repeat && key(e.key, true)) e.preventDefault();
+    if (!e.repeat && key(e.key, true, e.code, e.location)) e.preventDefault();
   });
   addEventListener('keyup', (e) => {
-    if (key(e.key, false)) e.preventDefault();
+    if (key(e.key, false, e.code, e.location)) e.preventDefault();
   });
 
   // Let go of everything when the page loses focus, so nothing stays stuck down.

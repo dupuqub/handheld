@@ -4,6 +4,7 @@ const defaults = {
   up: 'arrowup', down: 'arrowdown', left: 'arrowleft', right: 'arrowright',
   a: 'a', b: 'b', c: 'c', d: 'd', l: 'l', r: 'r', select: 'shift', start: 'enter',
 };
+const keyLabels = new Map([[' ', 'Espaço'], ['shiftleft', 'Shift esquerdo'], ['shiftright', 'Shift direito']]);
 const keyNames = { select: 'PAUSE', start: 'SYSTEM', up: 'Cima', down: 'Baixo', left: 'Esquerda', right: 'Direita' };
 // Symbols in Gamepad API order. Artwork never determines the input position.
 const profiles = {
@@ -154,7 +155,7 @@ export function createSystem(dev, cartridge) {
       title.textContent = 'Teclado';
       for (const [action, key] of Object.entries(keys)) {
         const name = keyNames[action] || action.toUpperCase();
-        item(name + ' · ' + (key === ' ' ? 'Espaço' : key.toUpperCase()), () => {
+        item(name + ' · ' + (keyLabels.get(key) ?? key.toUpperCase()), () => {
           capture = action;
           list.replaceChildren(title);
           footer.replaceChildren();
@@ -189,14 +190,21 @@ export function createSystem(dev, cartridge) {
     else show('settings', ['keys', 'pad', 'qr'].indexOf(page));
   }
   function actionFor(key) {
-    return Object.keys(keys).find(action => keys[action] === key);
+    const exact = Object.keys(keys).find(action => keys[action] === key);
+    if (!exact && (key === 'shiftleft' || key === 'shiftright')) {
+      return Object.keys(keys).find(action => keys[action] === 'shift');
+    }
+    return exact;
   }
   function intercept(key) {
     if (panel.hidden) return false;
     if (key === 'escape') back();
     else if (capture && validKey(key)) {
       const other = actionFor(key);
-      if (other) keys[other] = keys[capture];
+      // Keep the unused side of a shared Shift binding on its original action.
+      if (other && keys[other] === 'shift' && key !== 'shift') {
+        keys[other] = key === 'shiftleft' ? 'shiftright' : 'shiftleft';
+      } else if (other) keys[other] = keys[capture];
       keys[capture] = key;
       save();
       back();

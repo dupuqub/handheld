@@ -102,7 +102,7 @@ update();
 
 const cartridge = createCartridge(dev.screen, games[0].path, {
   onReady: () => cartridge.send({ type: 'theme', colors: settings.colors }),
-  onKey: (key, down) => input.key(key, down),
+  onKey: (...args) => input.key(...args),
 });
 
 const system = createSystem(dev, cartridge);

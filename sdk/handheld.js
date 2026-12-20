@@ -45,7 +45,7 @@
   for (const type of ['keydown', 'keyup']) {
     window.addEventListener(type, (e) => {
       if (e.repeat) return;
-      window.parent.postMessage({ type: 'key', key: e.key, down: type === 'keydown' }, '*');
+      window.parent.postMessage({ type: 'key', key: e.key, code: e.code, location: e.location, down: type === 'keydown' }, '*');
     });
   }
 
