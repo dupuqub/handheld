@@ -371,6 +371,36 @@ img { -webkit-user-drag: none; }
 }
 .keyboard-row button:last-child.chosen { background: #ffdb79; color: #14232b; }
 
+/* Library (SYSTEM → Library): a list of the cartridges in the menu's own style, and a
+   game page where the cartridge slides in with its synopsis, last update and Play. */
+.menu-list .game-row { display: flex; align-items: center; gap: 3cqmin; text-align: left; position: relative; }
+.game-row .swatch { width: 2.4cqmin; align-self: stretch; border-radius: 1cqmin; background: var(--game); flex: none; }
+.game-row .year { margin-left: auto; margin-right: 4cqmin; opacity: .6; font-size: .8em; }
+.menu-list .game-row[aria-pressed="true"]::after { left: auto; right: 3cqmin; }
+.game-card { display: grid; gap: 3cqmin; justify-items: center; margin: 0 0 2cqmin; text-align: left; }
+@container (min-aspect-ratio: 1/1) {
+  .game-card { grid-template-columns: auto 1fr; align-items: center; justify-items: start; }
+}
+.cart {
+  position: relative; width: 30cqmin; aspect-ratio: .88; flex: none;
+  border-radius: 2cqmin 2cqmin 3cqmin 3cqmin; background: var(--game);
+  box-shadow: 0 2cqmin 4cqmin #0008, inset 0 -2.5cqmin 0 #0003;
+  animation: cart-in .45s cubic-bezier(.2, .8, .2, 1);
+  transition: transform .35s ease-in, opacity .35s;
+}
+.cart::before { content: ""; position: absolute; left: 4cqmin; right: 4cqmin; top: 0; height: 3cqmin; background: #0004; border-radius: 0 0 1cqmin 1cqmin; }
+.cart .label {
+  position: absolute; inset: 5cqmin 3.5cqmin 6.5cqmin; border-radius: 1.2cqmin;
+  background: #fff5dd; color: #14232b; display: grid; place-items: center; align-content: center; gap: 1.2cqmin;
+  font-size: .62em; text-align: center; padding: 1cqmin;
+}
+.cart .glyph { width: 10cqmin; height: 10cqmin; border-radius: 2cqmin; background: var(--game); color: #fff; display: grid; place-items: center; font-size: 1.6em; }
+.cart.inserting { transform: translateY(-80cqmin); opacity: 0; }
+@keyframes cart-in { from { transform: translateX(-60cqmin) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.game-info h3 { margin: 0 0 1.5cqmin; font-size: 1em; }
+.game-info p { margin: 0; font-weight: 500; font-size: .78em; line-height: 1.35; color: #fff5ddcc; }
+.game-info .tags span { display: inline-block; font-size: .6em; background: #30454d; border-radius: 1cqmin; padding: .6cqmin 1.6cqmin; margin: 1.5cqmin 1cqmin 0 0; }
+
 /* Boot screen (js/splash.js): black screen; the script fades the logo in and out. */
 .splash {
   position: absolute;

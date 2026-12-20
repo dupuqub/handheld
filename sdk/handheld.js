@@ -11,6 +11,12 @@
 //   Handheld.on('language', (code) => ...)     the player switched the console's language
 //   Handheld.language                          current language code ('pt', 'en', ...)
 //
+//   Handheld.exit()                            leave the game: the console goes back to its Library
+//   Handheld.ignore(true | false)              stop / start reading the controls (press, release and
+//                                              analog are dropped; held buttons are let go first).
+//                                              SYSTEM and PAUSE keep working: the console owns them.
+//   Handheld.ignoring                          true while the controls are ignored
+//
 // Texts: give one dictionary per language (same keys in each; the first is the fallback)
 // and get a t(key, values) that always follows the console's language:
 //   const t = Handheld.texts({ pt: { start: 'Começar {n}' }, en: { start: 'Start {n}' } });
@@ -30,9 +36,12 @@
     (listeners[type] || []).forEach((listener) => listener(...args));
   }
 
+  let ignoring = false;
+
   window.addEventListener('message', (e) => {
     if (e.source !== window.parent) return;   // only the console talks to us
     const message = e.data || {};
+    if (ignoring && (message.type === 'press' || message.type === 'release' || message.type === 'analog')) return;
     if (message.type === 'press' || message.type === 'release') {
       if (!(message.button in state)) return;
       state[message.button] = message.type === 'press';
@@ -85,9 +94,28 @@
     return texts(dictionaries);
   }
 
+  function ignore(on) {
+    on = Boolean(on);
+    if (on === ignoring) return;
+    if (on) {
+      // Let go of whatever is held, so the game doesn't keep a button down while it ignores.
+      for (const button of ['a', 'b', 'c', 'd', 'l', 'r', 'select', 'start', 'up', 'down', 'left', 'right']) {
+        if (state[button]) { state[button] = false; emit('release', button); }
+      }
+      for (const position of Object.keys(positions)) positions[position] = false;
+      if (state.x || state.y) { state.x = state.y = 0; emit('analog', 0, 0); }
+    }
+    ignoring = on;
+  }
+
   window.Handheld = {
     state,
     positions,
+    get ignoring() { return ignoring; },
+    ignore,
+    exit() {
+      window.parent.postMessage({ type: 'exit' }, '*');
+    },
     language: browserLanguage,
     texts,
     loadTexts,

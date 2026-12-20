@@ -1,6 +1,9 @@
 {
   "@html": "pt-BR",
   "language": "Português",
+  "library": "Biblioteca",
+  "play": "Jogar",
+  "updated": "Atualizado {date}",
   "settings": "Configurações",
   "gamepad": "Controle",
   "keyboard": "Teclado",

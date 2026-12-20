@@ -98,10 +98,12 @@ dev.wordmark.onerror = () => dev.logo.remove();   // no logo yet: the plate stay
 new ResizeObserver(update).observe(stage);
 update();
 
-// The cartridge loads behind the boot screen; it is held paused until the logo is gone.
+// The console starts with no cartridge: after the boot screen it opens the Library
+// (SYSTEM → Library), and the player picks a game there. A cartridge loaded while the
+// boot screen is still up is held paused until the logo is gone.
 let booting = true;
 let cartridgeReady = false;
-const cartridge = createCartridge(dev.screen, games[0].path, {
+const cartridge = createCartridge(dev.screen, null, {
   onReady: () => {
     cartridgeReady = true;
     cartridge.send({ type: 'theme', colors: settings.colors });
@@ -109,9 +111,15 @@ const cartridge = createCartridge(dev.screen, games[0].path, {
     if (booting) cartridge.send({ type: 'pause' });
   },
   onKey: (...args) => input.key(...args),
+  // The game asked to leave (Handheld.exit()): take it out and go back to the Library.
+  onExit: () => {
+    cartridge.unload();
+    cartridgeReady = false;
+    system.openLibrary();
+  },
 });
 
-const system = createSystem(dev, cartridge);
+const system = createSystem(dev, cartridge, games);
 // Cartridges translate their own texts (sdk/handheld.js): tell them when it changes.
 onLanguage((code) => cartridge.send({ type: 'language', language: code }));
 const input = createInput(dev, system, (type, a, b) => {
@@ -124,7 +132,8 @@ input.setEnabled(false);
 showSplash(dev.screen, LAYERS + 'logo.png', firstPaint).then(() => {
   booting = false;
   input.setEnabled(true);
-  if (cartridgeReady && !system.paused) cartridge.send({ type: 'resume' });
+  if (!cartridge.path) system.openLibrary();
+  else if (cartridgeReady && !system.paused) cartridge.send({ type: 'resume' });
 });
 
 createCustomizer({

@@ -39,7 +39,7 @@ js/cartridge.js         the game on the screen (iframe + messages)
 js/i18n.js              language choice and texts (t)
 i18n/<code>.json        the console's texts, one file per language
 sdk/handheld.js         what a cartridge includes to read the input
-games/list.json         the cartridges; each one is games/<id>/index.html
+games/list.json         the cartridges; each one is games/<id>/index.html + info.json
 art/PROMPT-MASTER.md    the prompt for the image generator (two stages)
 art/source/             the generator's images, as delivered
 art/layers/             the cut layers + layout.json (positions)
@@ -49,7 +49,10 @@ tools/i18n_check.py     checks that every language has the same keys
 
 ## Making a cartridge
 
-A cartridge is a page in `games/<id>/index.html`, listed in `games/list.json`.
+A cartridge is a page in `games/<id>/index.html`, listed in `games/list.json`,
+with a `games/<id>/info.json` for the Library (title, color, glyph, genre and
+synopsis per language, `updated` date and `build` id; see `games/input-test/info.json`).
+The console starts in the Library (SYSTEM → Library) and the player picks a game there.
 It runs on the console's screen and reads the input with the SDK:
 
 ```html
@@ -63,6 +66,9 @@ It runs on the console's screen and reads the input with the SDK:
   // Texts follow the language chosen in SYSTEM → Settings:
   const t = Handheld.texts({ pt: { hello: 'Olá, {name}' }, en: { hello: 'Hello, {name}' } });
   Handheld.on('language', () => { /* redraw texts with t('hello', { name }) */ });
+
+  // Handheld.exit() goes back to the Library. Handheld.ignore(true) drops all
+  // controls (SYSTEM and PAUSE still work) until Handheld.ignore(false).
 </script>
 ```
 

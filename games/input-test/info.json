@@ -1,0 +1,15 @@
+{
+  "title": "Input Test",
+  "color": "#2F5FA6",
+  "glyph": "⌖",
+  "genre": {
+    "pt": "Utilitário",
+    "en": "Utility"
+  },
+  "synopsis": {
+    "pt": "Mostra na tela tudo o que o console envia: analógico, A B C D, L e R, PAUSE e SYSTEM. Bom para testar o controle.",
+    "en": "Shows everything the console sends: analog, A B C D, L and R, PAUSE and SYSTEM. Handy for testing the controls."
+  },
+  "updated": "2026-12-20",
+  "build": "03f9709"
+}

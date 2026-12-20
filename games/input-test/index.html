@@ -7,10 +7,20 @@
   <style>
     html, body { margin: 0; height: 100%; background: #0b0d10; overflow: hidden; touch-action: none; }
     canvas { display: block; width: 100%; height: 100%; }
+    /* Two touch buttons on top: leave the test, and ignore the controls (to try SYSTEM and
+       PAUSE without the test reacting). They never take focus, so Enter and Space stay
+       SYSTEM and PAUSE. */
+    .tools { position: fixed; top: 2vmin; left: 0; right: 0; display: flex; justify-content: center; gap: 2vmin; pointer-events: none; }
+    .tools button { pointer-events: auto; border: 0; border-radius: 2vmin; padding: 1.6vmin 3.2vmin; font: 700 3.6vmin system-ui, sans-serif; background: #30454d; color: #fff5dd; }
+    .tools button[aria-pressed="true"] { background: #ffdb79; color: #14232b; }
   </style>
 </head>
 <body>
   <canvas id="view"></canvas>
+  <div class="tools">
+    <button id="exit" tabindex="-1"></button>
+    <button id="ignore" tabindex="-1" aria-pressed="false"></button>
+  </div>
   <script src="../../sdk/handheld.js"></script>
   <script>
     // Input test: shows everything the console sends, with no text.
@@ -26,6 +36,28 @@
       select: '#4A4743', start: '#4A4743', l: '#4A4743', r: '#4A4743',
     };
     let paused = false;
+
+    const t = Handheld.texts({
+      pt: { exit: 'Voltar', ignore: 'Ignorar comandos', ignoring: 'Ignorando comandos' },
+      en: { exit: 'Back', ignore: 'Ignore controls', ignoring: 'Ignoring controls' },
+    });
+    const exitButton = document.getElementById('exit');
+    const ignoreButton = document.getElementById('ignore');
+    function labels() {
+      exitButton.textContent = t('exit');
+      ignoreButton.textContent = Handheld.ignoring ? t('ignoring') : t('ignore');
+      ignoreButton.setAttribute('aria-pressed', String(Handheld.ignoring));
+    }
+    // mousedown/preventDefault: the buttons never keep focus (Enter/Space must reach the console).
+    for (const button of [exitButton, ignoreButton]) button.addEventListener('mousedown', (e) => e.preventDefault());
+    exitButton.addEventListener('click', () => Handheld.exit());
+    ignoreButton.addEventListener('click', () => {
+      Handheld.ignore(!Handheld.ignoring);
+      labels();
+      draw();
+    });
+    Handheld.on('language', labels);
+    labels();
 
     Handheld.on('theme', (themeColors) => { colors = { ...colors, ...themeColors }; draw(); });
     Handheld.on('press', draw);
@@ -86,7 +118,7 @@
       corner(w - margin, y, -1, up, size);
       fillOrOutline('r');
 
-      if (paused) {
+      if (paused || Handheld.ignoring) {
         ctx.fillStyle = 'rgba(0,0,0,.6)';
         ctx.fillRect(0, 0, w, h);
       }

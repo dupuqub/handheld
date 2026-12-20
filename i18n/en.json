@@ -1,6 +1,9 @@
 {
   "@html": "en",
   "language": "English",
+  "library": "Library",
+  "play": "Play",
+  "updated": "Updated {date}",
   "settings": "Settings",
   "gamepad": "Gamepad",
   "keyboard": "Keyboard",

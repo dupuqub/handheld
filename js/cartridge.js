@@ -2,22 +2,35 @@
 // loaded in an iframe, that talks to the console only through messages
 // (sdk/handheld.js wraps them for the game).
 
-export function createCartridge(screen, path, { onReady, onKey }) {
+// path may be null: the console then starts with no cartridge (in the Library).
+export function createCartridge(screen, path, { onReady, onKey, onExit }) {
   const frame = document.createElement('iframe');
   frame.className = 'cartridge';
   frame.title = 'cartridge';
   frame.allow = 'autoplay; fullscreen; gamepad';
-  frame.src = path;
+  frame.src = path || 'about:blank';
   screen.append(frame);
 
   addEventListener('message', (e) => {
     if (e.source !== frame.contentWindow) return;   // only our cartridge talks to us
     const message = e.data || {};
     if (message.type === 'ready') onReady();
+    else if (message.type === 'exit') onExit?.();
     else if (message.type === 'key') onKey(String(message.key), Boolean(message.down), message.code, message.location);
   });
 
   return {
+    get path() { return path; },
+    // Puts another cartridge in: the iframe loads it and says 'ready' again.
+    load(next) {
+      path = next;
+      frame.src = next;
+    },
+    // Takes the cartridge out: the screen is empty until another one is loaded.
+    unload() {
+      path = null;
+      frame.src = 'about:blank';
+    },
     send(message) {
       frame.contentWindow?.postMessage(message, '*');
     },

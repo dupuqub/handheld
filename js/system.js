@@ -1,5 +1,5 @@
 import { GAMEPAD_FACE, positions, wire } from './input.js';
-import { t, nextLanguage } from './i18n.js';
+import { t, nextLanguage, language } from './i18n.js';
 
 const defaults = {
   up: 'w', down: 's', left: 'a', right: 'd',
@@ -23,7 +23,19 @@ const artwork = {
 };
 const storage = 'poketo-controls-v1';
 
-export function createSystem(dev, cartridge) {
+export function createSystem(dev, cartridge, games = []) {
+  // The library: games/list.json plus each cartridge's games/<id>/info.json (title, colour,
+  // glyph, genre and synopsis per language, last update date and build id).
+  let library = null;
+  let libraryIndex = 0;
+  function loadLibrary() {
+    return Promise.all(games.map((game) => fetch(game.path + 'info.json', { cache: 'no-cache' })
+      .then((response) => (response.ok ? response.json() : {}))
+      .catch(() => ({}))))
+      .then((infos) => { library = games.map((game, i) => ({ title: game.id, color: '#30454d', ...infos[i], ...game })); });
+  }
+  const own = (value) => (value && typeof value === 'object' ? value[language()] ?? Object.values(value)[0] : value ?? '');
+
   const panel = document.createElement('section');
   panel.className = 'system-menu';
   panel.hidden = true;
@@ -155,8 +167,79 @@ export function createSystem(dev, cartridge) {
     }
     if (page === 'home') {
       title.textContent = 'Poketo';
+      item(t('library'), () => show('library', libraryIndex));
       item(t('settings'), () => show('settings'));
-      item(paused ? t('backToPaused') : t('resume'), close);
+      if (cartridge.path) item(paused ? t('backToPaused') : t('resume'), close);
+    } else if (page === 'library') {
+      title.textContent = t('library');
+      if (!library) {
+        loadLibrary().then(() => { if (page === 'library') show('library', index); });
+        item('…', () => {});
+      } else {
+        library.forEach((game, i) => {
+          const row = item(own(game.title), () => { libraryIndex = i; show('game'); });
+          row.classList.add('game-row');
+          row.style.setProperty('--game', game.color);
+          const swatch = document.createElement('span');
+          swatch.className = 'swatch';
+          const name = document.createElement('span');
+          name.textContent = own(game.title);
+          const year = document.createElement('span');
+          year.className = 'year';
+          year.textContent = (game.updated || '').slice(0, 4);
+          row.replaceChildren(swatch, name, year);
+          // The dot marks the cartridge that is in the console now.
+          row.setAttribute('aria-pressed', String(game.path === cartridge.path));
+        });
+      }
+    } else if (page === 'game') {
+      const game = library[libraryIndex];
+      title.textContent = t('library');
+      const card = document.createElement('div');
+      card.className = 'game-card';
+      card.style.setProperty('--game', game.color);
+      const cart = document.createElement('div');
+      cart.className = 'cart';
+      const label = document.createElement('div');
+      label.className = 'label';
+      const glyph = document.createElement('span');
+      glyph.className = 'glyph';
+      glyph.textContent = game.glyph || own(game.title).slice(0, 1);
+      const name = document.createElement('span');
+      name.textContent = own(game.title);
+      label.append(glyph, name);
+      cart.append(label);
+      const about = document.createElement('div');
+      about.className = 'game-info';
+      const heading = document.createElement('h3');
+      heading.textContent = own(game.title);
+      const synopsis = document.createElement('p');
+      synopsis.textContent = own(game.synopsis);
+      const tags = document.createElement('div');
+      tags.className = 'tags';
+      const date = game.updated ? new Date(game.updated + 'T12:00').toLocaleDateString(t('@html')) : '';
+      for (const text of [date && t('updated', { date }), game.build && '#' + game.build, own(game.genre)]) {
+        if (!text) continue;
+        const tag = document.createElement('span');
+        tag.textContent = text;
+        tags.append(tag);
+      }
+      about.append(heading, synopsis, tags);
+      card.append(cart, about);
+      list.append(card);
+      const current = game.path === cartridge.path;
+      item(current ? t('resume') : t('play'), () => {
+        if (current) return close();
+        // The cartridge goes up into the console, then the new game loads.
+        cart.classList.add('inserting');
+        setTimeout(() => {
+          paused = false;
+          dev.device.classList.remove('paused');
+          cartridge.load(game.path);
+          close();
+        }, 350);
+      });
+      item(t('back'), back);
     } else if (page === 'settings') {
       title.textContent = t('settings');
       item(t('gamepad'), () => show('pad'));
@@ -212,6 +295,7 @@ export function createSystem(dev, cartridge) {
     if (scroll) rows[selected].scrollIntoView({ block: 'nearest' });
   }
   function close() {
+    if (!cartridge.path) return;   // with no cartridge there is nothing to go back to
     panel.hidden = true;
     capture = null;
     dev.device.classList.remove('in-system');
@@ -219,8 +303,10 @@ export function createSystem(dev, cartridge) {
   }
   function back() {
     if (capture) show('keys', Object.keys(keys).indexOf(capture));
-    else if (page === 'home') close();
-    else if (page === 'settings') show('home');
+    else if (page === 'home') cartridge.path ? close() : show('library', libraryIndex);
+    else if (page === 'library') show('home', 0);
+    else if (page === 'game') show('library', libraryIndex);
+    else if (page === 'settings') show('home', 1);
     else if (page === 'keys') show('pad', Object.keys(profiles).length);
     else show('settings', page === 'pad' ? 0 : 1);
   }
@@ -260,7 +346,7 @@ export function createSystem(dev, cartridge) {
   function handle(type, button, state) {
     // Keep the old binding IDs so saved controls and custom colours still work.
     if (button === 'select') {
-      if (type === 'press' && panel.hidden) {
+      if (type === 'press' && panel.hidden && cartridge.path) {
         paused = !paused;
         dev.device.classList.toggle('paused', paused);
         if (paused) suspend(state);
@@ -296,5 +382,14 @@ export function createSystem(dev, cartridge) {
     }
     return true;
   }
-  return { handle, actionFor, intercept, get paused() { return paused; } };
+  // Opens the menu on the Library (at boot, and when a game exits).
+  function openLibrary() {
+    paused = false;
+    dev.device.classList.remove('paused');
+    dev.device.classList.add('in-system');
+    panel.hidden = false;
+    show('library', libraryIndex);
+  }
+
+  return { handle, actionFor, intercept, openLibrary, get paused() { return paused; } };
 }

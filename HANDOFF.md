@@ -45,11 +45,11 @@ SYSTEM → Configurações tem um item que alterna o idioma (Português ↔ Engl
 - Falta validar em Android físico a instalação, o modo sem rede e as áreas de recorte da tela. Com controle físico, testar em ambas as orientações os quatro botões, PAUSE, SYSTEM e a troca de perfil sem retorno involuntário.
 
 ## Ponto de partida
-O site estático roda direto da raiz da main no GitHub Pages. O único cartucho é input-test. Ainda não há seletor de jogos. A carcaça já está pronta e o jogo ocupa o iframe da tela.
+O site estático roda direto da raiz da main no GitHub Pages. O único cartucho é input-test. O console abre na Biblioteca (SYSTEM → Biblioteca) e o jogador escolhe o jogo lá. A carcaça já está pronta e o jogo ocupa o iframe da tela.
 
 1. Leia AGENTS.md e confira a versão atual da main. Crie games/ID/index.html e use caminhos relativos para funcionar no subdiretório /handheld/.
 2. Inclua `<script src="../../sdk/handheld.js"></script>` antes do código do jogo.
-3. Adicione `{"id":"ID","path":"games/ID/"}` em games/list.json. A primeira entrada abre automaticamente em js/main.js. Colocar o jogo primeiro na main troca a experiência pública. Preserve input-test na lista.
+3. Adicione `{"id":"ID","path":"games/ID/"}` em games/list.json e crie games/ID/info.json para a Biblioteca (copie o de input-test: título, cor, ícone, gênero e sinopse por idioma, data e id da atualização). Preserve input-test na lista. Handheld.exit() volta para a Biblioteca, e Handheld.ignore(true) faz o jogo ignorar os comandos.
 4. Na raiz, rode `python3 -m http.server 8000` e abra http://localhost:8000/ pelo console. Use 390×844 e 844×390. A proporção da tela interna varia com o aparelho. Meça o iframe e adapte a cena no resize sem reiniciar a partida.
 
 ## Controles
