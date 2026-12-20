@@ -41,10 +41,10 @@ img { -webkit-user-drag: none; }
 .wordmark { clip-path: inset(0 0 0 18%); }
 .brand-buttons { position: relative; aspect-ratio: 2000 / 286; }
 .brand-buttons span { position: absolute; width: 6.3%; aspect-ratio: 1; border-radius: 50%; }
-.brand-buttons .c { left: 2.75%; top: 4%; background: #008875; }
-.brand-buttons .b { left: 9.9%; top: 4%; background: #f4a318; }
-.brand-buttons .d { left: 0; top: 53%; background: #2967ab; }
-.brand-buttons .a { left: 7.1%; top: 53%; background: #e3422c; }
+.brand-buttons .c { left: 2.75%; top: 4%; background: #f4a318; }
+.brand-buttons .b { left: 9.9%; top: 4%; background: #e3422c; }
+.brand-buttons .d { left: 0; top: 53%; background: #008875; }
+.brand-buttons .a { left: 7.1%; top: 53%; background: #2967ab; }
 .wireframe .logo { display: none; }
 
 .screen {

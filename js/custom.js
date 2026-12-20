@@ -13,7 +13,7 @@ export const DEFAULTS = {
   analog: 'joystick',
   colors: {
     plastic: '#F0E4CC',
-    a: '#E8533D', b: '#F2AE30', c: '#0A8C70', d: '#2F5FA6',
+    a: '#2F5FA6', b: '#E8533D', c: '#F2AE30', d: '#0A8C70',
     select: '#4A4743', start: '#4A4743',
     l: '#4A4743', r: '#4A4743',
     joystick: '#4A4743', pad: '#CFCBC3',
@@ -31,6 +31,11 @@ export function loadSettings() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch { saved = null; }
   const savedColors = saved && typeof saved.colors === 'object' && saved.colors ? saved.colors : {};
+  // Upgrade the previous stock palette without overriding custom button colours.
+  const previous = ["#E8533D", "#F2AE30", "#0A8C70", "#2F5FA6"];
+  if (!saved?.paletteVersion && [..."abcd"].every((key, i) => savedColors[key] === previous[i])) {
+    for (const key of "abcd") delete savedColors[key];
+  }
   const colors = {};
   for (const [part, fallback] of Object.entries(DEFAULTS.colors)) {
     colors[part] = isColor(savedColors[part]) ? savedColors[part].toUpperCase() : fallback;
@@ -39,7 +44,7 @@ export function loadSettings() {
 }
 
 export function saveSettings(settings) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch { /* full or blocked: keep playing */ }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...settings, paletteVersion: 2 })); } catch { /* full or blocked: keep playing */ }
 }
 
 export function createCustomizer({ dev, settings, analogCaps, onOpen, onClose, onChange }) {
