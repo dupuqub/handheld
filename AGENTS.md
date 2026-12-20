@@ -99,8 +99,8 @@ at phone sizes.
   stand-in art, never committed). Page shows only touch-area outlines until the art arrives.
 - Art: the Console-Gloss-v4 package is in (imported with `tools/import_gloss.py <extracted folder>`):
   bodies, buttons with their gloss layers, L/R, both analog caps. `layout.json` has a
-  `logo` rect per model: the plate reserved for the user's logo, the only art still missing
-  (put it on top of the plate, nothing else changes).
+  `logo` rect per model: the plate for the logo. The logo (POKETO, `art/layers/logo.png`, from the user)
+  sits on it as its own layer, never coloured. All art is in.
 - Before that package: art from the image generator (`art/PROMPT-MASTER.md`). If the
   generator was started with the old prompt, the user pastes the UPDATE block (triangle
   buttons + Stage 2 = BODY-V/H and PARTS-V/H in place). Then: save the six images in

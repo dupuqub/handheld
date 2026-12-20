@@ -21,7 +21,11 @@ export function buildDevice(stage) {
   const fixed = make('img', 'layer body-fixed');
   fixed.alt = '';
   fixed.draggable = false;
-  device.append(screen, plastic, fixed);
+  // The logo sits on its plate in the plastic, never coloured (layout.json "logo" rect).
+  const logo = make('img', 'logo');
+  logo.alt = '';
+  logo.hidden = true;
+  device.append(screen, plastic, fixed, logo);
 
   const controls = {};
   for (const name of ['analog', ...CAPS]) {
@@ -39,7 +43,7 @@ export function buildDevice(stage) {
     controls[name] = { el, cap, gloss, hit };
   }
   stage.append(device);
-  return { device, screen, plastic, fixed, controls };
+  return { device, screen, plastic, fixed, logo, controls };
 }
 
 // spec: one orientation of layout.json. x and y (the centre of a part) are fractions
@@ -53,6 +57,11 @@ export function placeDevice(dev, spec) {
   const s = spec.screen;
   Object.assign(dev.screen.style, { left: percent(s.x), top: percent(s.y), width: percent(s.w), height: percent(s.h) });
   dev.screen.style.setProperty('--r', s.r * 100);
+
+  if (spec.logo) {
+    const l = spec.logo;
+    Object.assign(dev.logo.style, { left: percent(l.x), top: percent(l.y), width: percent(l.w), height: percent(l.h) });
+  }
 
   for (const [name, control] of Object.entries(dev.controls)) {
     const p = spec[name];

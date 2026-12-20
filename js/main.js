@@ -59,6 +59,7 @@ async function paint(withBody) {
   if (withBody) {
     tint(dev.plastic, model.plastic, settings.colors.plastic);
     dev.fixed.src = model.fixed.src;
+    dev.logo.hidden = !layout[o].logo;
   }
   for (const name of CAPS) {
     tint(dev.controls[name].cap, model.caps[name], settings.colors[name]);
@@ -81,6 +82,8 @@ function update() {
   }
   fitDevice(dev, stage, layout[o].size);
 }
+dev.logo.src = `${LAYERS}logo.png`;
+dev.logo.onerror = () => dev.logo.remove();   // no logo yet: the plate stays empty
 new ResizeObserver(update).observe(stage);
 update();
 
