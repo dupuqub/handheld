@@ -60,7 +60,14 @@ img { -webkit-user-drag: none; }
 /* Touch areas are bigger than the caps: easier for thumbs, still apart from each other. */
 .hit { position: absolute; inset: -20%; border-radius: 50%; touch-action: none; }
 .pill .hit { inset: -60% -8%; border-radius: 999px; }   /* SELECT and START sit close: grow mostly up and down */
-.triangle .hit { inset: -12%; border-radius: 24%; }
+/* Only the hit layer should catch taps, including when selecting a colour.
+   The extra 14% along the diagonal covers the rounded tips of the artwork. */
+.triangle { pointer-events: none; }
+.triangle .hit { pointer-events: auto; inset: -12%; border-radius: 24%; }
+[data-orientation="v"] [data-control="l"] .hit { clip-path: polygon(0 -14%, 0 100%, 114% 100%); }
+[data-orientation="v"] [data-control="r"] .hit { clip-path: polygon(100% -14%, 100% 100%, -14% 100%); }
+[data-orientation="h"] [data-control="l"] .hit { clip-path: polygon(0 0, 114% 0, 0 114%); }
+[data-orientation="h"] [data-control="r"] .hit { clip-path: polygon(-14% 0, 100% 0, 100% 114%); }
 
 .gloss { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: transform 50ms ease-out; }
 .pressed .gloss { transform: scale(.94); }
