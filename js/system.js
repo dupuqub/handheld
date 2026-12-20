@@ -63,6 +63,32 @@ export function createSystem(dev, cartridge) {
     catch { /* Keep playing with session settings. */ }
   }
 
+  const list = document.createElement('div');
+  list.className = 'menu-list';
+  const footer = document.createElement('footer');
+  panel.append(list, footer);
+
+  function shortcut(action, text, run) {
+    const { el, cap } = dev.controls[action];
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.onclick = run;
+    const symbol = el.dataset.symbol || action.toUpperCase();
+    button.setAttribute('aria-label', symbol + ' · ' + text);
+    // Clone the actual layers, including the user's colour and the profile's sprite position.
+    const badge = el.cloneNode(true);
+    badge.classList.remove('control', 'pressed', 'selected');
+    badge.classList.add('key-art');
+    badge.removeAttribute('data-control');
+    badge.removeAttribute('data-symbol');
+    for (const property of ['width', 'left', 'top']) badge.style.removeProperty(property);
+    badge.querySelector('.hit').remove();
+    badge.querySelector('.cap').getContext('2d').drawImage(cap, 0, 0);
+    badge.setAttribute('aria-hidden', 'true');
+    button.append(badge, text);
+    footer.append(button);
+  }
+
   let page = 'home';
   let selected = 0;
   let capture = null;
@@ -71,15 +97,25 @@ export function createSystem(dev, cartridge) {
     page = next;
     selected = index;
     capture = null;
-    panel.replaceChildren();
+    list.replaceChildren();
+    list.scrollTop = 0;
+    footer.replaceChildren();
+    shortcut('a', 'Selecionar', () => rows[selected].click());
+    shortcut('b', 'Voltar', back);
     rows = [];
     const title = document.createElement('strong');
-    panel.append(title);
+    list.append(title);
     function item(label, run) {
       const button = document.createElement('button');
       button.textContent = label;
       button.onclick = run;
-      panel.append(button);
+      const index = rows.length;
+      button.onpointermove = event => {
+        if (event.pointerType !== 'mouse' || selected === index) return;
+        selected = index;
+        highlight(false);
+      };
+      list.append(button);
       rows.push(button);
     }
     if (page === 'home') {
@@ -90,7 +126,6 @@ export function createSystem(dev, cartridge) {
       title.textContent = 'Configurações';
       item('Teclado', () => show('keys'));
       item('Gamepad', () => show('pad'));
-      item('Voltar', back);
     } else if (page === 'pad') {
       title.textContent = 'Qual perfil de gamepad você prefere?';
       for (const [name, [map, labels]] of Object.entries(profiles)) {
@@ -104,16 +139,17 @@ export function createSystem(dev, cartridge) {
         detail.textContent = labels + '  →  ' + map.toUpperCase().split('').join(' ');
         rows.at(-1).append(detail);
       }
-      item('Voltar', back);
     } else {
       title.textContent = 'Teclado';
       for (const [action, key] of Object.entries(keys)) {
         const name = directions[action] || action.toUpperCase();
         item(name + ' · ' + (key === ' ' ? 'Espaço' : key.toUpperCase()), () => {
           capture = action;
-          panel.replaceChildren(title);
+          list.replaceChildren(title);
+          footer.replaceChildren();
+          shortcut('b', 'Cancelar', back);
           title.textContent = name + ' · Pressione uma tecla';
-          item('Cancelar', back);
+
         });
       }
       item('Restaurar padrão', () => {
@@ -121,14 +157,13 @@ export function createSystem(dev, cartridge) {
         save();
         show('keys');
       });
-      item('Voltar', back);
     }
     highlight();
   }
 
-  function highlight() {
+  function highlight(scroll = true) {
     rows.forEach((row, i) => row.classList.toggle('chosen', i === selected));
-    rows[selected].scrollIntoView({ block: 'nearest' });
+    if (scroll) rows[selected].scrollIntoView({ block: 'nearest' });
   }
   function close() {
     panel.hidden = true;

@@ -7,6 +7,8 @@
 
 Start ou Enter pausa o cartucho e abre o menu do sistema. Em Configurações, Teclado permite remapear teclas e Gamepad muda a arte e o mapeamento. O perfil padrão é POKETO. Xbox, PlayStation e Switch usam a prancha art/layers/gamepads.png. A escolha fica em poketo-controls-v1.
 
+O rodapé fixo do menu usa a arte do perfil ativo. A seleciona e B volta (× e ○ no PlayStation). Os atalhos aceitam clique e toque. Ao remapear uma tecla, só Cancelar permanece. O mouse destaca a linha sob o ponteiro.
+
 Em js/system.js, profiles descreve as ações na ordem física sul, leste, oeste, norte. applyProfile usa essa mesma ordem para associar a arte às ações. Preserve as posições e as áreas de toque do POKETO. A personalização mostra as cores originais. O SDK continua enviando a, b, c e d.
 
 Testados no Chrome em 390×844, 844×390 e 1280×800 os quatro perfis e a persistência após recarga. Falta conferir os quatro botões e Start em controle físico, nas duas orientações. O cartucho input-test continua ativo.
