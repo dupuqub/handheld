@@ -4,7 +4,7 @@ const defaults = {
   up: 'arrowup', down: 'arrowdown', left: 'arrowleft', right: 'arrowright',
   a: 'a', b: 'b', c: 'c', d: 'd', l: 'l', r: 'r', select: 'shift', start: 'enter',
 };
-const directions = { up: 'Cima', down: 'Baixo', left: 'Esquerda', right: 'Direita' };
+const keyNames = { select: 'PAUSE', start: 'SYSTEM', up: 'Cima', down: 'Baixo', left: 'Esquerda', right: 'Direita' };
 // Symbols in Gamepad API order. Artwork never determines the input position.
 const profiles = {
   POKETO: ['A', 'B', 'D', 'C'],
@@ -91,6 +91,7 @@ export function createSystem(dev, cartridge) {
     footer.append(button);
   }
 
+  let paused = false;
   let page = 'home';
   let selected = 0;
   let capture = null;
@@ -132,7 +133,7 @@ export function createSystem(dev, cartridge) {
     if (page === 'home') {
       title.textContent = 'POKETO';
       item('Configurações', () => show('settings'));
-      item('Continuar', close);
+      item(paused ? 'Voltar ao jogo pausado' : 'Continuar', close);
     } else if (page === 'settings') {
       title.textContent = 'Configurações';
       item('Teclado', () => show('keys'));
@@ -152,7 +153,7 @@ export function createSystem(dev, cartridge) {
     } else {
       title.textContent = 'Teclado';
       for (const [action, key] of Object.entries(keys)) {
-        const name = directions[action] || action.toUpperCase();
+        const name = keyNames[action] || action.toUpperCase();
         item(name + ' · ' + (key === ' ' ? 'Espaço' : key.toUpperCase()), () => {
           capture = action;
           list.replaceChildren(title);
@@ -179,7 +180,7 @@ export function createSystem(dev, cartridge) {
     panel.hidden = true;
     capture = null;
     dev.device.classList.remove('in-system');
-    cartridge.send({ type: 'resume' });
+    if (!paused) cartridge.send({ type: 'resume' });
   }
   function back() {
     if (capture) show('keys', Object.keys(keys).indexOf(capture));
@@ -203,24 +204,39 @@ export function createSystem(dev, cartridge) {
     return true;
   }
 
+  function suspend(state) {
+    for (const [name, held] of Object.entries(state)) {
+      if (held === true && name !== 'start' && name !== 'select') {
+        cartridge.send({ type: 'release', button: wire(profile, name), position: positions[name] });
+      }
+    }
+    cartridge.send({ type: 'analog', x: 0, y: 0 });
+    cartridge.send({ type: 'pause' });
+  }
+
   function handle(type, button, state) {
+    // Keep the old binding IDs so saved controls and custom colours still work.
+    if (button === 'select') {
+      if (type === 'press' && panel.hidden) {
+        paused = !paused;
+        dev.device.classList.toggle('paused', paused);
+        if (paused) suspend(state);
+        else cartridge.send({ type: 'resume' });
+      }
+      return true;
+    }
     if (button === 'start') {
       if (type !== 'press') return true;
       if (!panel.hidden) close();
       else {
-        // Clear the cartridge's held inputs before routing events to the menu.
-        for (const [name, held] of Object.entries(state)) {
-          if (held === true && name !== 'start') cartridge.send({ type: 'release', button: wire(profile, name), position: positions[name] });
-        }
-        cartridge.send({ type: 'analog', x: 0, y: 0 });
-        cartridge.send({ type: 'pause' });
+        if (!paused) suspend(state);
         dev.device.classList.add('in-system');
         panel.hidden = false;
         show('home');
       }
       return true;
     }
-    if (panel.hidden) return false;
+    if (panel.hidden) return paused;
     if (type === 'press') {
       if (button === 'b') back();
       else if (page === 'qr') return true;
@@ -232,5 +248,5 @@ export function createSystem(dev, cartridge) {
     }
     return true;
   }
-  return { handle, actionFor, intercept };
+  return { handle, actionFor, intercept, get paused() { return paused; } };
 }

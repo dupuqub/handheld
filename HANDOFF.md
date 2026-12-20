@@ -7,7 +7,7 @@
 
 O POKETO é instalável pelo navegador em /handheld/. Os ícones padrão e adaptável ficam em art/icons. O sw.js mantém o console e input-test disponíveis offline após a instalação do cache. Ao adicionar cartuchos, atualize a lista de arquivos do cache e teste a recarga sem rede.
 
-Em Start → Configurações → QR Code, art/icons/qr.svg aponta para https://dupuqub.github.io/handheld/ e funciona offline. B volta à opção QR Code.
+Em SYSTEM → Configurações → QR Code, art/icons/qr.svg aponta para https://dupuqub.github.io/handheld/ e funciona offline. B volta à opção QR Code.
 
 ## Ajuste da carenagem
 
@@ -15,7 +15,7 @@ Em js/device.js, fitDevice remove as bordas transparentes e adapta uma faixa da 
 
 ## Retomada dos controles · 20/12/2026
 
-Start ou Enter pausa o cartucho e abre o menu do sistema. Em Configurações, Teclado permite remapear teclas e Gamepad muda a arte e a convenção de navegação do menu. O perfil padrão é POKETO. Xbox, PlayStation e Switch usam a prancha art/layers/gamepads.png. A escolha fica em poketo-controls-v1.
+PAUSE (Shift ou botão 8 do gamepad) pausa e retoma sem abrir o menu. SYSTEM (Enter ou botão 9) preserva uma pausa manual ao fechar. Os IDs internos select e start preservam as preferências salvas. SYSTEM ou Enter pausa o cartucho e abre o menu do sistema. Em Configurações, Teclado permite remapear teclas e Gamepad muda a arte e a convenção de navegação do menu. O perfil padrão é POKETO. Xbox, PlayStation e Switch usam a prancha art/layers/gamepads.png. A escolha fica em poketo-controls-v1.
 
 O rodapé fixo do menu usa a arte do perfil ativo. A seleciona e B volta (× e ○ no PlayStation). Os atalhos aceitam clique e toque. Ao remapear uma tecla, só Cancelar permanece. O mouse destaca a linha sob o ponteiro.
 

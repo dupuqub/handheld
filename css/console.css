@@ -299,3 +299,14 @@ img { -webkit-user-drag: none; }
   container-type: size;
 }
 .qr-view img { width: min(96cqmin, 370px); height: min(96cqmin, 370px); }
+
+.paused:not(.in-system):not(.customizing) .screen::after {
+  content: "Pausa";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(10 20 24 / .35);
+  color: #fff5dd;
+  font: 700 6cqmin system-ui;
+}

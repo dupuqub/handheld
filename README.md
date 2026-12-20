@@ -22,8 +22,8 @@ Settings are saved in the browser (localStorage).
   screen switch the style (joystick or pad).
 - **Controls**: analog (follows the thumb, also gives up/down/left/right),
   A B C D, the two triangle buttons L and R (bottom corners on the vertical model,
-  top corners on the horizontal), SELECT, START. Keyboard: arrows = analog;
-  A B C D L R = the buttons with those letters; Enter = START; Shift = SELECT.
+  top corners on the horizontal), PAUSE, SYSTEM. Keyboard: arrows = analog;
+  A B C D L R = the buttons with those letters; Enter = SYSTEM; Shift = PAUSE.
 
 ## Files
 
@@ -52,7 +52,7 @@ It runs on the console's screen and reads the input with the SDK:
 ```html
 <script src="../../sdk/handheld.js"></script>
 <script>
-  Handheld.on('press', (button) => { /* a b c d l r select start up down left right */ });
+  Handheld.on('press', (button) => { /* a b c d l r up down left right */ });
   Handheld.on('release', (button) => {});
   Handheld.on('analog', (x, y) => { /* -1..1, right and down are positive */ });
   // Handheld.state has everything that is held right now.

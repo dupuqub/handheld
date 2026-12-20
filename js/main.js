@@ -117,11 +117,11 @@ createCustomizer({
   analogCaps,
   onOpen() {
     input.setEnabled(false);
-    cartridge.send({ type: 'pause' });
+    if (!system.paused) cartridge.send({ type: 'pause' });
   },
   onClose() {
     input.setEnabled(true);
-    cartridge.send({ type: 'resume' });
+    if (!system.paused) cartridge.send({ type: 'resume' });
   },
   onChange(what) {
     saveSettings(settings);

@@ -22,7 +22,7 @@ localStorage under `handheld-settings-v1` (checked on load: bad values fall back
   parts), every button of each model cut where it sits (so its light is right), and one
   analog cap per style, shared by both models. The analog cap follows the thumb;
   buttons sink when pressed.
-- **Buttons**: analog, four face buttons (A B C D), SELECT, START, and two fairly large
+- **Buttons**: analog, four face buttons (A B C D), PAUSE, SYSTEM, and two fairly large
   triangular buttons (L, R) in the corners: bottom corners on the vertical model, top
   corners on the horizontal one.
 - **Face-button arrangement**: changed from the diamond for ergonomics. It comes from
@@ -71,7 +71,7 @@ at phone sizes.
 - Touch: every finger on its own; a finger can roll from one button onto the next; the
   analog keeps following its finger outside the stick. Hit areas are bigger than the caps.
 - Keyboard: arrows = analog; A B C D L R = the buttons with those letters (so nothing
-  depends on the face-button arrangement); Enter = START; Shift = SELECT.
+  depends on the face-button arrangement); Enter = SYSTEM; Shift = PAUSE.
 - Directions (up/down/left/right) come from the analog, with hysteresis (on at 0.5,
   off at 0.35) so they don't flicker.
 
