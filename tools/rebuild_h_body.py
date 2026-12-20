@@ -60,9 +60,18 @@ keep = np.maximum(keep, poly_mask([(W - 57, 58), (W - 395, 58), (W - 57, 396)], 
 # The old screen surround reached the left bevel band near the top: do not keep it there.
 out = over(plate, orig, keep)
 
+# The R socket's side wall ends in a straight cut. Feather it into the wall 45 rows below
+# (this used to run in js/main.js; it must run before any well lands under it).
+for x in range(2750, 2845):
+    start = 399 - max(0, x - 2800) * .25
+    for y in range(int(np.ceil(start)), 429):
+        blend = min(1, (x - 2750) / 38, (y - start) / (419 - start), (429 - y) / 6)
+        weight = blend * blend * (3 - 2 * blend)
+        out[y, x, :3] += weight * (out[y + 45, x, :3] - out[y, x, :3])
+
 # 3. Analog well: moved left and scaled to 90%.
 ACX, ACY, AR = 400, 618, 330
-NA = (370, 610); S = 0.88
+NA = (370, 620); S = 0.88
 patch = src.crop((ACX - AR, ACY - AR, ACX + AR, ACY + AR))
 size = round(2 * AR * S)
 patch = np.array(patch.resize((size, size), Image.LANCZOS)).astype(np.float32)
@@ -88,7 +97,7 @@ out, plate_box = move((1186, 1078, 1696, 1186), (370, 984), lambda a, b, c, d: s
 out, _ = move((2355, 1045, 2560, 1115), (2510, 984), lambda a, b, c, d: stadium_mask(a + 6, b + 6, c - 6, d - 6, 4))
 
 # Face wells baked in at 95%, all four from the clean well under A (as the console did at runtime).
-FS = 0.95
+FS = 0.90
 WR = 134
 # The left half of that well is clear of its neighbours' rims; mirror it to make the right half.
 well = src.crop((2508 - WR, 676 - WR, 2508 + WR, 676 + WR))
@@ -96,7 +105,7 @@ half = well.crop((0, 0, WR, 2 * WR))
 well.paste(half.transpose(Image.FLIP_LEFT_RIGHT), (WR, 0))
 ws = round(2 * WR * FS)
 well = np.array(well.resize((ws, ws), Image.LANCZOS)).astype(np.float32)
-FACE = {'c': (2431, 496), 'd': (2674, 496), 'b': (2346, 724), 'a': (2589, 724)}   # layout names (b/d swapped on screen)
+FACE = {'c': (2425, 512), 'd': (2655, 512), 'b': (2345, 728), 'a': (2575, 728)}   # layout names (b/d swapped on screen)
 for x, y in FACE.values():
     layer = out.copy()
     layer[y - ws // 2:y - ws // 2 + ws, x - ws // 2:x - ws // 2 + ws] = well
