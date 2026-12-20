@@ -1,0 +1,26 @@
+{
+  "art": false,
+  "about": "x, y: centre of each part as fractions of the body image's width and height. Sizes (screen r, d, w, cap, well) are fractions of the body's short side. Provisional numbers until the generated art arrives: tools/cut_layers.py fills size and screen, the controls are measured by hand (art/README.md).",
+  "v": {
+    "size": [1296, 2880],
+    "screen": { "x": 0.08, "y": 0.045, "w": 0.84, "h": 0.504, "r": 0.025 },
+    "analog": { "x": 0.27, "y": 0.715, "cap": 0.23, "well": 0.4 },
+    "a": { "x": 0.74, "y": 0.655, "d": 0.13 },
+    "b": { "x": 0.605, "y": 0.715, "d": 0.13 },
+    "c": { "x": 0.875, "y": 0.715, "d": 0.13 },
+    "d": { "x": 0.74, "y": 0.775, "d": 0.13 },
+    "select": { "x": 0.4, "y": 0.86, "w": 0.17 },
+    "start": { "x": 0.6, "y": 0.86, "w": 0.17 }
+  },
+  "h": {
+    "size": [2880, 1296],
+    "screen": { "x": 0.29, "y": 0.07, "w": 0.42, "h": 0.7, "r": 0.025 },
+    "analog": { "x": 0.125, "y": 0.45, "cap": 0.23, "well": 0.4 },
+    "a": { "x": 0.875, "y": 0.315, "d": 0.13 },
+    "b": { "x": 0.8142, "y": 0.45, "d": 0.13 },
+    "c": { "x": 0.9358, "y": 0.45, "d": 0.13 },
+    "d": { "x": 0.875, "y": 0.585, "d": 0.13 },
+    "select": { "x": 0.44, "y": 0.88, "w": 0.17 },
+    "start": { "x": 0.56, "y": 0.88, "w": 0.17 }
+  }
+}

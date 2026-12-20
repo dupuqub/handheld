@@ -1,0 +1,180 @@
+// input.js: turns touches, mouse and keyboard into console input.
+// Buttons: a b c d select start. Analog: x and y in -1..1 (right and down are
+// positive), plus the four directions it points to (up down left right), so a
+// game that wants a D-pad gets one.
+// Touch comes first: every finger is followed on its own, a finger can roll from
+// one button onto the next, and the analog keeps following its finger even after
+// it leaves the stick.
+
+const BUTTONS = ['a', 'b', 'c', 'd', 'select', 'start'];
+// Keyboard: I J L K sit like the diamond (A top, B left, C right, D bottom).
+const BUTTON_KEYS = { i: 'a', j: 'b', l: 'c', k: 'd', enter: 'start', shift: 'select' };
+const MOVE_KEYS = {
+  arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down',
+  arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right',
+};
+const DIRECTION_ON = 0.5;    // tilt that presses a direction...
+const DIRECTION_OFF = 0.35;  // ...and the tilt that lets go of it: the gap stops flicker at the edge
+const CAP_TRAVEL = 18;       // how far the cap moves at full tilt, in % of its own size
+
+// A short haptic tick on phones that have one. Browsers refuse it (and log an
+// error) until the page has had its first finished tap, so only ask after that.
+export function buzz(ms) {
+  if (navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(ms);
+}
+
+export function createInput(dev, emit) {
+  const state = { x: 0, y: 0 };
+  for (const name of [...BUTTONS, 'up', 'down', 'left', 'right']) state[name] = false;
+  const holders = Object.fromEntries(BUTTONS.map((button) => [button, new Set()]));   // fingers and keys on each button
+  const fingers = new Map();   // pointerId -> the button under that finger (null when on none)
+  const moveKeys = new Set();
+  const analog = dev.controls.analog;
+  let analogFinger = null;
+  let analogCenter = { x: 0, y: 0 };
+  let analogReach = 1;         // distance from the centre, in px, that counts as full tilt
+  let enabled = true;
+
+  function hold(button, holder, on) {
+    const set = holders[button];
+    if (on) set.add(holder);
+    else set.delete(holder);
+    const pressed = set.size > 0;
+    if (pressed === state[button]) return;
+    state[button] = pressed;
+    dev.controls[button].el.classList.toggle('pressed', pressed);
+    if (pressed) buzz(8);
+    emit(pressed ? 'press' : 'release', button);
+  }
+
+  function setFinger(id, button) {
+    const before = fingers.get(id) ?? null;
+    if (before === button) return;
+    if (before) hold(before, id, false);
+    fingers.set(id, button);
+    if (button) hold(button, id, true);
+  }
+
+  for (const button of BUTTONS) {
+    const hit = dev.controls[button].hit;
+    hit.addEventListener('pointerdown', (e) => {
+      if (!enabled) return;
+      e.preventDefault();
+      // Touch keeps sending a finger's events to the first thing it touched;
+      // letting go of it lets the finger roll onto a neighbour button.
+      if (hit.hasPointerCapture(e.pointerId)) hit.releasePointerCapture(e.pointerId);
+      setFinger(e.pointerId, button);
+    });
+    hit.addEventListener('pointerenter', (e) => {
+      if (enabled && fingers.has(e.pointerId)) setFinger(e.pointerId, button);
+    });
+    hit.addEventListener('pointerleave', (e) => {
+      if (fingers.get(e.pointerId) === button) setFinger(e.pointerId, null);
+    });
+  }
+
+  analog.hit.addEventListener('pointerdown', (e) => {
+    if (!enabled || analogFinger !== null) return;
+    e.preventDefault();
+    analogFinger = e.pointerId;
+    analog.hit.setPointerCapture(e.pointerId);   // keep following it outside the stick
+    const box = analog.el.getBoundingClientRect();
+    analogCenter = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    analogReach = box.width / 2;
+    analog.el.classList.add('held');
+    followAnalog(e);
+  });
+  analog.hit.addEventListener('pointermove', (e) => {
+    if (e.pointerId === analogFinger) followAnalog(e);
+  });
+
+  function followAnalog(e) {
+    setAnalog((e.clientX - analogCenter.x) / analogReach, (e.clientY - analogCenter.y) / analogReach);
+  }
+
+  function releaseAnalog() {
+    analogFinger = null;
+    analog.el.classList.remove('held');
+    setAnalog(0, 0);
+  }
+
+  function setAnalog(x, y) {
+    const length = Math.hypot(x, y);
+    if (length > 1) {
+      x /= length;
+      y /= length;
+    }
+    if (x === state.x && y === state.y) return;
+    state.x = x;
+    state.y = y;
+    analog.cap.style.transform = x || y ? `translate(${x * CAP_TRAVEL}%, ${y * CAP_TRAVEL}%)` : '';
+    emit('analog', x, y);
+    const tilt = { right: x, left: -x, down: y, up: -y };
+    for (const [direction, amount] of Object.entries(tilt)) {
+      const on = amount > (state[direction] ? DIRECTION_OFF : DIRECTION_ON);
+      if (on === state[direction]) continue;
+      state[direction] = on;
+      emit(on ? 'press' : 'release', direction);
+    }
+  }
+
+  function endFinger(e) {
+    if (fingers.has(e.pointerId)) {
+      setFinger(e.pointerId, null);
+      fingers.delete(e.pointerId);
+    }
+    if (e.pointerId === analogFinger) releaseAnalog();
+  }
+  addEventListener('pointerup', endFinger);
+  addEventListener('pointercancel', endFinger);
+  analog.hit.addEventListener('lostpointercapture', endFinger);
+
+  // Keyboard: on desktop, and keys typed inside a cartridge (it forwards them here).
+  function key(name, down) {
+    name = name.toLowerCase();
+    if (down && !enabled) return false;
+    if (BUTTON_KEYS[name]) {
+      hold(BUTTON_KEYS[name], `key:${name}`, down);
+      return true;
+    }
+    if (MOVE_KEYS[name]) {
+      if (down) moveKeys.add(name);
+      else moveKeys.delete(name);
+      const held = (direction) => [...moveKeys].some((k) => MOVE_KEYS[k] === direction);
+      setAnalog(Number(held('right')) - Number(held('left')), Number(held('down')) - Number(held('up')));
+      return true;
+    }
+    return false;
+  }
+  addEventListener('keydown', (e) => {
+    if (!e.repeat && key(e.key, true)) e.preventDefault();
+  });
+  addEventListener('keyup', (e) => {
+    if (key(e.key, false)) e.preventDefault();
+  });
+
+  // Let go of everything when the page loses focus, so nothing stays stuck down.
+  // Focus moving into the cartridge is not that: its keys still come here.
+  function releaseAll() {
+    for (const id of [...fingers.keys()]) endFinger({ pointerId: id });
+    for (const button of BUTTONS) for (const holder of [...holders[button]]) hold(button, holder, false);
+    moveKeys.clear();
+    if (analogFinger !== null) releaseAnalog();
+    else setAnalog(0, 0);
+  }
+  addEventListener('blur', () => {
+    if (document.activeElement?.tagName !== 'IFRAME') releaseAll();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) releaseAll();
+  });
+
+  return {
+    state,
+    key,
+    setEnabled(on) {
+      enabled = on;
+      if (!on) releaseAll();
+    },
+  };
+}

@@ -1,0 +1,142 @@
+/* console.css: layout only. Everything that looks like the device is bitmap art
+   from art/layers/ (made by an image generator, see art/README.md); nothing here
+   draws the device. */
+
+:root { color-scheme: dark; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  touch-action: none;                 /* the console owns every touch: no scroll, no zoom */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;        /* no iOS long-press menu (holding the plastic opens customization) */
+  -webkit-tap-highlight-color: transparent;
+}
+img { -webkit-user-drag: none; }
+
+/* Black around the device wherever the phone's shape differs from the 20:9 art. */
+.console {
+  position: fixed;
+  inset: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.stage { width: 100%; height: 100%; display: grid; place-items: center; }
+
+/* --u is 1% of the device's short side in pixels (set by device.js), so shadows and
+   radii keep their size relative to the device on any phone. */
+.device { position: relative; --u: 4px; }
+
+.layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+.screen {
+  position: absolute;
+  overflow: hidden;
+  background: #000;
+  border-radius: calc(var(--u) * var(--r, 2));
+  container-type: size;               /* the customization panel sizes itself from the screen */
+}
+.cartridge { display: block; width: 100%; height: 100%; border: 0; background: #000; }
+
+/* Controls: x and y in layout.json are the centre of each part. */
+.control { position: absolute; transform: translate(-50%, -50%); }
+.cap {
+  display: block;
+  width: 100%;
+  height: auto;                       /* the art's own proportions */
+  pointer-events: none;
+  filter: drop-shadow(calc(var(--u) * .3) calc(var(--u) * .6) calc(var(--u) * .7) rgb(0 0 0 / .35));
+  transition: transform 50ms ease-out, filter 50ms ease-out;
+}
+/* Touch areas are bigger than the caps: easier for thumbs, still apart from each other. */
+.hit { position: absolute; inset: -20%; border-radius: 50%; touch-action: none; }
+.pill .hit { inset: -60% -20%; border-radius: 999px; }
+
+.pressed .cap {
+  transform: scale(.94);
+  filter: brightness(.9) drop-shadow(calc(var(--u) * .1) calc(var(--u) * .2) calc(var(--u) * .3) rgb(0 0 0 / .3));
+}
+.analog .cap {
+  filter: drop-shadow(calc(var(--u) * .5) calc(var(--u) * 1) calc(var(--u) * 1.2) rgb(0 0 0 / .35));
+  transition: transform 120ms ease-out;   /* springs back to the centre when let go */
+}
+.analog.held .cap { transition: none; }   /* follows the thumb with no lag */
+
+/* Customization: the part being painted blinks. */
+.customizing .selected > .cap,
+.customizing .body-plastic.selected { animation: blink .8s ease-in-out infinite alternate; }
+@keyframes blink { to { opacity: .45; } }
+
+/* The customization panel, on the screen. No text: swatches, the analog caps, two icons. */
+.panel {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  gap: 3cqmin;
+  padding: 4cqmin;
+  background: rgb(12 12 14 / .94);
+}
+.panel[hidden] { display: none; }
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11cqmin, 1fr));
+  gap: 2.4cqmin;
+  align-content: start;
+  overflow-y: auto;
+}
+.swatch {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .18);
+}
+.swatch.on { box-shadow: 0 0 0 .7cqmin #fff, inset 0 0 0 1px rgb(0 0 0 / .3); }
+.custom {
+  position: relative;
+  overflow: hidden;
+  background: conic-gradient(#f33, #fd3, #3d5, #3cf, #36f, #c3f, #f33);
+}
+.custom input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; }
+.styles { display: flex; justify-content: center; gap: 6cqmin; }
+.style {
+  width: 17cqmin;
+  aspect-ratio: 1;
+  padding: 1.5cqmin;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / .06);
+  opacity: .5;
+}
+.style.on { opacity: 1; box-shadow: 0 0 0 .7cqmin #fff; }
+.style canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+.tools { display: flex; justify-content: space-between; }
+.tool {
+  width: 12cqmin;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgb(255 255 255 / .1);
+  color: #fff;
+}
+.tool svg { width: 58%; height: 58%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Until the art arrives (layout.json "art": false) only thin outlines show:
+   the caps solid, their touch areas dashed. */
+.wireframe { outline: 1px dashed rgb(255 255 255 / .14); border-radius: calc(var(--u) * 6); }
+.wireframe .screen { outline: 1px solid rgb(255 255 255 / .2); }
+.wireframe .cap { outline: 1px solid rgb(255 255 255 / .4); border-radius: 50%; }
+.wireframe .pill .cap { border-radius: 999px; }
+.wireframe .hit { outline: 1px dashed rgb(255 255 255 / .15); }
+.wireframe .pressed .cap { background: rgb(255 255 255 / .25); }
+.wireframe .style canvas { border-radius: 50%; outline: 1px solid rgb(255 255 255 / .4); }
