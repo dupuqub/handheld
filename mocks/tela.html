@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>POKETO · mock de tela</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: system-ui, sans-serif; }
+  body { display: grid; place-items: center; height: 100dvh; }
+
+  /* The device is always 9:20 (vertical) or 20:9 (horizontal); what is left of the phone is black. */
+  .device {
+    position: relative;
+    container-type: size;
+    aspect-ratio: 9 / 20;
+    height: min(100dvh, 100dvw * 20 / 9);
+    background: #F0E4CC;
+    border-radius: 6cqmin;
+  }
+  @media (orientation: landscape) {
+    .device { aspect-ratio: 20 / 9; height: auto; width: min(100dvw, 100dvh * 20 / 9); }
+  }
+
+  /* Every part is placed by its centre in art units: the short side is 1296 units. */
+  .part {
+    --u: calc(100cqmin / 1296);
+    position: absolute;
+    left: calc(var(--x) * var(--u));
+    top: calc(var(--y) * var(--u));
+    width: calc(var(--w) * var(--u));
+    height: calc(var(--h) * var(--u));
+    transform: translate(-50%, -50%);
+    box-sizing: border-box;
+  }
+
+  .frame { background: #1b1b1d; border-radius: calc(36 * 100cqmin / 1296); }
+  /* Not clipped: the "regra" mode may grow the picture a little over the bezel. */
+  .glass { background: #000; }
+  /* Sized and placed by JS in real device pixels; scaling happens in the canvas, never in CSS. */
+  .glass canvas { position: absolute; display: block; }
+  .info {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
+    padding: 4px 6px; font: 600 11px/1.3 ui-monospace, monospace; color: #fff;
+    background: rgba(0,0,0,.55); text-align: center;
+  }
+
+  .well { border-radius: 50%; background: rgba(0,0,0,.08); }
+  .stick { border-radius: 50%; background: #4A4743; box-shadow: 0 1.2cqmin 0 rgba(0,0,0,.25); }
+  .btn {
+    border-radius: 50%; display: grid; place-items: center;
+    color: #fff; font-weight: 800; font-size: 3.2cqmin;
+    box-shadow: 0 0.8cqmin 0 rgba(0,0,0,.25);
+  }
+  .a { background: #0A8C70; } .b { background: #E8533D; } .c { background: #F2AE30; } .d { background: #2F5FA6; }
+  .pill {
+    border-radius: 999px; background: #4A4743; color: #F0E4CC;
+    display: grid; place-items: center; font-size: 2.1cqmin; font-weight: 700; letter-spacing: .1em;
+  }
+  .tri { background: #4A4743; color: #F0E4CC; font-weight: 800; font-size: 3.4cqmin; display: grid; }
+  .logo { display: grid; place-items: center; color: #8E8A84; font-weight: 900; letter-spacing: .25em; font-size: 2.6cqmin; }
+</style>
+</head>
+<body>
+<div class="device" id="device">
+  <div class="part frame" id="frame"></div>
+  <div class="part glass" id="glass"><canvas id="game"></canvas><div class="info" id="info"></div></div>
+  <div class="part well" id="well"></div>
+  <div class="part stick" id="stick"></div>
+  <div class="part btn c" id="c">C</div>
+  <div class="part btn b" id="b">B</div>
+  <div class="part btn d" id="d">D</div>
+  <div class="part btn a" id="a">A</div>
+  <div class="part pill" id="pause">PAUSE</div>
+  <div class="part pill" id="system">SYSTEM</div>
+  <div class="part tri" id="l">L</div>
+  <div class="part tri" id="r">R</div>
+  <div class="part logo" id="logo">POKETO</div>
+</div>
+<script>
+  // Art units: short side 1296, long side 2880 (20:9). Glass is 1152×1536 in both models,
+  // only rotated: 240×320 game pixels at 4.8 units each (4x on a 1080×2400 phone).
+  const BEZEL = 24;
+  const layout = {
+    v: {
+      glass: [648, 85 + 768, 1152, 1536],
+      well: [356, 1966, 600, 600], stick: [356, 1966, 322, 322],
+      c: [852, 1847, 186, 186], b: [1082, 1847, 186, 186],
+      d: [767, 2061, 186, 186], a: [997, 2061, 186, 186],
+      pause: [457, 2383, 267, 100], system: [836, 2383, 267, 100],
+      l: [257, 2606, 384, 384, 'bl'], r: [1039, 2606, 384, 384, 'br'],
+      logo: [648, 2560, 480, 120],
+      game: [240, 320],
+    },
+    h: {
+      glass: [1440, 648, 1536, 1152],
+      well: [330, 650, 560, 560], stick: [330, 650, 300, 300],
+      c: [2440, 470, 200, 200], b: [2660, 470, 200, 200],
+      d: [2350, 710, 200, 200], a: [2570, 710, 200, 200],
+      pause: [330, 1040, 280, 100], system: [2500, 1040, 280, 100],
+      l: [226, 227, 338, 338, 'tl'], r: [2654, 227, 338, 338, 'tr'],
+      logo: [330, 1190, 360, 90],
+      game: [320, 240],
+    },
+  };
+  // Right triangles with the square corner in the device's corner.
+  const corners = {
+    bl: 'polygon(0 100%, 0 0, 100% 100%)', br: 'polygon(100% 100%, 0 100%, 100% 0)',
+    tl: 'polygon(0 0, 100% 0, 0 100%)', tr: 'polygon(100% 0, 100% 100%, 0 0)',
+  };
+  const triText = { bl: 'end start', br: 'end end', tl: 'start start', tr: 'start end' };
+
+  // The game draws into `buf` at its own resolution; `screen` is the glass in real device
+  // pixels, and the console decides how buf gets there (the scaling modes below).
+  const buf = document.createElement('canvas');
+  const ctx = buf.getContext('2d');
+  const screen = document.getElementById('game');
+  const sctx = screen.getContext('2d');
+  const glass = document.getElementById('glass');
+
+  function place(id, [x, y, w, h, corner]) {
+    const el = document.getElementById(id);
+    el.style.setProperty('--x', x); el.style.setProperty('--y', y);
+    el.style.setProperty('--w', w); el.style.setProperty('--h', h);
+    if (corner) {
+      el.style.clipPath = corners[corner];
+      el.style.placeItems = triText[corner];
+      el.style.padding = '2cqmin';
+    }
+  }
+
+  // A = next resolution, B = scene / text. Short side × long side, game pixels.
+  // C = scaling mode, D = text in the native layer or inside the pixel buffer.
+  const RESOLUTIONS = [[240, 320], [360, 480], [480, 640]];
+  const MODES = ['regra', 'nearest', 'suave', 'sharp'];
+  let res = 1;
+  let page = 0;   // 0 scene, 1 text
+  let mode = 0;
+  let nativeText = true;
+  const buttons = {
+    a: () => { res = (res + 1) % RESOLUTIONS.length; },
+    b: () => { page = 1 - page; },
+    c: () => { mode = (mode + 1) % MODES.length; },
+    d: () => { nativeText = !nativeText; },
+  };
+  for (const [id, run] of Object.entries(buttons)) {
+    const el = document.getElementById(id);
+    el.style.cursor = 'pointer';
+    el.onclick = () => { run(); update(); };
+  }
+
+  // Text the game asked for, replayed on the device-pixel canvas when nativeText is on.
+  let texts = [];
+  function txt(text, x, y, size, family, color) {
+    texts.push({ text, x, y, size, family, color });
+    if (nativeText) return;
+    ctx.font = `${size}px ${family}`; ctx.fillStyle = color; ctx.textBaseline = 'top';
+    ctx.fillText(text, x, y);
+  }
+
+  function drawGame([w, h]) {
+    buf.width = w; buf.height = h;
+    texts = [];
+    if (page === 0) drawScene(w, h); else drawText(w, h);
+  }
+
+  // Picks how the buffer reaches the glass. gw, gh: glass in device px; w, h: game px.
+  // Returns the output size in device px and how to scale.
+  function plan(gw, gh, w, h) {
+    const fit = Math.min(gw / w, gh / h);
+    const MODE = MODES[mode];
+    if (MODE !== 'regra') return { k: fit, how: MODE };
+    // 1. Grow over the bezel to the next whole scale, if the bezel can take it.
+    const grow = 1 + (2 * BEZEL) / 1152;
+    const up = Math.ceil(fit - 1e-6);
+    if (up * w <= gw * grow && up * h <= gh * grow) return { k: up, how: 'inteiro (cresce na moldura)' };
+    // 2. The whole scale below, with a black border, if it loses at most 10%.
+    const down = Math.floor(fit + 1e-6);
+    if (down >= 1 && down / fit >= 0.9) return { k: down, how: 'inteiro (borda preta)' };
+    // 3. Otherwise sharp bilinear.
+    return { k: fit, how: 'sharp' };
+  }
+
+  function present(spec) {
+    const [w, h] = spec.game;
+    const dpr = devicePixelRatio || 1;
+    const box = glass.getBoundingClientRect();
+    // Trust the observer's exact size only if it agrees with dpr (device emulators can disagree).
+    const exact = glassPx && Math.abs(glassPx[0] - box.width * dpr) < 2 ? glassPx : null;
+    const gw = exact?.[0] ?? Math.round(box.width * dpr);
+    const gh = exact?.[1] ?? Math.round(box.height * dpr);
+    const { k, how } = plan(gw, gh, w, h);
+    const ow = Math.round(w * k), oh = Math.round(h * k);
+    screen.width = ow; screen.height = oh;
+    screen.style.width = ow / dpr + 'px'; screen.style.height = oh / dpr + 'px';
+    // Centre on the glass, then snap the top-left corner onto a whole device pixel.
+    const left = Math.round(box.left * dpr + (gw - ow) / 2) - box.left * dpr;
+    const top = Math.round(box.top * dpr + (gh - oh) / 2) - box.top * dpr;
+    screen.style.left = left / dpr + 'px'; screen.style.top = top / dpr + 'px';
+
+    if (how === 'sharp') {
+      // Nearest up to the whole scale above, then smooth down: equal pixels, soft edges only.
+      const step = document.createElement('canvas');
+      const n = Math.ceil(k);
+      step.width = w * n; step.height = h * n;
+      const s = step.getContext('2d');
+      s.imageSmoothingEnabled = false;
+      s.drawImage(buf, 0, 0, step.width, step.height);
+      sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = 'high';
+      sctx.drawImage(step, 0, 0, ow, oh);
+    } else {
+      sctx.imageSmoothingEnabled = how === 'suave';
+      sctx.imageSmoothingQuality = 'high';
+      sctx.drawImage(buf, 0, 0, ow, oh);
+    }
+    if (nativeText) {
+      sctx.setTransform(ow / w, 0, 0, oh / h, 0, 0);
+      sctx.textBaseline = 'top';
+      for (const t of texts) {
+        sctx.font = `${t.size}px ${t.family}`; sctx.fillStyle = t.color;
+        sctx.fillText(t.text, t.x, t.y);
+      }
+      sctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
+    document.getElementById('info').textContent =
+      `${w}×${h} · vidro ${gw}×${gh} px reais · ${MODES[mode]}: ${how} ${k.toFixed(2)}x · texto ${nativeText ? 'nativo' : 'no buffer'} · tela ${innerWidth}×${innerHeight} @${dpr}` +
+      ` · A res · B cena/texto · C modo · D texto`;
+  }
+
+  // Exact glass size in device pixels where the browser reports it (Chrome, Firefox).
+  let glassPx = null;
+  try {
+    new ResizeObserver(([entry]) => {
+      const size = entry.devicePixelContentBoxSize?.[0];
+      if (!size) return;
+      glassPx = [size.inlineSize, size.blockSize];
+      if (current) present(current);
+    }).observe(glass, { box: 'device-pixel-content-box' });
+  } catch { /* fall back to the rounded CSS size */ }
+
+  // Deterministic noise, so the scene is the same on every redraw.
+  function rand(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+
+  // A scene drawn at native resolution with 1-pixel details (stars, grass, window bars,
+  // a small sign), so higher resolutions show more detail, not just bigger pixels.
+  function drawScene(w, h) {
+    const r = rand(7);
+    const horizon = Math.round(h * 0.62);
+    const sky = ctx.createLinearGradient(0, 0, 0, horizon);
+    sky.addColorStop(0, '#0d1030'); sky.addColorStop(0.6, '#3b2a5c'); sky.addColorStop(1, '#e0785a');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, horizon);
+    for (let i = 0; i < w * h / 300; i++) {
+      ctx.fillStyle = `rgba(255,255,255,${0.3 + r() * 0.7})`;
+      ctx.fillRect(Math.floor(r() * w), Math.floor(r() * horizon * 0.6), 1, 1);
+    }
+    // Moon with craters.
+    const mx = w * 0.75, my = h * 0.14, mr = Math.max(6, w * 0.06);
+    ctx.fillStyle = '#f4ecd0'; ctx.beginPath(); ctx.arc(mx, my, mr, 0, 7); ctx.fill();
+    ctx.fillStyle = '#d8ccaa';
+    for (const [dx, dy, s] of [[-.3, -.2, .25], [.35, .1, .18], [-.1, .4, .14]]) {
+      ctx.beginPath(); ctx.arc(mx + dx * mr, my + dy * mr, s * mr, 0, 7); ctx.fill();
+    }
+    // Two mountain ranges.
+    for (const [color, base, amp, seed] of [['#2a2448', 0.42, 0.18, 3], ['#1c1a33', 0.5, 0.12, 11]]) {
+      const m = rand(seed);
+      ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, horizon);
+      let y = h * base;
+      for (let x = 0; x <= w; x += 2) { y += (m() - 0.5) * 3; y = Math.min(horizon, Math.max(h * (base - amp), y)); ctx.lineTo(x, y); }
+      ctx.lineTo(w, horizon); ctx.fill();
+    }
+    // Ground and 1-pixel grass blades.
+    ctx.fillStyle = '#26402c'; ctx.fillRect(0, horizon, w, h - horizon);
+    for (let i = 0; i < w * 3; i++) {
+      const x = Math.floor(r() * w), y = horizon + Math.floor(r() * (h - horizon));
+      ctx.fillStyle = r() > 0.5 ? '#3d6b40' : '#1c3020';
+      ctx.fillRect(x, y, 1, 1 + Math.floor(r() * 3));
+    }
+    // House with window panes and roof tiles.
+    const u = w / 240;   // scene unit: 1 at 240 wide
+    const hx = Math.round(w * 0.12), hy = Math.round(horizon - 34 * u), hw = Math.round(54 * u), hh = Math.round(34 * u);
+    ctx.fillStyle = '#c9a77a'; ctx.fillRect(hx, hy, hw, hh);
+    ctx.fillStyle = '#8c3b2e';
+    ctx.beginPath(); ctx.moveTo(hx - 4 * u, hy); ctx.lineTo(hx + hw / 2, hy - 22 * u); ctx.lineTo(hx + hw + 4 * u, hy); ctx.fill();
+    ctx.fillStyle = '#6e2c22';
+    for (let y = hy - 20 * u; y < hy; y += 3) ctx.fillRect(hx - 4 * u, Math.round(y), hw + 8 * u, 1);
+    ctx.fillStyle = '#ffd77a'; const ww = Math.round(12 * u);
+    ctx.fillRect(hx + Math.round(8 * u), hy + Math.round(8 * u), ww, ww);
+    ctx.fillStyle = '#5a4030';
+    ctx.fillRect(hx + Math.round(8 * u) + ww / 2, hy + Math.round(8 * u), 1, ww);
+    ctx.fillRect(hx + Math.round(8 * u), hy + Math.round(8 * u) + ww / 2, ww, 1);
+    ctx.fillStyle = '#4a3020'; ctx.fillRect(hx + hw - Math.round(18 * u), hy + hh - Math.round(18 * u), Math.round(10 * u), Math.round(18 * u));
+    // Tree with noisy leaves.
+    const tx = Math.round(w * 0.82), ty = horizon;
+    ctx.fillStyle = '#4a3020'; ctx.fillRect(tx - 2 * u, ty - 26 * u, 4 * u, 26 * u);
+    for (let i = 0; i < 500 * u * u; i++) {
+      const a = r() * 7, d = Math.sqrt(r()) * 16 * u;
+      ctx.fillStyle = ['#1f5a32', '#2f7a44', '#164024'][i % 3];
+      ctx.fillRect(Math.floor(tx + Math.cos(a) * d), Math.floor(ty - 34 * u + Math.sin(a) * d * 0.9), 1, 1);
+    }
+    // 16×24 character (in its own pixels, so it gets smaller as resolution grows).
+    const cx = Math.round(w * 0.5) - 8, cy = horizon + Math.round((h - horizon) * 0.35);
+    const sprite = [
+      '.....kkkkkk.....', '....kRRRRRRk....', '...kRRRRRRRRk...', '...kkkkkkkkkk...',
+      '...kSSSSSSSSk...', '...kSkSSSSkSk...', '...kSSSSSSSSk...', '....kSSkkSSk....',
+      '.....kSSSSk.....', '...kkBBBBBBkk...', '..kBBBBBBBBBBk..', '..kSkBBBBBBkSk..',
+      '..kSkBBBBBBkSk..', '...kkBBBBBBkk...', '....kBBkkBBk....', '....kBBk.kBBk...',
+      '....kkkk..kkkk..',
+    ];
+    const pal = { k: '#111', R: '#E8533D', S: '#f1c79b', B: '#2F5FA6' };
+    sprite.forEach((row, y) => [...row].forEach((c, x) => {
+      if (pal[c]) { ctx.fillStyle = pal[c]; ctx.fillRect(cx + x, cy + y, 1, 1); }
+    }));
+    // A sign with tiny text next to the character.
+    ctx.fillStyle = '#7a5a3a'; ctx.fillRect(cx + 26, cy - 2, 40, 16); ctx.fillRect(cx + 44, cy + 14, 3, 8);
+    txt('村 → 3km', cx + 28, cy + 2, 7, FONTS.ja, '#fff');
+    label(`${w}×${h} · cena`);
+  }
+
+  const SAMPLES = [
+    ['pt', 'Você encontrou uma espada antiga. Deseja equipar? HP 120/120  ATK 34'],
+    ['ja', '古い剣を見つけた。装備しますか？ ひらがな・カタカナ・漢字の読みやすさ。'],
+    ['zh', '你找到了一把古老的剑。要装备吗？简体中文的笔画密度测试：赢、龍、鬱。'],
+  ];
+  const FONTS = { pt: 'sans-serif', ja: '"Noto Sans CJK JP","Hiragino Sans","Yu Gothic",sans-serif', zh: '"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif' };
+
+  // Text at several sizes in game pixels, wrapped character by character (CJK has no spaces).
+  function drawText(w, h) {
+    ctx.fillStyle = '#10141c'; ctx.fillRect(0, 0, w, h);
+    let y = 4;
+    for (const size of [8, 10, 12, 16, 20, 24]) {
+      txt(size + 'px', 4, y, 7, 'monospace', '#F2AE30'); y += 9;
+      for (const [lang, text] of SAMPLES) {
+        ctx.font = `${size}px ${FONTS[lang]}`;   // measuring only; drawing goes through txt()
+        let line = '';
+        for (const ch of text) {
+          if (ctx.measureText(line + ch).width > w - 8) { txt(line, 4, y, size, FONTS[lang], '#e8e8ea'); y += size + 2; line = ''; }
+          line += ch;
+        }
+        txt(line, 4, y, size, FONTS[lang], '#e8e8ea'); y += size + 3;
+        if (y > h) return;
+      }
+      y += 4;
+    }
+  }
+
+  function label(text) {
+    ctx.font = '8px monospace';
+    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, ctx.measureText(text).width + 6, 11);
+    txt(text, 3, 2, 8, 'monospace', '#fff');
+  }
+
+  function update() {
+    const o = innerWidth > innerHeight ? 'h' : 'v';
+    const [short, long] = RESOLUTIONS[res];
+    const spec = { ...layout[o], game: o === 'v' ? [short, long] : [long, short] };
+    const [gx, gy, gw, gh] = spec.glass;
+    place('frame', [gx, gy, gw + BEZEL * 2, gh + BEZEL * 2]);
+    for (const id of Object.keys(spec)) if (id !== 'game') place(id, spec[id]);
+    drawGame(spec.game);
+    current = spec;
+    requestAnimationFrame(() => present(spec));
+  }
+  let current = null;
+  addEventListener('resize', update);
+  update();
+</script>
+</body>
+</html>
