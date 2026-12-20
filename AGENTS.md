@@ -93,18 +93,7 @@ at phone sizes.
 - Test every change in a browser at phone sizes before pushing.
 - Commit with a clear message and push to `main`; Pages redeploys in 1–2 minutes.
 
-## Status / handoff (2026-12-19)
-- Done: console structure, layers system, colours, analog styles, L/R triangle buttons,
-  input, cartridge SDK + input-test cartridge, `tools/cut_layers.py` (tested locally with
-  stand-in art, never committed). Page shows only touch-area outlines until the art arrives.
-- Art: the Console-Gloss-v4 package is in (imported with `tools/import_gloss.py <extracted folder>`):
-  bodies, buttons with their gloss layers, L/R, both analog caps. `layout.json` has a
-  `logo` rect per model: the plate for the logo. The logo (POKETO, `art/layers/logo.png`, from the user)
-  sits on it as its own layer, never coloured. All art is in.
-- Before that package: art from the image generator (`art/PROMPT-MASTER.md`). If the
-  generator was started with the old prompt, the user pastes the UPDATE block (triangle
-  buttons + Stage 2 = BODY-V/H and PARTS-V/H in place). Then: save the six images in
-  `art/source/`, run the tool, check on phone sizes, commit, push.
-- Open: the new face-button arrangement (changed for ergonomics) is not described in the
-  prompt yet; ask the user for the mock or a description and write it in.
-- The repo is public and GitHub Pages serves `main` (root): https://dupuqub.github.io/handheld/
+## Status / handoff (2026-12-20)
+Read [HANDOFF.md](HANDOFF.md) before starting a cartridge. Production art and logo are installed.
+The first cartridge in games/list.json boots. Check the live button map before writing prompts.
+The checked-in layers have manual corrections after import. Preserve them when adding games.

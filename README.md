@@ -1,4 +1,6 @@
-# Handheld
+# POKETO
+
+[Handoff para começar um jogo](HANDOFF.md)
 
 A virtual handheld game console for phones, in the browser. The phone screen
 becomes the front of the console; games ("cartridges") are published for it and
@@ -14,8 +16,7 @@ Settings are saved in the browser (localStorage).
 - **Art in layers**, bitmap, made by an image generator from
   [`art/PROMPT-MASTER.md`](art/PROMPT-MASTER.md): one body per model, each of
   its buttons cut where it sits, and two analog caps. Nothing is written in the
-  art; text comes later as overlays. Until the art arrives, the page shows only
-  thin outlines of the touch areas.
+  art. The POKETO logo is a separate overlay.
 - **Customization**: hold a finger on the plastic for a moment. Tap a part
   (plastic, any button, the analog) and pick a colour; the two analog caps on the
   screen switch the style (joystick or pad).
