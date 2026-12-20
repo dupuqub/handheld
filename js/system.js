@@ -1,3 +1,5 @@
+import { placeDevice } from './device.js';
+
 const defaults = {
   up: 'arrowup', down: 'arrowdown', left: 'arrowleft', right: 'arrowright',
   a: 'a', b: 'b', c: 'c', d: 'd', l: 'l', r: 'r', select: 'shift', start: 'enter',
@@ -35,7 +37,8 @@ export function createSystem(dev, cartridge) {
   } catch { /* Storage can be unavailable. */ }
 
   function applyProfile() {
-    // Follow the current mapping without moving the touch targets or changing user colours.
+    dev.device.dataset.profile = profile;
+    placeDevice(dev, dev.layout);
     const side = 218;
     const [map, labels] = profiles[profile];
     for (const [i, action] of [...map].entries()) {

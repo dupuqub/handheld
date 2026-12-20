@@ -57,6 +57,7 @@ export function buildDevice(stage) {
 // of the body image; w (the part's width) and well are fractions of its short side,
 // so the same numbers mean the same size in both orientations.
 export function placeDevice(dev, spec) {
+  dev.layout = spec;
   const [width, height] = spec.size;
   const short = Math.min(width, height);
   const percent = (fraction) => `${fraction * 100}%`;
@@ -70,8 +71,10 @@ export function placeDevice(dev, spec) {
     Object.assign(dev.logo.style, { left: percent(l.x), top: percent(l.y), width: percent(l.w), height: percent(l.h) });
   }
 
+  // Keep the artwork, hit area and logical action together when changing profiles.
+  const slots = dev.device.dataset.profile === 'PlayStation' ? { b: 'd', d: 'b' } : {};
   for (const [name, control] of Object.entries(dev.controls)) {
-    const p = spec[name];
+    const p = spec[slots[name] || name];
     Object.assign(control.el.style, { left: percent(p.x), top: percent(p.y), width: percent((p.w * short) / width) });
   }
   // The thumb can land anywhere on the analog's well (and a little beyond), not only on the cap.
