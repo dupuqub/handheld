@@ -95,8 +95,8 @@ function update() {
   }
   fitDevice(dev, stage, layout[o].size);
 }
-dev.logo.src = `${LAYERS}logo.png`;
-dev.logo.onerror = () => dev.logo.remove();   // no logo yet: the plate stays empty
+dev.wordmark.src = `${LAYERS}logo.png`;
+dev.wordmark.onerror = () => dev.logo.remove();   // no logo yet: the plate stays empty
 new ResizeObserver(update).observe(stage);
 update();
 

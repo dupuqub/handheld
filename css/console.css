@@ -35,7 +35,16 @@ img { -webkit-user-drag: none; }
 .layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 /* The logo fills its plate with some breathing room, keeping its own proportions. */
-.logo { position: absolute; box-sizing: border-box; padding: 1.2% 2.2%; object-fit: contain; pointer-events: none; }
+.logo { position: absolute; box-sizing: border-box; padding: 1.2% 2.2%; pointer-events: none; }
+.logo:not([hidden]) { display: grid; place-items: center; }
+.wordmark, .brand-buttons { grid-area: 1 / 1; width: 100%; }
+.wordmark { clip-path: inset(0 0 0 18%); }
+.brand-buttons { position: relative; aspect-ratio: 2000 / 286; }
+.brand-buttons span { position: absolute; width: 6.3%; aspect-ratio: 1; border-radius: 50%; }
+.brand-buttons .c { left: 2.75%; top: 4%; background: #008875; }
+.brand-buttons .b { left: 9.9%; top: 4%; background: #f4a318; }
+.brand-buttons .d { left: 0; top: 53%; background: #2967ab; }
+.brand-buttons .a { left: 7.1%; top: 53%; background: #e3422c; }
 .wireframe .logo { display: none; }
 
 .screen {
@@ -259,3 +268,18 @@ img { -webkit-user-drag: none; }
   .system-menu footer button:hover { color: #ffdb79; }
   .menu-list button:hover { box-shadow: inset 0 0 0 2px #fff5dd; }
 }
+
+.menu-list button[aria-pressed] { position: relative; }
+.menu-list button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  right: 5%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: .54em;
+  height: .54em;
+  border-radius: 50%;
+  background: #63ebc0;
+  box-shadow: 0 0 .5em #63ebc066;
+}
+.menu-list .chosen[aria-pressed="true"]::after { background: #105b50; box-shadow: none; }

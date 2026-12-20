@@ -7,7 +7,7 @@ const defaults = {
 const directions = { up: 'Cima', down: 'Baixo', left: 'Esquerda', right: 'Direita' };
 // Standard Gamepad API order: south, east, west, north.
 const profiles = {
-  POKETO: ['bacd', '↓ → ← ↑'],
+  POKETO: ['abdc', '↓ → ← ↑'],
   Xbox: ['abcd', 'A B X Y'],
   PlayStation: ['abdc', '× ○ □ △'],
   Switch: ['badc', 'B A Y X'],
@@ -132,12 +132,13 @@ export function createSystem(dev, cartridge) {
     } else if (page === 'pad') {
       title.textContent = 'Escolha o perfil do seu controle';
       for (const name of Object.keys(profiles)) {
-        item((profile === name ? '✓ ' : '') + name, () => {
+        item(name, () => {
           profile = name;
           applyProfile();
           save();
           show('pad', Object.keys(profiles).indexOf(name));
         });
+        rows.at(-1).setAttribute('aria-pressed', String(profile === name));
       }
     } else {
       title.textContent = 'Teclado';

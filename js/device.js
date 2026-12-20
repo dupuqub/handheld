@@ -22,8 +22,14 @@ export function buildDevice(stage) {
   fixed.alt = '';
   fixed.draggable = false;
   // The logo sits on its plate in the plastic, never coloured (layout.json "logo" rect).
-  const logo = make('img', 'logo');
-  logo.alt = '';
+  const logo = make('div', 'logo');
+  const wordmark = make('img', 'wordmark');
+  wordmark.alt = 'POKETO';
+  // The four dots follow the stock C B / D A layout, independent of custom colours.
+  const mark = make('span', 'brand-buttons');
+  mark.setAttribute('aria-hidden', 'true');
+  for (const action of 'cbda') mark.append(make('span', action));
+  logo.append(wordmark, mark);
   logo.hidden = true;
   device.append(screen, plastic, fixed, logo);
 
@@ -50,7 +56,7 @@ export function buildDevice(stage) {
     controls[name] = { el, cap, gloss, hit };
   }
   stage.append(device);
-  return { device, screen, plastic, fixed, logo, controls };
+  return { device, screen, plastic, fixed, logo, wordmark, controls };
 }
 
 // spec: one orientation of layout.json. x and y (the centre of a part) are fractions
@@ -73,6 +79,7 @@ export function placeDevice(dev, spec) {
 
   // Keep the artwork, hit area and logical action together when changing profiles.
   const slots = {
+    POKETO: { b: 'd', d: 'b' },
     PlayStation: { b: 'd', d: 'b' },
     Xbox: { b: 'd', c: 'b', d: 'c' },
     Switch: { a: 'd', b: 'a', d: 'b' },
