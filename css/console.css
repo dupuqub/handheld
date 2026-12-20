@@ -266,7 +266,8 @@ img { -webkit-user-drag: none; }
   .control:has(.hit:hover), .panel button:hover, .custom:hover { filter: brightness(1.15); }
   .system-menu footer button:hover { color: #ffdb79; }
   .menu-list > button:hover,
-  .keyboard-row:hover { box-shadow: inset 0 0 0 2px #fff5dd; }
+  .keyboard-row:has(> button:first-child:hover),
+  .keyboard-row > button:last-child:hover { box-shadow: inset 0 0 0 2px #fff5dd; }
 }
 
 .menu-list button[aria-pressed] { position: relative; }
@@ -349,9 +350,10 @@ img { -webkit-user-drag: none; }
   border-radius: 2cqmin;
   background: #30454d;
 }
-.keyboard-row:has(:focus-visible) { outline: 2px solid #fff5dd; outline-offset: -2px; }
-.keyboard-row button:focus-visible { outline: none; text-decoration: underline; }
-.keyboard-row:has(.chosen) { background: #ffdb79; }
+.keyboard-row:has(> button:first-child:focus-visible),
+.keyboard-row > button:last-child:focus-visible { outline: 2px solid #fff5dd; outline-offset: -2px; }
+.keyboard-row > button:first-child:focus-visible { outline: none; }
+.keyboard-row:has(> button:first-child.chosen) { background: #ffdb79; }
 .keyboard-row button { margin: 0; padding: 1cqmin; background: transparent; }
 /* Balance the space occupied by REMAP without shrinking the touch target. */
 .keyboard-row button:first-child {
@@ -368,4 +370,3 @@ img { -webkit-user-drag: none; }
   font-weight: 750;
 }
 .keyboard-row button:last-child.chosen { background: #ffdb79; color: #14232b; }
-.keyboard-row:has(:last-child.chosen) button:first-child { background: #30454d; }
