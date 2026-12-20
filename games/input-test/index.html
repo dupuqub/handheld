@@ -7,19 +7,18 @@
   <style>
     html, body { margin: 0; height: 100%; background: #0b0d10; overflow: hidden; touch-action: none; }
     canvas { display: block; width: 100%; height: 100%; }
-    /* Two touch buttons on top: leave the test, and ignore the controls (to try SYSTEM and
-       PAUSE without the test reacting). They never take focus, so Enter and Space stay
-       SYSTEM and PAUSE. */
-    .tools { position: fixed; top: 2vmin; left: 0; right: 0; display: flex; justify-content: center; gap: 2vmin; pointer-events: none; }
-    .tools button { pointer-events: auto; border: 0; border-radius: 2vmin; padding: 1.6vmin 3.2vmin; font: 700 3.6vmin system-ui, sans-serif; background: #30454d; color: #fff5dd; }
-    .tools button[aria-pressed="true"] { background: #ffdb79; color: #14232b; }
+    /* The test takes PAUSE and SYSTEM (to show them), so the way out is this touch button.
+       It never takes focus, so Enter and Space stay PAUSE and SYSTEM. */
+    .tools { position: fixed; top: 2vmin; left: 0; right: 0; display: grid; justify-items: center; gap: 1.6vmin; pointer-events: none; }
+    .tools p { margin: 0 6vmin; text-align: center; font: 600 3.2vmin/1.3 system-ui, sans-serif; color: #fff5ddaa; }
+    .tools button { pointer-events: auto; border: 0; border-radius: 2vmin; padding: 1.6vmin 4vmin; font: 700 3.6vmin system-ui, sans-serif; background: #30454d; color: #fff5dd; }
   </style>
 </head>
 <body>
   <canvas id="view"></canvas>
   <div class="tools">
+    <p id="notice"></p>
     <button id="exit" tabindex="-1"></button>
-    <button id="ignore" tabindex="-1" aria-pressed="false"></button>
   </div>
   <script src="../../sdk/handheld.js"></script>
   <script>
@@ -37,25 +36,19 @@
     };
     let paused = false;
 
+    // PAUSE and SYSTEM are shown here like any other button, so they can't leave the test.
+    Handheld.takeSystemButtons(true);
     const t = Handheld.texts({
-      pt: { exit: 'Voltar', ignore: 'Ignorar comandos', ignoring: 'Ignorando comandos' },
-      en: { exit: 'Back', ignore: 'Ignore controls', ignoring: 'Ignoring controls' },
+      pt: { notice: 'PAUSE e SYSTEM não funcionam nesta cena. Para sair, toque no botão abaixo.', exit: 'Voltar' },
+      en: { notice: 'PAUSE and SYSTEM don\'t work in this scene. To leave, tap the button below.', exit: 'Back' },
     });
     const exitButton = document.getElementById('exit');
-    const ignoreButton = document.getElementById('ignore');
     function labels() {
+      document.getElementById('notice').textContent = t('notice');
       exitButton.textContent = t('exit');
-      ignoreButton.textContent = Handheld.ignoring ? t('ignoring') : t('ignore');
-      ignoreButton.setAttribute('aria-pressed', String(Handheld.ignoring));
     }
-    // mousedown/preventDefault: the buttons never keep focus (Enter/Space must reach the console).
-    for (const button of [exitButton, ignoreButton]) button.addEventListener('mousedown', (e) => e.preventDefault());
+    exitButton.addEventListener('mousedown', (e) => e.preventDefault());
     exitButton.addEventListener('click', () => Handheld.exit());
-    ignoreButton.addEventListener('click', () => {
-      Handheld.ignore(!Handheld.ignoring);
-      labels();
-      draw();
-    });
     Handheld.on('language', labels);
     labels();
 
@@ -118,7 +111,7 @@
       corner(w - margin, y, -1, up, size);
       fillOrOutline('r');
 
-      if (paused || Handheld.ignoring) {
+      if (paused) {
         ctx.fillStyle = 'rgba(0,0,0,.6)';
         ctx.fillRect(0, 0, w, h);
       }

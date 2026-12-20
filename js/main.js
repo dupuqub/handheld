@@ -117,6 +117,8 @@ const cartridge = createCartridge(dev.screen, null, {
     cartridgeReady = false;
     system.openMenu('library');
   },
+  // The game wants PAUSE and SYSTEM for itself (Handheld.takeSystemButtons).
+  onSystemButtons: (take) => system.giveSystemButtons(take),
 });
 
 const system = createSystem(dev, cartridge, games);

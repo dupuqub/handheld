@@ -235,6 +235,7 @@ export function createSystem(dev, cartridge, games = []) {
         setTimeout(() => {
           paused = false;
           dev.device.classList.remove('paused');
+          given = false;
           cartridge.load(game.path);
           close();
         }, 350);
@@ -343,7 +344,13 @@ export function createSystem(dev, cartridge, games = []) {
     cartridge.send({ type: 'pause' });
   }
 
+  // True while the cartridge has taken PAUSE and SYSTEM (they then go to it as 'select' and
+  // 'start'). Cleared whenever the cartridge changes.
+  let given = false;
+  function giveSystemButtons(take) { given = take; }
+
   function handle(type, button, state) {
+    if (given && panel.hidden && (button === 'select' || button === 'start')) return false;
     // Keep the old binding IDs so saved controls and custom colours still work.
     if (button === 'select') {
       if (type === 'press' && panel.hidden && cartridge.path) {
@@ -384,6 +391,7 @@ export function createSystem(dev, cartridge, games = []) {
   }
   // Opens the menu with no cartridge: on the Poketo page at boot, on the Library when a game exits.
   function openMenu(on = 'home') {
+    given = false;
     paused = false;
     dev.device.classList.remove('paused');
     dev.device.classList.add('in-system');
@@ -391,5 +399,5 @@ export function createSystem(dev, cartridge, games = []) {
     show(on, on === 'library' ? libraryIndex : 0);
   }
 
-  return { handle, actionFor, intercept, openMenu, get paused() { return paused; } };
+  return { handle, actionFor, intercept, openMenu, giveSystemButtons, get paused() { return paused; } };
 }

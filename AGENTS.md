@@ -75,8 +75,10 @@ at phone sizes.
 - Boot screen (`js/splash.js`): on every start the logo fades in and out on the screen
   for 3 s (fade kept even with reduced motion; it starts after the first paint). The cartridge loads behind it and gets `pause` on ready, then `resume` when
   it ends; input is off meanwhile. With no cartridge, the system menu opens when it ends.
-- SDK extras: `Handheld.exit()`; `Handheld.ignore(on)` / `Handheld.ignoring` drops
-  press/release/analog inside the game (held buttons are released first).
+- SDK extras: `Handheld.exit()` (`{type:'exit'}`); `Handheld.takeSystemButtons(on)`
+  (`{type:'system-buttons', take}`): PAUSE and SYSTEM go to the game as 'select'/'start'
+  instead of pausing or opening the menu; cleared when the cartridge changes. Input Test
+  uses it and has a Back button.
 - Not built yet: organizing the Library (sorting, groups), saves for cartridges,
   sandboxing third-party cartridges.
 

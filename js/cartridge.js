@@ -3,7 +3,7 @@
 // (sdk/handheld.js wraps them for the game).
 
 // path may be null: the console then starts with no cartridge (in the Library).
-export function createCartridge(screen, path, { onReady, onKey, onExit }) {
+export function createCartridge(screen, path, { onReady, onKey, onExit, onSystemButtons }) {
   const frame = document.createElement('iframe');
   frame.className = 'cartridge';
   frame.title = 'cartridge';
@@ -16,6 +16,7 @@ export function createCartridge(screen, path, { onReady, onKey, onExit }) {
     const message = e.data || {};
     if (message.type === 'ready') onReady();
     else if (message.type === 'exit') onExit?.();
+    else if (message.type === 'system-buttons') onSystemButtons?.(Boolean(message.take));
     else if (message.type === 'key') onKey(String(message.key), Boolean(message.down), message.code, message.location);
   });
 

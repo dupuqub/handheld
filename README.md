@@ -67,8 +67,8 @@ It runs on the console's screen and reads the input with the SDK:
   const t = Handheld.texts({ pt: { hello: 'Olá, {name}' }, en: { hello: 'Hello, {name}' } });
   Handheld.on('language', () => { /* redraw texts with t('hello', { name }) */ });
 
-  // Handheld.exit() goes back to the Library. Handheld.ignore(true) drops all
-  // controls (SYSTEM and PAUSE still work) until Handheld.ignore(false).
+  // Handheld.exit() goes back to the Library. Handheld.takeSystemButtons(true)
+  // gives the game PAUSE and SYSTEM as 'select' and 'start' (then offer a way out).
 </script>
 ```
 
