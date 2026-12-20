@@ -272,7 +272,7 @@ img { -webkit-user-drag: none; }
 .menu-list button[aria-pressed="true"]::after {
   content: "";
   position: absolute;
-  right: 5%;
+  left: 5cqmin;
   top: 50%;
   transform: translateY(-50%);
   width: .54em;
@@ -345,7 +345,7 @@ img { -webkit-user-drag: none; }
   flex: 1;
   padding-inline: var(--remap-width) 0;
 }
-.keyboard-row button[aria-pressed]::after { left: 6%; right: auto; }
+.keyboard-row button[aria-pressed]::after { left: 4cqmin; } /* Account for the 1cqmin row padding. */
 .keyboard-row button:last-child {
   width: var(--remap-width);
   padding-inline: 0;
