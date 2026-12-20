@@ -283,3 +283,12 @@ img { -webkit-user-drag: none; }
   box-shadow: 0 0 .5em #63ebc066;
 }
 .menu-list .chosen[aria-pressed="true"]::after { background: #105b50; box-shadow: none; }
+
+/* Switch ink is baked into the sprite. Dim the central print, leaving the glossy rim intact. */
+.device[data-profile="Switch"]:not(.customizing) .profile-art .control-label::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle closest-side, rgb(0 0 0 / .27) 63%, transparent 76%);
+}
