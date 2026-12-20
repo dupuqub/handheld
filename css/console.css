@@ -73,10 +73,18 @@ img { -webkit-user-drag: none; }
   position: absolute;
   inset: 0;
   pointer-events: none;
+  opacity: var(--label-opacity, .7);
   background: var(--label-color, #fafaf8);
   mask: var(--glyph) center / contain no-repeat;
   transition: transform 50ms ease-out;
 }
+.triangle .control-label {
+  mask: none;
+  background: var(--glyph) center / contain no-repeat;
+  top: -14.5%;
+  bottom: 14.5%;
+}
+[data-orientation="v"] .triangle .control-label { top: 14.5%; bottom: -14.5%; }
 .wireframe .control-label { display: none; }
 .button { --saturation: 1.1; }
 .pressed .control-label { transform: scale(.94); }

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs><path id="letter" d="M-27 35V-35H5Q29 -35 29 -14Q29 6 5 6H-27M3 6L29 35"/></defs>
+  <g transform="translate(66 50) scale(.25)" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="19">
+    <use href="#letter" y="4" stroke="#999697"/>
+    <use href="#letter" y="-3" stroke="#060608"/>
+    <use href="#letter" stroke="#464445" stroke-width="15"/>
+  </g>
+</svg>

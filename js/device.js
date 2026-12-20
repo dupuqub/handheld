@@ -40,7 +40,7 @@ export function buildDevice(stage) {
     const hit = make('div', 'hit');
     el.append(cap);
     // Keep the ink under the gloss and independent of the plastic tint.
-    if (KIND[name] === 'button' || KIND[name] === 'pill') {
+    if (KIND[name] !== 'analog') {
       const label = make('span', 'control-label');
       label.style.setProperty('--glyph', `url("${new URL(`../art/layers/labels/${name}.svg`, import.meta.url)}")`);
       el.append(label);
