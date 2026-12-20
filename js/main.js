@@ -37,10 +37,13 @@ function loadModel(o) {
     loadImage(`${LAYERS}body-${o}-plastic.png`),
     loadImage(`${LAYERS}body-${o}-fixed.png`),
     ...CAPS.map((name) => loadImage(`${LAYERS}part-${o}-${name}.png`)),
-  ]).then(([plastic, fixed, ...caps]) => ({
+    // Gloss layers are optional: not every art set has them.
+    ...CAPS.map((name) => loadImage(`${LAYERS}part-${o}-${name}-gloss.png`).catch(() => null)),
+  ]).then(([plastic, fixed, ...rest]) => ({
     plastic,
     fixed,
-    caps: Object.fromEntries(CAPS.map((name, i) => [name, caps[i]])),
+    caps: Object.fromEntries(CAPS.map((name, i) => [name, rest[i]])),
+    glosses: Object.fromEntries(CAPS.map((name, i) => [name, rest[CAPS.length + i]])),
   }));
   return models[o];
 }
@@ -57,7 +60,12 @@ async function paint(withBody) {
     tint(dev.plastic, model.plastic, settings.colors.plastic);
     dev.fixed.src = model.fixed.src;
   }
-  for (const name of CAPS) tint(dev.controls[name].cap, model.caps[name], settings.colors[name]);
+  for (const name of CAPS) {
+    tint(dev.controls[name].cap, model.caps[name], settings.colors[name]);
+    const gloss = model.glosses[name];
+    dev.controls[name].gloss.hidden = !gloss;
+    if (gloss) dev.controls[name].gloss.src = gloss.src;
+  }
   tint(dev.controls.analog.cap, analogCaps[settings.analog], settings.colors[settings.analog]);
 }
 

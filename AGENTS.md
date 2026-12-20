@@ -97,7 +97,11 @@ at phone sizes.
 - Done: console structure, layers system, colours, analog styles, L/R triangle buttons,
   input, cartridge SDK + input-test cartridge, `tools/cut_layers.py` (tested locally with
   stand-in art, never committed). Page shows only touch-area outlines until the art arrives.
-- Waiting on the user: art from the image generator (`art/PROMPT-MASTER.md`). If the
+- Art: the Console-Gloss-v4 package is in (imported with `tools/import_gloss.py <extracted folder>`):
+  bodies, buttons with their gloss layers, L/R, both analog caps. `layout.json` has a
+  `logo` rect per model: the plate reserved for the user's logo, the only art still missing
+  (put it on top of the plate, nothing else changes).
+- Before that package: art from the image generator (`art/PROMPT-MASTER.md`). If the
   generator was started with the old prompt, the user pastes the UPDATE block (triangle
   buttons + Stage 2 = BODY-V/H and PARTS-V/H in place). Then: save the six images in
   `art/source/`, run the tool, check on phone sizes, commit, push.

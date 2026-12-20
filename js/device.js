@@ -29,10 +29,14 @@ export function buildDevice(stage) {
     el.dataset.control = name;
     const cap = make('canvas', 'cap');
     [cap.width, cap.height] = PLACEHOLDER[KIND[name]];
+    // The button's gloss (white highlights, never coloured) sits on the cap and moves with it.
+    const gloss = make('img', 'gloss');
+    gloss.alt = '';
+    gloss.hidden = true;
     const hit = make('div', 'hit');
-    el.append(cap, hit);
+    el.append(cap, gloss, hit);
     device.append(el);
-    controls[name] = { el, cap, hit };
+    controls[name] = { el, cap, gloss, hit };
   }
   stage.append(device);
   return { device, screen, plastic, fixed, controls };
