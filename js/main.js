@@ -58,6 +58,17 @@ async function paint(withBody) {
   if (!model) return;
   if (withBody) {
     tint(dev.plastic, model.plastic, settings.colors.plastic);
+    if (o === "h" && dev.plastic.width === 2880) {
+      // Reuse the clean left bezel around the screen axis (x = 1441.5).
+      // Stay outside the transparent display and below the shell edge.
+      const ctx = dev.plastic.getContext("2d");
+      ctx.save();
+      ctx.translate(2883, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(dev.plastic, 724, 10, 145, 79, 724, 10, 145, 79);
+      ctx.drawImage(dev.plastic, 724, 89, 60, 171, 724, 89, 60, 171);
+      ctx.restore();
+    }
     dev.fixed.src = model.fixed.src;
     dev.logo.hidden = !layout[o].logo;
   }
