@@ -139,6 +139,7 @@ export function createSystem(dev, cartridge, games = []) {
     footer.replaceChildren();
     rows = [];
     list.classList.toggle('qr-view', page === 'qr');
+    list.classList.toggle('game-view', page === 'game');
     if (page === 'qr') {
       const code = document.createElement('img');
       code.src = 'art/icons/qr.svg';
@@ -228,7 +229,9 @@ export function createSystem(dev, cartridge, games = []) {
       card.append(cart, about);
       list.append(card);
       const current = game.path === cartridge.path;
-      item(current ? t('resume') : t('play'), () => {
+      // Only Play: B goes back. The button sits in the info block (under the text when lying,
+      // at the bottom of the screen when standing; see .game-card in console.css).
+      const play = item(current ? t('resume') : t('play'), () => {
         if (current) return close();
         // The cartridge goes up into the console, then the new game loads.
         cart.classList.add('inserting');
@@ -240,7 +243,8 @@ export function createSystem(dev, cartridge, games = []) {
           close();
         }, 350);
       });
-      item(t('back'), back);
+      play.classList.add('play');
+      about.append(play);
     } else if (page === 'settings') {
       title.textContent = t('settings');
       item(t('gamepad'), () => show('pad'));
