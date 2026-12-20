@@ -1,0 +1,44 @@
+// Keep the console and bundled test cartridge available after the first online launch.
+const cacheName = 'poketo-shell-v1';
+const controls = ['a', 'b', 'c', 'd', 'select', 'start', 'l', 'r'];
+const layers = [
+  'layout.json', 'logo.png', 'gamepads.png', 'part-joystick.png', 'part-pad.png',
+  ...controls.map(key => 'labels/' + key + '.svg'),
+  ...['h', 'v'].flatMap(side => [
+    'body-' + side + '-fixed.png', 'body-' + side + '-plastic.png',
+    ...controls.map(key => 'part-' + side + '-' + key + '.png'),
+    ...controls.slice(0, 4).map(key => 'part-' + side + '-' + key + '-gloss.png'),
+  ]),
+];
+const files = [
+  './', 'index.html', 'manifest.webmanifest', 'css/console.css',
+  'games/list.json', 'games/input-test/', 'games/input-test/index.html', 'sdk/handheld.js',
+  ...['art', 'cartridge', 'custom', 'device', 'input', 'main', 'system'].map(name => 'js/' + name + '.js'),
+  ...['192', '512', 'maskable'].map(name => 'art/icons/poketo-' + name + '.png'),
+  ...layers.map(file => 'art/layers/' + file),
+];
+const urls = new Set(files.map(path => new URL(path, self.registration.scope).href));
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)));
+});
+self.addEventListener('activate', event => {
+  event.waitUntil(self.clients.claim());
+});
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || !urls.has(request.url)) return;
+  // Prefer published updates. Never replace a cached file with an error page.
+  event.respondWith((async () => {
+    const cache = await caches.open(cacheName);
+    try {
+      const response = await fetch(request);
+      if (response.ok) {
+        await cache.put(request, response.clone()).catch(() => {});
+        return response;
+      }
+      return (await cache.match(request)) || response;
+    } catch {
+      return (await cache.match(request)) || Response.error();
+    }
+  })());
+});

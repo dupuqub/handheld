@@ -66,7 +66,7 @@ at phone sizes.
   Cartridge → console: `{type:'ready'}`, `{type:'key', key, down}` (keys typed while the
   cartridge has focus; the console owns all input).
 - Not built yet: a home screen to choose among cartridges, saves for cartridges,
-  sandboxing third-party cartridges, app icons (they need the art).
+  sandboxing third-party cartridges.
 
 ## Input
 - Touch: every finger on its own; a finger can roll from one button onto the next; the

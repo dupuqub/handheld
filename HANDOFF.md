@@ -3,6 +3,10 @@
 
 [Console publicado](https://dupuqub.github.io/handheld/) · [SDK](sdk/handheld.js) · [Cartucho de referência](games/input-test/index.html)
 
+## Android
+
+O POKETO é instalável pelo navegador em /handheld/. Os ícones padrão e adaptável ficam em art/icons. O sw.js mantém o console e input-test disponíveis offline após a instalação do cache. Ao adicionar cartuchos, atualize a lista de arquivos do cache e teste a recarga sem rede.
+
 ## Retomada dos controles · 20/12/2026
 
 Start ou Enter pausa o cartucho e abre o menu do sistema. Em Configurações, Teclado permite remapear teclas e Gamepad muda a arte e o mapeamento. O perfil padrão é POKETO. Xbox, PlayStation e Switch usam a prancha art/layers/gamepads.png. A escolha fica em poketo-controls-v1.

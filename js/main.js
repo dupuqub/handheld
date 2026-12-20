@@ -143,3 +143,9 @@ stage.addEventListener('pointerup', () => {
     root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
   }
 }, { once: true });
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {
+    console.warn('POKETO disponível apenas com conexão.');
+  });
+}
