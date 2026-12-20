@@ -1,14 +1,15 @@
 import { GAMEPAD_FACE, positions, wire } from './input.js';
 
 const defaults = {
-  up: 'arrowup', down: 'arrowdown', left: 'arrowleft', right: 'arrowright',
-  a: 'a', b: 'b', c: 'c', d: 'd', l: 'l', r: 'r', select: 'shift', start: 'enter',
+  up: 'w', down: 's', left: 'a', right: 'd',
+  a: 'k', b: 'l', c: 'i', d: 'j', l: 'shiftleft', r: 'shiftright', select: ' ', start: 'enter',
 };
 const keyLabels = new Map([[' ', 'Espaço'], ['shiftleft', 'Shift esquerdo'], ['shiftright', 'Shift direito']]);
 const keyNames = { select: 'PAUSE', start: 'SYSTEM', up: 'Cima', down: 'Baixo', left: 'Esquerda', right: 'Direita' };
 // Symbols in Gamepad API order. Artwork never determines the input position.
 const profiles = {
   POKETO: ['A', 'B', 'D', 'C'],
+  Keyboard: [],
   Xbox: ['A', 'B', 'X', 'Y'],
   PlayStation: ['×', '○', '□', '△'],
   Switch: ['B', 'A', 'Y', 'X'],
@@ -39,6 +40,24 @@ export function createSystem(dev, cartridge) {
 
   function applyProfile() {
     dev.device.dataset.profile = profile;
+    for (const action of [...GAMEPAD_FACE, 'l', 'r', 'select', 'start']) {
+      const { el } = dev.controls[action];
+      const label = el.querySelector('.control-label');
+      delete el.dataset.symbol;
+      delete label.dataset.key;
+      if (profile !== 'Keyboard') continue;
+      const key = keys[action];
+      const text = keyLabels.get(key) ?? key.toUpperCase();
+      el.dataset.symbol = text;
+      const short = key === 'shiftleft' ? '⇧E' : key === 'shiftright' ? '⇧D' : text;
+      label.dataset.key = short;
+      const size = GAMEPAD_FACE.includes(action) ? 48 : action === 'l' || action === 'r' ? 22 : 16;
+      label.style.setProperty('--key-size', Math.min(size, 80 / short.length) + 'cqw');
+    }
+    if (profile === 'Keyboard') {
+      for (const action of GAMEPAD_FACE) dev.controls[action].el.classList.remove('profile-art');
+      return;
+    }
     const side = 218;
     const labels = profiles[profile];
     for (const [i, action] of GAMEPAD_FACE.entries()) {
@@ -62,6 +81,7 @@ export function createSystem(dev, cartridge) {
       !['escape', 'dead', 'unidentified'].includes(key);
   }
   function save() {
+    applyProfile();
     try { localStorage.setItem(storage, JSON.stringify({ keys, profile })); }
     catch { /* Keep playing with session settings. */ }
   }
@@ -109,7 +129,7 @@ export function createSystem(dev, cartridge) {
     if (page === 'qr') {
       const code = document.createElement('img');
       code.src = 'art/icons/qr.svg';
-      code.alt = 'Abrir POKETO em https://dupuqub.github.io/handheld/';
+      code.alt = 'Abrir Poketo em https://dupuqub.github.io/handheld/';
       list.append(code);
       shortcut('b', 'Voltar', back);
       return;
@@ -132,7 +152,7 @@ export function createSystem(dev, cartridge) {
       rows.push(button);
     }
     if (page === 'home') {
-      title.textContent = 'POKETO';
+      title.textContent = 'Poketo';
       item('Configurações', () => show('settings'));
       item(paused ? 'Voltar ao jogo pausado' : 'Continuar', close);
     } else if (page === 'settings') {
@@ -143,9 +163,8 @@ export function createSystem(dev, cartridge) {
     } else if (page === 'pad') {
       title.textContent = 'Escolha o perfil do seu controle';
       for (const name of Object.keys(profiles)) {
-        item(name, () => {
+        item(name === 'POKETO' ? 'Poketo' : name, () => {
           profile = name;
-          applyProfile();
           save();
           show('pad', Object.keys(profiles).indexOf(name));
         });
