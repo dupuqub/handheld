@@ -395,14 +395,20 @@ html.no-mouse, html.no-mouse * { cursor: none !important; }
 }
 .cart {
   position: relative; aspect-ratio: .88; flex: none;
-  border-radius: 2cqmin 2cqmin 3cqmin 3cqmin; background: var(--game);
-  box-shadow: 0 2cqmin 4cqmin #0008, inset 0 -2.5cqmin 0 #0003;
+  border-radius: 2cqmin 2cqmin 1cqmin 1cqmin; background: var(--game);
+  box-shadow: 0 2cqmin 4cqmin #0008, inset 0 .6cqmin 0 #ffffff22;
   animation: cart-in .45s cubic-bezier(.2, .8, .2, 1);
   transition: transform .35s ease-in, opacity .35s;
 }
-.cart::before { content: ""; position: absolute; left: 4cqmin; right: 4cqmin; top: 0; height: 3cqmin; background: #0004; border-radius: 0 0 1cqmin 1cqmin; }
+/* Grip ridges on top; at the bottom the cartridge is open, showing the gold contacts. */
+.cart::before { content: ""; position: absolute; left: 6cqmin; right: 6cqmin; top: 1.2cqmin; height: 2.4cqmin;
+  background: repeating-linear-gradient(#0003 0 .5cqmin, transparent .5cqmin 1cqmin); }
+.cart::after { content: ""; position: absolute; left: 3.5cqmin; right: 3.5cqmin; bottom: 0; height: 4.4cqmin;
+  border-radius: .8cqmin .8cqmin 0 0; box-shadow: inset 0 .5cqmin .6cqmin #0009;
+  background: repeating-linear-gradient(90deg, #e0b13d 0 1.1cqmin, #8a6a1f 1.1cqmin 1.3cqmin, transparent 1.3cqmin 2.1cqmin)
+    center bottom / calc(100% - 2.4cqmin) 62% no-repeat, #10181c; }
 .cart .label {
-  position: absolute; inset: 5cqmin 3.5cqmin 6.5cqmin; border-radius: 1.2cqmin;
+  position: absolute; inset: 5cqmin 3.5cqmin 7.4cqmin; border-radius: 1.2cqmin;
   background: #fff5dd; color: #14232b; display: grid; place-items: center; align-content: center; gap: 1.2cqmin;
   font-size: .62em; text-align: center; padding: 1cqmin;
 }
