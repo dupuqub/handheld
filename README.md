@@ -52,7 +52,7 @@ tools/i18n_check.py     checks that every language has the same keys
 A cartridge is a page in `games/<id>/index.html`, listed in `games/list.json`,
 with a `games/<id>/info.json` for the Library (title, color, glyph, genre and
 synopsis per language, `updated` date and `build` id; see `games/input-test/info.json`).
-The console starts in the Library (SYSTEM → Library) and the player picks a game there.
+The console starts in the system menu with no cartridge; the player picks a game in its Library.
 It runs on the console's screen and reads the input with the SDK:
 
 ```html

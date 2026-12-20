@@ -45,7 +45,7 @@ SYSTEM → Configurações tem um item que alterna o idioma (Português ↔ Engl
 - Falta validar em Android físico a instalação, o modo sem rede e as áreas de recorte da tela. Com controle físico, testar em ambas as orientações os quatro botões, PAUSE, SYSTEM e a troca de perfil sem retorno involuntário.
 
 ## Ponto de partida
-O site estático roda direto da raiz da main no GitHub Pages. O único cartucho é input-test. O console abre na Biblioteca (SYSTEM → Biblioteca) e o jogador escolhe o jogo lá. A carcaça já está pronta e o jogo ocupa o iframe da tela.
+O site estático roda direto da raiz da main no GitHub Pages. O único cartucho é input-test. O console abre no menu do sistema, sem jogo, e o jogador escolhe o jogo na Biblioteca. A carcaça já está pronta e o jogo ocupa o iframe da tela.
 
 1. Leia AGENTS.md e confira a versão atual da main. Crie games/ID/index.html e use caminhos relativos para funcionar no subdiretório /handheld/.
 2. Inclua `<script src="../../sdk/handheld.js"></script>` antes do código do jogo.

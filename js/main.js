@@ -98,8 +98,8 @@ dev.wordmark.onerror = () => dev.logo.remove();   // no logo yet: the plate stay
 new ResizeObserver(update).observe(stage);
 update();
 
-// The console starts with no cartridge: after the boot screen it opens the Library
-// (SYSTEM → Library), and the player picks a game there. A cartridge loaded while the
+// The console starts with no cartridge: after the boot screen it opens the system menu
+// (Poketo: Library, Settings), and the player picks a game in the Library. A cartridge loaded while the
 // boot screen is still up is held paused until the logo is gone.
 let booting = true;
 let cartridgeReady = false;
@@ -115,7 +115,7 @@ const cartridge = createCartridge(dev.screen, null, {
   onExit: () => {
     cartridge.unload();
     cartridgeReady = false;
-    system.openLibrary();
+    system.openMenu('library');
   },
 });
 
@@ -132,7 +132,7 @@ input.setEnabled(false);
 showSplash(dev.screen, LAYERS + 'logo.png', firstPaint).then(() => {
   booting = false;
   input.setEnabled(true);
-  if (!cartridge.path) system.openLibrary();
+  if (!cartridge.path) system.openMenu('home');
   else if (cartridgeReady && !system.paused) cartridge.send({ type: 'resume' });
 });
 

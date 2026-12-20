@@ -65,7 +65,7 @@ at phone sizes.
 ## Cartridges
 - A cartridge is a page in `games/<id>/`, listed in `games/list.json`, with
   `games/<id>/info.json` for the Library. The console boots with no cartridge into the
-  Library (SYSTEM → Library, `page 'library'`/`'game'` in js/system.js); Play swaps the
+  system menu (Poketo page); games are picked in the Library (SYSTEM → Library, `page 'library'`/`'game'` in js/system.js); Play swaps the
   iframe (`cartridge.load`), with no reload. It runs in an iframe on the screen and talks to the console only through
   messages; `sdk/handheld.js` wraps them for the game.
 - Console → cartridge: `{type:'press'|'release', button}`, `{type:'analog', x, y}`,
@@ -74,7 +74,7 @@ at phone sizes.
   cartridge has focus; the console owns all input).
 - Boot screen (`js/splash.js`): on every start the logo fades in and out on the screen
   for 3 s (fade kept even with reduced motion; it starts after the first paint). The cartridge loads behind it and gets `pause` on ready, then `resume` when
-  it ends; input is off meanwhile. With no cartridge, the Library opens when it ends.
+  it ends; input is off meanwhile. With no cartridge, the system menu opens when it ends.
 - SDK extras: `Handheld.exit()`; `Handheld.ignore(on)` / `Handheld.ignoring` drops
   press/release/analog inside the game (held buttons are released first).
 - Not built yet: organizing the Library (sorting, groups), saves for cartridges,
@@ -118,5 +118,5 @@ at phone sizes.
 
 ## Status / handoff (2026-12-20)
 Read [HANDOFF.md](HANDOFF.md) before starting a cartridge. Production art and logo are installed.
-The console boots into the Library; no cartridge loads by itself. Check the live button map before writing prompts.
+The console boots into the system menu; no cartridge loads by itself. Check the live button map before writing prompts.
 The checked-in layers have manual corrections after import. Preserve them when adding games.

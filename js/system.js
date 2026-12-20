@@ -303,7 +303,7 @@ export function createSystem(dev, cartridge, games = []) {
   }
   function back() {
     if (capture) show('keys', Object.keys(keys).indexOf(capture));
-    else if (page === 'home') cartridge.path ? close() : show('library', libraryIndex);
+    else if (page === 'home') close();   // does nothing while there is no cartridge
     else if (page === 'library') show('home', 0);
     else if (page === 'game') show('library', libraryIndex);
     else if (page === 'settings') show('home', 1);
@@ -382,14 +382,14 @@ export function createSystem(dev, cartridge, games = []) {
     }
     return true;
   }
-  // Opens the menu on the Library (at boot, and when a game exits).
-  function openLibrary() {
+  // Opens the menu with no cartridge: on the Poketo page at boot, on the Library when a game exits.
+  function openMenu(on = 'home') {
     paused = false;
     dev.device.classList.remove('paused');
     dev.device.classList.add('in-system');
     panel.hidden = false;
-    show('library', libraryIndex);
+    show(on, on === 'library' ? libraryIndex : 0);
   }
 
-  return { handle, actionFor, intercept, openLibrary, get paused() { return paused; } };
+  return { handle, actionFor, intercept, openMenu, get paused() { return paused; } };
 }
