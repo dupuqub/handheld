@@ -114,6 +114,7 @@ const cartridge = createCartridge(dev.screen, null, {
     cartridgeReady = true;
     cartridge.send({ type: 'theme', colors: settings.colors });
     cartridge.send({ type: 'language', language: language() });
+    system.sendArt();   // pictures of the buttons (Handheld.art)
     if (booting) cartridge.send({ type: 'pause' });
   },
   onKey: (...args) => input.key(...args),

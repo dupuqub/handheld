@@ -33,6 +33,12 @@
 //                                              screen's short side, from top left; no at: the top
 //                                              right corner; size: its width, same unit, default 8);
 //                                              Handheld.badges([]) hides them
+//   Handheld.art('l')                          the picture of the button that does 'l' now (PNG data
+//                                              URL, or null before the console sent them): the user's
+//                                              colour, the gamepad profile's face or the keyboard's key,
+//                                              the model. Put it in your own page, under your own UI.
+//   Handheld.on('art', (images) => ...)        they changed (colour, profile, keys, the phone turned):
+//                                              draw them again; images: { a, b, c, d, l, r, select, start }
 //   Handheld.offerDevMode(on)                  the game has a Dev Mode: the console's SYSTEM menu
 //                                              shows "Dev Mode" (or "Leave Dev Mode" while on is true)
 //   Handheld.on('dev', (on) => ...)            the player picked it in the SYSTEM menu
@@ -57,6 +63,7 @@
     (listeners[type] || []).forEach((listener) => listener(...args));
   }
 
+  let art = {};   // the buttons' pictures (Handheld.art)
   let pointerHidden = false;
   window.addEventListener('mousemove', (e) => {
     if (pointerHidden && (e.movementX || e.movementY)) window.parent.postMessage({ type: 'pointer-moved' }, '*');
@@ -93,6 +100,9 @@
       emit(message.type);
     } else if (message.type === 'hint') {
       emit('hint', message.button);
+    } else if (message.type === 'art' && message.images && typeof message.images === 'object') {
+      art = message.images;
+      emit('art', art);
     } else if (message.type === 'dev') {
       emit('dev', Boolean(message.on));
     } else if (message.type === 'language' && typeof message.language === 'string') {
@@ -147,6 +157,9 @@
     },
     badges(items = []) {
       window.parent.postMessage({ type: 'badges', items: Array.isArray(items) ? items : [] }, '*');
+    },
+    art(button) {
+      return typeof art[button] === 'string' ? art[button] : null;
     },
     offerDevMode(on = false) {
       window.parent.postMessage({ type: 'dev-mode', on: Boolean(on) }, '*');

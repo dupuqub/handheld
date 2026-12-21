@@ -47,7 +47,12 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
     do usuário); na grade o A continua pintando;
   - **botão do meio do mouse** arrasta o cenário, com uma mãozinha no lugar da seta.
 - O console desenha a arte real dos botões dentro dos cartuchos: `Handheld.hints()` (barra de
-  dicas embaixo) e `Handheld.badges()` (botões soltos em posições dadas). O Dev Mode usa badges.
+  dicas embaixo) e `Handheld.badges()` (botões soltos em posições dadas, por cima do jogo).
+- Biblioteca de artes para os jogos (decisão do usuário, 21/12/2026): o console empresta as artes e
+  o jogo desenha. `Handheld.art('l')` dá a imagem do botão como está agora (cor, perfil, tecla,
+  modelo), e `Handheld.on('art')` avisa quando muda. O Dev Mode usa isso nas abas de zoom e nas
+  ferramentas, então as listas passam por cima. Próximo passo, quando outro jogo precisar: os
+  ícones de UI (lupa, lápis, borracha, balde, cadeado) e o tema no mesmo lugar.
 
 ## Decisões que o próximo agente precisa respeitar
 

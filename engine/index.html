@@ -43,6 +43,9 @@
       .zoom.right { border-radius: 0 0 0 calc(var(--gp) * 6); }
     }
     .zoom-key { width: calc(var(--gp) * 9.9); height: calc(var(--gp) * 9.9); flex: none; }
+    /* The console's picture of the button (Handheld.art) has room for its shadow around the cap. */
+    .zoom-key { display: grid; place-items: center; }
+    .zoom-key img { width: 116%; display: block; pointer-events: none; }
     .zoom svg { width: calc(var(--gp) * 8); height: calc(var(--gp) * 8); display: block; }
     body.dev-mode .dev { transform: none; }
     :is(.dev, .ground-tab) button { height: calc(var(--gp) * 15); border: 0; border-radius: calc(var(--gp) * 3); background: #30454d;

@@ -5,8 +5,9 @@
 // tools, each a light face with its button and icon: A pencil, B eraser, D bucket. The
 // zoom grows out of the footer as tabs in the corners (L and a magnifier −, a magnifier +
 // and R; lying, the tabs hang from the header, where L and R are on the console).
-// The console draws L, R, A, B, D with the real buttons (Handheld.badges); its own hints
-// show only while a list is open (A choose, B close).
+// L, R, A, B, D are the console's pictures of the real buttons (Handheld.art), in this page,
+// so an open list goes over them; the console's hints show only while a list is open
+// (A choose, B close).
 // The drop-downs are our own (dropdown.js). Leaving is the console's: SYSTEM → Play Mode.
 // - console buttons: the analog or D-pad moves the cursor a cell at a time (held, it
 //   repeats); A paints, B erases (hold them while moving to keep going), D fills with the
@@ -239,39 +240,39 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     hints();
   }
   Handheld.on('language', texts);
-  // Turning the phone moves the zoom tabs and the tools: put the badges back on them,
-  // once the new layout is in.
+  // Turning the phone moves the bars: the zoom tabs follow them once the new layout is in.
   addEventListener('resize', () => requestAnimationFrame(hints));
 
-  // The buttons on the zoom and the tools (L, R, A, B, D), drawn by the console with the
-  // real buttons, and the console's hints while a list is open.
+  // The pictures of the buttons on the zoom tabs and the tools (L, R, A, B, D), from the
+  // console; drawn again when they change (colour, profile, the phone turned).
+  const keySlots = [{ key: zoomOut, button: 'l' }, { key: zoomIn, button: 'r' }, ...toolFaces];
+  function keyArt() {
+    for (const { key, button } of keySlots) {
+      const src = Handheld.art(button);
+      if (!src) { key.replaceChildren(); continue; }
+      let img = key.querySelector('img');
+      if (!img) {
+        img = document.createElement('img');
+        img.alt = '';
+        key.replaceChildren(img);
+      }
+      if (img.src !== src) img.src = src;
+    }
+  }
+  Handheld.on('art', keyArt);
+  keyArt();
+
+  // The tool faces, where the zoom tabs hang, and the console's hints while a list is open.
   function hints() {
     if (!open) return;
-    // A slot's centre, in % of the screen's short side (this page is the screen; the
-    // header sits at its top left, so offsets inside it are the page's).
-    const short = Math.min(innerWidth, innerHeight) / 100;
     document.documentElement.style.setProperty('--header-height', header.offsetHeight + 'px');   // where the lying zoom tabs hang
     document.documentElement.style.setProperty('--ground-height', groundTab.offsetHeight + 'px');   // where the standing ones stand
-    const centre = (el) => { const box = el.getBoundingClientRect(); return { x: (box.left + box.width / 2) / short, y: (box.top + box.height / 2) / short }; };
     const blockade = part === 'blockade';
     for (const { name, face } of toolFaces) {
       // Buttons use the tools directly; mouse and touch pick one by tapping its face.
       face.classList.toggle('on', using !== 'pad' && tool === name);
       face.setAttribute('aria-label', t({ brush: blockade ? 'block' : 'paint', eraser: blockade ? 'free' : 'erase', bucket: 'fill' }[name]));
     }
-    // The console draws the badges over this page, so an open list can't cover them:
-    // leave out the ones under it (the zoom tab's L or R, next to the list).
-    const list = openMenu()?.list.getBoundingClientRect();
-    const under = (key) => {
-      if (!list) return false;
-      const box = key.getBoundingClientRect();
-      return box.right > list.left && box.left < list.right && box.bottom > list.top && box.top < list.bottom;
-    };
-    Handheld.badges([
-      { key: zoomOut, button: 'l' },
-      { key: zoomIn, button: 'r' },
-      ...toolFaces,
-    ].filter(({ key }) => !under(key)).map(({ key, button }) => ({ button, at: centre(key), size: 5.5 })));
     Handheld.hints(using === 'pad' && openMenu() ? [{ button: 'a', text: t('choose') }, { button: 'b', text: t('close') }] : []);
   }
   function use(kind) {
@@ -584,7 +585,6 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
       held = null;
       document.body.classList.remove('dev-mode');
       Handheld.hints([]);
-      Handheld.badges([]);
     },
     render,
   };

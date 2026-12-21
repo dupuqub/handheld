@@ -1,6 +1,7 @@
 import { GAMEPAD_FACE, positions, wire, buzz, getVibration, setVibration } from './input.js';
 import { t, nextLanguage, language } from './i18n.js';
 import { bip } from './sound.js';
+import { renderKey } from './keyart.js';
 
 const defaults = {
   up: 'w', down: 's', left: 'a', right: 'd',
@@ -87,7 +88,24 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
     }));
     hintBadges.hidden = !hintBadges.childElementCount;
   }
-  addEventListener('poketo-caps-painted', renderHints);
+  addEventListener('poketo-caps-painted', () => { renderHints(); sendArt(); });
+  // Pictures of the buttons for the cartridge's own page (Handheld.art), sent again whenever
+  // they change: colour, model, profile, keys. Only the last round is sent.
+  let artRound = 0;
+  async function sendArt() {
+    const round = ++artRound;
+    const images = {};
+    for (const action of ['a', 'b', 'c', 'd', 'l', 'r', 'select', 'start']) {
+      const name = wire(profile, action);
+      const control = dev.controls[name];
+      if (!control) continue;
+      const index = GAMEPAD_FACE.indexOf(name);
+      const face = profile !== 'Keyboard' && index >= 0 ? artwork[profile]?.[index] ?? null : null;
+      images[action] = await renderKey({ control, name, orientation: dev.device.dataset.orientation, face, switchDim: profile === 'Switch' });
+      if (round !== artRound) return;
+    }
+    cartridge.send({ type: 'art', images });
+  }
   renderHints();
   let keys = { ...defaults };
   let profile = 'POKETO';
@@ -116,6 +134,7 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
       const size = GAMEPAD_FACE.includes(action) ? 48 : action === 'l' || action === 'r' ? 22 : 16;
       label.style.setProperty('--key-size', Math.min(size, 80 / short.length) + 'cqw');
     }
+    sendArt();
     if (profile === 'Keyboard') {
       for (const action of GAMEPAD_FACE) dev.controls[action].el.classList.remove('profile-art');
       return;
@@ -579,5 +598,5 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
     badges = items.slice(0, 6);
     renderHints();
   }
-  return { handle, actionFor, intercept, openMenu, giveSystemButtons, setDevMode, setHints, setBadges, get paused() { return paused; } };
+  return { handle, actionFor, intercept, openMenu, sendArt, giveSystemButtons, setDevMode, setHints, setBadges, get paused() { return paused; } };
 }

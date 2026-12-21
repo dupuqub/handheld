@@ -84,6 +84,11 @@ at phone sizes.
   cartridge has focus; the console owns all input), `{type:'dev-mode', on}` (offer Dev Mode
   in the SYSTEM menu), `{type:'hints', items}` and `{type:'badges', items}` (the console
   draws the real buttons: a hint bar at the bottom, or single buttons where the game says).
+  Console → cartridge also `{type:'art', images}`: PNG pictures of the buttons as they look now
+  (`js/keyart.js`: colour, profile face or keyboard key, model), sent on ready and whenever
+  they change; the game reads them with `Handheld.art(button)` and draws them in its own page,
+  so its own UI can go over them (the user's rule, 2026-12-21: the console lends its art to
+  the games, which draw it; prefer it to badges, which the console lays over the game).
   `sdk/handheld.js` documents each one at its top.
 - Black curtain (`js/curtain.js`, in index.html): the page is black from the first moment
   and fades open (1.2 s, ease-in-out) once the device is painted and the fonts and logo are

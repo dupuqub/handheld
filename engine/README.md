@@ -125,8 +125,9 @@ how**.
   The tabs have the bars' margin and edge line and reach into the bar, so the space
   between a tab and the bar's controls is one margin.
 
-The console draws L, R, A, B, D with the player's colours and gamepad profile
-(`Handheld.badges()`); its own hints (`Handheld.hints()`) show only while a list is open.
+L, R, A, B, D are the console's pictures of the buttons (`Handheld.art()`: the player's
+colours and gamepad profile), placed in the editor's own page, so an open list goes over
+them; the console's hints (`Handheld.hints()`) show only while a list is open.
 
 **Blockade** is its own layer (`scene.blockade`): where nobody may walk, whatever the art,
 so a wall can be invisible and a bridge can cross water. Editing it dims the terrain and
