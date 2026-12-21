@@ -5,7 +5,7 @@
 // thing with no entry is as the project made it.
 // Saves live in the player's own storage (localStorage), one per project.
 
-import { findScene, clamp } from './project.js';
+import { findScene } from './project.js';
 
 export const SAVE_FORMAT = 1;
 
@@ -26,10 +26,11 @@ export function applySave(world, project, save) {
   world.step = Math.max(0, Math.floor(save.step) || 0);
   const scene = findScene(project, save.player?.scene);
   if (scene) {
-    // The scene may have shrunk in Dev Mode: keep the player inside it.
+    // The ground may have been erased under the player in Dev Mode: they stay where they
+    // were, and can walk off onto any painted cell next to them.
     world.player.scene = scene.id;
-    world.player.x = clamp(Math.floor(save.player.x) || 0, 0, scene.width - 1);
-    world.player.y = clamp(Math.floor(save.player.y) || 0, 0, scene.height - 1);
+    world.player.x = Math.floor(save.player.x) || 0;
+    world.player.y = Math.floor(save.player.y) || 0;
     if (['up', 'down', 'left', 'right'].includes(save.player.facing)) world.player.facing = save.player.facing;
   } else if (save.player) ignored.push(String(save.player.scene));
   const known = thingIds(project);

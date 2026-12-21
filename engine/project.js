@@ -2,6 +2,7 @@
 // A project holds everything that was built: scenes, and in each scene its layers in
 // the order they are built (background, terrain, blockade, buildings, actors, logic). The engine
 // knows how to run all of it; the project only remembers what exists.
+// A scene has no size (format 2): it is what is painted, as far as it goes.
 // Rules:
 // - `format` is the version of this shape. Every file carries it; a newer engine
 //   reads every older format (add a step to upgrade() when the shape changes).
@@ -9,32 +10,49 @@
 // - Missing layers are empty, so a file only needs what it uses.
 // - Plain JSON with readable names: meant to be read and edited by hand too.
 
-export const FORMAT = 1;
+export const FORMAT = 2;
 export const TILE = 16;   // pixels per grid cell
 // Internal screen in pixels: 11.25 × 15 cells standing, 15 × 11.25 lying, scaled 2×.
 export const VIEW = { standing: { width: 180, height: 240 }, lying: { width: 240, height: 180 } };
 export const ORIENTATIONS = ['standing', 'lying', 'any'];
 
-// Brings an older file up to FORMAT. Nothing to do yet: format 1 is the first.
+// Brings an older file up to FORMAT, one format at a time.
 function upgrade(data) {
   if (!Number.isInteger(data.format) || data.format < 1) throw new Error('project: missing format');
   if (data.format > FORMAT) throw new Error(`project: format ${data.format} is newer than this engine (${FORMAT})`);
+  if (data.format === 1) {
+    // 1 → 2: scenes lose their size, a scene is what is painted. In format 1 every cell
+    // of the rectangle could be walked, painted or not: it becomes grass where empty, so
+    // nothing that was walkable stops being. A blocked cell (true) gets its kind.
+    for (const scene of Array.isArray(data.scenes) ? data.scenes : []) {
+      const width = Math.max(1, Math.floor(scene.width) || 20);
+      const height = Math.max(1, Math.floor(scene.height) || 20);
+      scene.terrain = scene.terrain && typeof scene.terrain === 'object' ? scene.terrain : {};
+      for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) scene.terrain[x + ',' + y] ??= 'grass';
+      for (const key of Object.keys(scene.blockade || {})) if (scene.blockade[key] === true) scene.blockade[key] = 'block';
+      delete scene.width;
+      delete scene.height;
+    }
+    data.format = 2;
+  }
   return data;
 }
+
+// The kinds of blockade. One for now; others may come (swim only, a ledge you only jump
+// down...), so a blocked cell says which kind it is.
+export const BLOCKADES = ['block'];
 
 function scene(data, index) {
   const id = String(data.id || `scene-${index + 1}`);
   return {
     id,
     name: String(data.name || id),
-    width: Math.max(1, Math.floor(data.width) || 20),     // in cells
-    height: Math.max(1, Math.floor(data.height) || 20),
     // The layers, in building order. Only the shape exists for now; each gets its
     // tools and its drawing as the editor grows (see engine/README.md, roadmap).
     background: Array.isArray(data.background) ? data.background : [],   // layers: colour, image or tiles, with parallax
     terrain: data.terrain && typeof data.terrain === 'object' ? data.terrain : {},   // "x,y" -> tile name
-    // Where nobody may walk, whatever the art: "x,y" -> true. Its own layer, so a wall can
-    // be invisible and a bridge can cross water.
+    // Where nobody may walk, whatever the art: "x,y" -> its kind (BLOCKADES). Its own
+    // layer, so a wall can be invisible and a bridge can cross water.
     blockade: data.blockade && typeof data.blockade === 'object' ? data.blockade : {},
     buildings: Array.isArray(data.buildings) ? data.buildings : [],
     actors: Array.isArray(data.actors) ? data.actors : [],
@@ -61,12 +79,26 @@ export function readProject(data) {
     orientation: ORIENTATIONS.includes(data.orientation) ? data.orientation : 'any',
     scenes,
     // Where a new game begins. The save, not the project, knows where the player is now.
-    start: {
-      scene: startScene.id,
-      x: clamp(Math.floor(start.x) || 0, 0, startScene.width - 1),
-      y: clamp(Math.floor(start.y) || 0, 0, startScene.height - 1),
-    },
+    start: { scene: startScene.id, x: Math.floor(start.x) || 0, y: Math.floor(start.y) || 0 },
   };
+}
+
+// A scene has no size: it is what is painted, and it grows as it is built. Its bounds are
+// the painted cells' box, in cells (null when nothing is painted). Walking only goes
+// onto painted ground.
+export function bounds(scene) {
+  let box = null;
+  for (const key of Object.keys(scene.terrain)) {
+    const [x, y] = key.split(',').map(Number);
+    if (!box) box = { left: x, top: y, right: x, bottom: y };
+    else {
+      box.left = Math.min(box.left, x);
+      box.top = Math.min(box.top, y);
+      box.right = Math.max(box.right, x);
+      box.bottom = Math.max(box.bottom, y);
+    }
+  }
+  return box;
 }
 
 export function findScene(project, id) {

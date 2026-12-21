@@ -4,13 +4,13 @@
 // then everything that stands (buildings, actors, the player) sorted by its row, so
 // the one lower on the screen is in front. Only terrain and the player exist yet.
 
-import { TILE, findScene } from './project.js';
+import { TILE, findScene, bounds } from './project.js';
 import { playerPixel } from './sim.js';
 import { TILES, PALETTE, variantOf } from './tiles.js';
 
 const COLORS = {
-  outside: '#0e1b22',             // beyond the scene's edges
-  cell: ['#1d3039', '#22363f'],   // a cell with no terrain: a quiet checkerboard
+  outside: '#0e1b22',             // where nothing is painted
+  cell: ['#1d3039', '#22363f'],   // Dev Mode: a cell with no terrain, a quiet checkerboard
   missing: '#ff00ff',             // a tile name this engine doesn't know
   player: '#ffdb79',
   eye: '#14232b',
@@ -36,12 +36,14 @@ function tileImage(name, variant) {
   return images.get(key);
 }
 
-// The camera that follows a point: centred on it, stopped at the scene's edges; a scene
-// smaller than the screen sits in the middle. Whole pixels only, so nothing shimmers.
+// The camera that follows a point: centred on it, stopped at the edges of what is painted
+// (bounds); a scene smaller than the screen sits in the middle. Whole pixels only, so
+// nothing shimmers.
 export function followCamera(scene, point, view) {
+  const box = bounds(scene) ?? { left: 0, top: 0, right: 0, bottom: 0 };
   return {
-    x: cameraAxis(point.x, view.width, scene.width * TILE),
-    y: cameraAxis(point.y, view.height, scene.height * TILE),
+    x: box.left * TILE + cameraAxis(point.x - box.left * TILE, view.width, (box.right - box.left + 1) * TILE),
+    y: box.top * TILE + cameraAxis(point.y - box.top * TILE, view.height, (box.bottom - box.top + 1) * TILE),
   };
 }
 export function clampCamera(scene, camera, view) {
@@ -63,18 +65,15 @@ export function draw(context, world, project, options = {}) {
   const camera = options.camera ?? followCamera(scene, { x: me.x + TILE / 2, y: me.y + TILE / 2 }, { width, height });
 
   // Ground: only the cells on screen.
-  const first = { x: Math.max(0, Math.floor(camera.x / TILE)), y: Math.max(0, Math.floor(camera.y / TILE)) };
-  const last = {
-    x: Math.min(scene.width - 1, Math.floor((camera.x + width) / TILE)),
-    y: Math.min(scene.height - 1, Math.floor((camera.y + height) / TILE)),
-  };
+  const first = { x: Math.floor(camera.x / TILE), y: Math.floor(camera.y / TILE) };
+  const last = { x: Math.floor((camera.x + width - 1) / TILE), y: Math.floor((camera.y + height - 1) / TILE) };
   for (let y = first.y; y <= last.y; y++) {
     for (let x = first.x; x <= last.x; x++) {
       const sx = x * TILE - camera.x;
       const sy = y * TILE - camera.y;
       const name = scene.terrain[x + ',' + y];
       if (name && TILES[name]) context.drawImage(tileImage(name, variantOf(TILES[name], scene.id, x, y)), sx, sy);
-      else {
+      else if (name || options.grid) {
         context.fillStyle = name ? COLORS.missing : COLORS.cell[(x + y) % 2];
         context.fillRect(sx, sy, TILE, TILE);
       }

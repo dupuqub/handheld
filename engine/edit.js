@@ -2,13 +2,23 @@
 // and says whether anything changed; saving and drawing are the page's job.
 
 import { TILES } from './tiles.js';
+import { bounds } from './project.js';
 
 export function cellKey(x, y) {
   return x + ',' + y;
 }
 
+// A scene has no edges (it grows as it is painted): any whole cell will do.
 function inside(scene, x, y) {
-  return Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 && x < scene.width && y < scene.height;
+  return Number.isInteger(x) && Number.isInteger(y);
+}
+
+// The buckets fill a region joined to a cell; with no edges, an empty region could go on
+// forever, so they stay within the painted box. Outside it, they fill only the cell.
+const inBox = (box, x, y) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+function fillBox(scene, x, y) {
+  const box = bounds(scene);
+  return box && inBox(box, x, y) ? box : { left: x, top: y, right: x, bottom: y };
 }
 
 // Puts a terrain tile on a cell. Returns true if the cell changed.
@@ -45,16 +55,17 @@ export function line(a, b) {
 }
 
 // Bucket: fills the cell and every cell joined to it (up, down, left, right) that has the
-// same terrain (or is empty like it) with `tile`. Returns how many cells changed.
+// same terrain (or is empty like it) with `tile`, within fillBox. Returns how many changed.
 export function fill(scene, x, y, tile) {
   if (!inside(scene, x, y) || !TILES[tile]) return 0;
   const from = scene.terrain[cellKey(x, y)];
   if (from === tile) return 0;
+  const box = fillBox(scene, x, y);
   const todo = [[x, y]];
   let changed = 0;
   while (todo.length) {
     const [cx, cy] = todo.pop();
-    if (!inside(scene, cx, cy) || scene.terrain[cellKey(cx, cy)] !== from) continue;
+    if (!inBox(box, cx, cy) || scene.terrain[cellKey(cx, cy)] !== from) continue;
     scene.terrain[cellKey(cx, cy)] = tile;
     changed += 1;
     todo.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
@@ -62,30 +73,33 @@ export function fill(scene, x, y, tile) {
   return changed;
 }
 
-// Blockade: block or free one cell. Returns true if it changed.
-export function block(scene, x, y, on = true) {
+// Blockade: block one cell with a kind (project.js BLOCKADES), or free it (null).
+// Returns true if it changed.
+export function block(scene, x, y, kind = 'block') {
   const key = cellKey(x, y);
-  if (!inside(scene, x, y) || Boolean(scene.blockade[key]) === on) return false;
-  if (on) scene.blockade[key] = true;
+  if (!inside(scene, x, y) || (scene.blockade[key] ?? null) === kind) return false;
+  if (kind) scene.blockade[key] = kind;
   else delete scene.blockade[key];
   return true;
 }
 
-// Blockade bucket: blocks (or frees) the cell and every cell joined to it with the same
-// terrain and the same blockade, so one tap blocks a whole lake. Returns how many changed.
-export function fillBlock(scene, x, y, on = true) {
+// Blockade bucket: blocks with `kind` (or frees, null) the cell and every cell joined to
+// it with the same terrain and the same blockade, within fillBox, so one tap blocks a
+// whole lake. Returns how many changed.
+export function fillBlock(scene, x, y, kind = 'block') {
   if (!inside(scene, x, y)) return 0;
   const key = cellKey(x, y);
   const ground = scene.terrain[key];
-  const was = Boolean(scene.blockade[key]);
-  if (was === on) return 0;
+  const was = scene.blockade[key] ?? null;
+  if (was === kind) return 0;
+  const box = fillBox(scene, x, y);
   const todo = [[x, y]];
   let changed = 0;
   while (todo.length) {
     const [cx, cy] = todo.pop();
     const k = cellKey(cx, cy);
-    if (!inside(scene, cx, cy) || scene.terrain[k] !== ground || Boolean(scene.blockade[k]) !== was) continue;
-    block(scene, cx, cy, on);
+    if (!inBox(box, cx, cy) || scene.terrain[k] !== ground || (scene.blockade[k] ?? null) !== was) continue;
+    block(scene, cx, cy, kind);
     changed += 1;
     todo.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
   }

@@ -74,14 +74,15 @@ the console's menu, Dev Mode and a hidden page stop the steps; the picture stays
 
 ```json
 {
-  "format": 1,
+  "format": 2,
   "title": "Adventure",
   "orientation": "any",
   "start": { "scene": "inicio", "x": 10, "y": 12 },
   "scenes": [
     {
-      "id": "inicio", "name": "Início", "width": 20, "height": 24,
-      "background": [], "terrain": {}, "buildings": [], "actors": [], "logic": []
+      "id": "inicio", "name": "Início",
+      "background": [], "terrain": { "0,0": "grass", "1,0": "water" },
+      "blockade": { "1,0": "block" }, "buildings": [], "actors": [], "logic": []
     }
   ]
 }
@@ -89,7 +90,15 @@ the console's menu, Dev Mode and a hidden page stop the steps; the picture stays
 
 - `format`: the version of this shape. A newer engine reads every older format
   (`upgrade()` in `project.js`); an older engine refuses a newer file.
-- Sizes are in cells. A missing layer is empty.
+- Positions are in cells, "x,y" keys. A missing layer is empty.
+- **A scene has no size** (format 2): it is what is painted, as far as it goes, and it
+  grows as it is built (negative cells too). Its bounds are the painted cells' box
+  (`bounds()` in `project.js`): the game's camera stops there. The player walks only onto
+  painted ground that is not blocked; the void beyond is the scene's edge. Format 1 had a
+  width and height: reading it fills the empty cells of that rectangle with grass (they
+  were walkable) and drops the size.
+- `blockade`: "x,y" → its kind. One kind for now (`"block"`, `BLOCKADES` in
+  `project.js`); others may come (swim only, a ledge you only jump down...).
 - The layers are listed in **building order**, the tabs of the editor: background
   (layers of colour, image or tiles, with parallax), terrain (tiles, autotile recipes,
   variants), buildings (the house tool), actors (any thing; standing still or walking is
@@ -123,8 +132,9 @@ so a wall can be invisible and a bridge can cross water. Editing it dims the ter
 marks blocked cells with a red cross; A blocks, B frees, D blocks a whole joined area of
 the same ground (a lake in one tap).
 
-**The camera may go past the scene's edges** by what the header and footer cover, so no
-cell stays hidden under them. Zoom: 4 steps (the canvas gets 2× more pixels, the same,
+**The camera goes anywhere**: the scene has no edges, painting anywhere grows it. The
+buckets fill within the painted box (outside it, only the cell), so an empty region can't
+fill forever. Zoom: 4 steps (the canvas gets 2× more pixels, the same,
 half, a quarter).
 
 - console buttons: the analog or D-pad moves the cursor a cell at a time (held, it

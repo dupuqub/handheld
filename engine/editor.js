@@ -20,7 +20,7 @@
 // Only the buttons above are used: every other binding is the user's to decide.
 // A first, provisional editor: its design is still to be agreed with the user.
 
-import { TILE } from './project.js';
+import { TILE, bounds } from './project.js';
 import { TILES, PALETTE } from './tiles.js';
 import { paint, erase, fill, line, block, fillBlock } from './edit.js';
 import { draw } from './render.js';
@@ -267,32 +267,22 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     if (!project.scenes.some(s => s.id === id)) return;
     sceneId = id;
     const s = scene();
-    cursor = place ?? { x: Math.floor(s.width / 2), y: Math.floor(s.height / 2) };
+    const box = bounds(s) ?? { left: 0, top: 0, right: 0, bottom: 0 };
+    cursor = place ?? { x: Math.floor((box.left + box.right) / 2), y: Math.floor((box.top + box.bottom) / 2) };
     centre();
     texts();
     render();
   }
 
-  // What the header and the console's hints cover, in canvas pixels: the camera may go
-  // that far past the scene's edges, so no cell stays hidden under them.
+  // What the header and the footer cover, in canvas pixels: the cursor is kept clear of them.
   function covered() {
     const perCss = canvas.height / (canvas.clientHeight || canvas.height);
     const short = Math.min(innerWidth, innerHeight);
     return { top: Math.ceil(header.offsetHeight * perCss), bottom: Math.ceil(groundTab.offsetHeight * perCss), side: TILE / 2 };
   }
+  // A scene has no edges: in Dev Mode the camera goes anywhere (whole pixels only).
   function clampEdit() {
-    const v = view();
-    const s = scene();
-    const c = covered();
-    const axis = (value, viewSize, size, before, after) => {
-      const min = -before;
-      const max = size - viewSize + after;
-      return Math.round(min > max ? (size - viewSize) / 2 : Math.min(Math.max(value, min), max));
-    };
-    camera = {
-      x: axis(camera.x, v.width, s.width * TILE, c.side, c.side),
-      y: axis(camera.y, v.height, s.height * TILE, c.top, c.bottom),
-    };
+    camera = { x: Math.round(camera.x), y: Math.round(camera.y) };
   }
   function centre() {
     const v = view();
@@ -329,7 +319,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   function apply(using, x, y) {
     const s = scene();
     let changed;
-    if (part === 'blockade') changed = using === 'eraser' ? block(s, x, y, false) : using === 'bucket' ? fillBlock(s, x, y) > 0 : block(s, x, y);
+    if (part === 'blockade') changed = using === 'eraser' ? block(s, x, y, null) : using === 'bucket' ? fillBlock(s, x, y) > 0 : block(s, x, y);
     else changed = using === 'eraser' ? erase(s, x, y) : using === 'bucket' ? fill(s, x, y, tile) > 0 : paint(s, x, y, tile);
     if (changed) onChange();
     return changed;
@@ -358,10 +348,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     };
   }
   function pointAt(e) {
-    const cell = cellAt(e);
-    const s = scene();
-    if (cell.x < 0 || cell.y < 0 || cell.x >= s.width || cell.y >= s.height) return false;
-    cursor = cell;
+    cursor = cellAt(e);
     return true;
   }
   canvas.addEventListener('contextmenu', (e) => { if (open) e.preventDefault(); });
@@ -409,9 +396,8 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   // The console's buttons on the grid.
   const STEP = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
   function moveCursor(name) {
-    const s = scene();
     const [dx, dy] = STEP[name];
-    cursor = { x: Math.min(s.width - 1, Math.max(0, cursor.x + dx)), y: Math.min(s.height - 1, Math.max(0, cursor.y + dy)) };
+    cursor = { x: cursor.x + dx, y: cursor.y + dy };
     if (Handheld.state.a) apply('brush', cursor.x, cursor.y);
     else if (Handheld.state.b) apply('eraser', cursor.x, cursor.y);
     showCursor();

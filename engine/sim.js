@@ -8,8 +8,8 @@
 //   2. behaviors  each thing's behaviors, in id order            (nothing yet)
 //   3. logic      triggers, keys, doors                          (nothing yet)
 //   4. movement   things move
-//   5. collision  what may not overlap is put back      (scene edges and the blockade, checked
-//                 when a walk starts)
+//   5. collision  what may not overlap is put back      (only painted ground, never the
+//                 blockade; checked when a walk starts)
 //   6. the step counter goes up
 // Empty phases stay in place on purpose: new rules go into their phase, never between.
 
@@ -85,7 +85,7 @@ function move(player, project, input) {
   const scene = findScene(project, player.scene);
   const x = player.x + dx;
   const y = player.y + dy;
-  if (!scene || x < 0 || y < 0 || x >= scene.width || y >= scene.height) return;   // edge: only turn
+  if (!scene || !scene.terrain[x + ',' + y]) return;   // no ground there (the scene's edge): only turn
   if (scene.blockade[x + ',' + y]) return;   // blocked: only turn
   player.walking = { dx, dy, progress: 0 };
 }

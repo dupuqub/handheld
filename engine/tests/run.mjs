@@ -4,7 +4,7 @@
 
 import { readFileSync } from 'node:fs';
 import { createLoop, STEPS_PER_SECOND } from '../loop.js';
-import { readProject, FORMAT } from '../project.js';
+import { readProject, FORMAT, bounds } from '../project.js';
 import { createWorld, readInput, step, WALK_STEPS } from '../sim.js';
 import { makeSave, applySave } from '../save.js';
 import { TILES, PALETTE, variantOf } from '../tiles.js';
@@ -67,9 +67,15 @@ test('project: a file from a newer engine is refused', () => {
   try { readProject({ ...adventure, format: FORMAT + 1 }); } catch (error) { message = error.message; }
   if (!message.includes('newer')) throw new Error('not refused');
 });
-test('project: start outside the scene is pulled inside', () => {
-  const p = readProject({ format: 1, scenes: [{ id: 'a', width: 4, height: 4 }], start: { scene: 'a', x: 99, y: -3 } });
-  equal(p.start, { scene: 'a', x: 3, y: 0 });
+test('project: format 1 comes up to 2: the old rectangle becomes grass where empty', () => {
+  const p = readProject({ format: 1, scenes: [{ id: 'a', width: 3, height: 2, terrain: { '1,1': 'water' }, blockade: { '0,0': true } }] });
+  equal([p.format, Object.keys(p.scenes[0].terrain).length, p.scenes[0].terrain['1,1'], p.scenes[0].terrain['2,0']], [2, 6, 'water', 'grass']);
+  equal([p.scenes[0].width, p.scenes[0].blockade['0,0']], [undefined, 'block']);
+});
+test('project: a scene has no size, its bounds are what is painted', () => {
+  const p = readProject({ format: 2, scenes: [{ id: 'a', terrain: { '-3,2': 'grass', '5,-1': 'dirt' } }] });
+  equal(bounds(p.scenes[0]), { left: -3, top: -1, right: 5, bottom: 2 });
+  equal(bounds(readProject({ format: 2, scenes: [{ id: 'b' }] }).scenes[0]), null);
 });
 
 test('sim: walking one cell takes WALK_STEPS steps', () => {
@@ -83,7 +89,7 @@ test('sim: walking one cell takes WALK_STEPS steps', () => {
   }
   equal(world.player.x, x + 1);
 });
-test('sim: the scene edge stops the player, who still turns', () => {
+test('sim: where nothing is painted the player only turns (the scene edge)', () => {
   const world = createWorld(project);
   world.player.x = 0;
   step(world, project, readInput(hold('left')));
@@ -129,12 +135,12 @@ test('save: a deleted scene leaves the player at the start', () => {
   applySave(fresh, project, save);
   equal(fresh.player.scene, project.start.scene);
 });
-test('save: a scene that shrank keeps the player inside', () => {
+test('save: the player stays where saved, even off the painted ground', () => {
   const world = createWorld(project);
   const save = { ...makeSave(world), player: { scene: 'cena-2', x: 50, y: 50 } };
   const fresh = createWorld(project);
   applySave(fresh, project, save);
-  equal([fresh.player.x, fresh.player.y], [15, 15]);
+  equal([fresh.player.x, fresh.player.y], [50, 50]);
 });
 
 test('tiles: every tile is 16 × 16, in the palette', () => {
@@ -154,17 +160,20 @@ test('tiles: a cell always shows the same variant, and every variant shows up', 
   }
   equal(seen.size, TILES.grass.variants.length);
 });
-test('edit: paint and erase a cell, inside the scene only', () => {
-  const p = readProject(adventure);
+test('edit: paint and erase a cell anywhere: the scene grows', () => {
+  const p = readProject({ format: 2, scenes: [{ id: 's' }] });
   const s = p.scenes[0];
-  equal([paint(s, 1, 2, 'grass'), paint(s, 1, 2, 'grass'), s.terrain['1,2']], [true, false, 'grass']);
-  equal([paint(s, -1, 0, 'grass'), paint(s, s.width, 0, 'grass'), paint(s, 0, 0, 'lava')], [false, false, false]);
+  equal([paint(s, 1, 2, 'water'), paint(s, 1, 2, 'water'), s.terrain['1,2']], [true, false, 'water']);
+  equal([paint(s, -40, 900, 'grass'), paint(s, 0, 0, 'lava'), paint(s, 0.5, 0, 'grass')], [true, false, false]);
+  equal(bounds(s), { left: -40, top: 2, right: 1, bottom: 900 });
   equal([erase(s, 1, 2), erase(s, 1, 2), '1,2' in s.terrain], [true, false, false]);
 });
 test('edit: an edited project survives a round trip through JSON', () => {
   const p = readProject(adventure);
-  paint(p.scenes[0], 3, 4, 'grass');
-  equal(readProject(JSON.parse(JSON.stringify(p))).scenes[0].terrain, { '3,4': 'grass' });
+  paint(p.scenes[0], 3, 4, 'water');
+  paint(p.scenes[0], -9, -9, 'dirt');
+  const again = readProject(JSON.parse(JSON.stringify(p))).scenes[0].terrain;
+  equal([again['3,4'], again['-9,-9']], ['water', 'dirt']);
 });
 
 test('edit: a stroke fills the cells between two pointer events', () => {
@@ -174,15 +183,22 @@ test('edit: a stroke fills the cells between two pointer events', () => {
 });
 
 test('edit: the bucket fills the joined region of the same terrain, and nothing else', () => {
-  const p = readProject({ format: 1, scenes: [{ id: 's', width: 5, height: 3 }] });
+  const p = readProject({ format: 2, scenes: [{ id: 's' }] });
   const s = p.scenes[0];
+  for (let y = 0; y < 3; y++) for (let x = 0; x < 5; x++) paint(s, x, y, 'grass');
   for (let y = 0; y < 3; y++) paint(s, 2, y, 'water');          // a wall of water down the middle
-  equal(fill(s, 0, 0, 'grass'), 6);                              // the left side only: 2 × 3
-  equal([s.terrain['0,0'], s.terrain['1,2'], s.terrain['3,0'], s.terrain['2,1']], ['grass', 'grass', undefined, 'water']);
-  equal(fill(s, 0, 0, 'grass'), 0);                              // already grass
+  equal(fill(s, 0, 0, 'dirt'), 6);                               // the left side only: 2 × 3
+  equal([s.terrain['0,0'], s.terrain['1,2'], s.terrain['3,0'], s.terrain['2,1']], ['dirt', 'dirt', 'grass', 'water']);
+  equal(fill(s, 0, 0, 'dirt'), 0);                               // already dirt
   equal(fill(s, 2, 0, 'dirt'), 3);                               // the water wall
 });
 
+test('edit: the bucket on empty ground stays within the painted box (no endless fill)', () => {
+  const p = readProject({ format: 2, scenes: [{ id: 's', terrain: { '0,0': 'grass', '3,2': 'grass' } }] });
+  const s = p.scenes[0];
+  equal(fill(s, 1, 1, 'water'), 10);                             // the 4 × 3 box less the two painted cells
+  equal(fill(s, 10, 10, 'dirt'), 1);                             // outside the box: only that cell
+});
 test('blockade: a blocked cell stops the walk (the player only turns)', () => {
   const p = readProject(adventure);
   const world = createWorld(p);
@@ -190,18 +206,19 @@ test('blockade: a blocked cell stops the walk (the player only turns)', () => {
   block(s, world.player.x + 1, world.player.y);
   step(world, p, readInput(hold('right')));
   equal([world.player.walking, world.player.facing], [null, 'right']);
-  block(s, world.player.x + 1, world.player.y, false);
+  block(s, world.player.x + 1, world.player.y, null);
   step(world, p, readInput(hold('right')));
   equal(world.player.walking?.dx, 1);
 });
 test('blockade: the bucket blocks a whole lake and nothing around it', () => {
-  const p = readProject({ format: 1, scenes: [{ id: 's', width: 6, height: 4 }] });
+  const p = readProject({ format: 2, scenes: [{ id: 's' }] });
   const s = p.scenes[0];
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 6; x++) paint(s, x, y, 'grass');
   for (const [x, y] of [[1, 1], [2, 1], [2, 2]]) paint(s, x, y, 'water');
   paint(s, 4, 1, 'water');   // another lake, not joined
   equal(fillBlock(s, 1, 1), 3);
-  equal([s.blockade['2,2'], s.blockade['4,1'], s.blockade['0,0']], [true, undefined, undefined]);
-  equal(fillBlock(s, 1, 1, false), 3);
+  equal([s.blockade['2,2'], s.blockade['4,1'], s.blockade['0,0']], ['block', undefined, undefined]);
+  equal(fillBlock(s, 1, 1, null), 3);
   equal(Object.keys(s.blockade).length, 0);
 });
 test('blockade: a file without it reads as nothing blocked', () => {
