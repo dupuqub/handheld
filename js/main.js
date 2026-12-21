@@ -138,7 +138,8 @@ addEventListener('poketo-pointer', (e) => cartridge.send({ type: 'pointer', hidd
 onLanguage((code) => cartridge.send({ type: 'language', language: code }));
 const input = createInput(dev, system, (type, a, b) => {
   if (system.handle(type, a, input.state)) return;
-  cartridge.send(type === 'analog' ? { type, x: a, y: b } : { type, button: a, position: b });
+  if (type === 'aim') cartridge.send({ type, x: a.x, y: a.y, click: a.click });
+  else cartridge.send(type === 'analog' ? { type, x: a, y: b } : { type, button: a, position: b });
 });
 
 // Boot screen on every start: no input until it ends, then the cartridge runs.

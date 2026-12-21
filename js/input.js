@@ -54,7 +54,10 @@ export function createInput(dev, system, emit) {
   const bindings = new Map();
   let padX = 0;
   let padY = 0;
-  let padShaped = '0,0';   // the pad's tilt after shaping: only a change there counts
+  let padShaped = '0,0';
+  // The right stick and its click (R3): a pointer a game may offer (Dev Mode does), sent
+  // as 'aim' with the same shaping as the left one.
+  let aimSent = '0,0,false';   // the pad's tilt after shaping: only a change there counts
   const analog = dev.controls.analog;
   let analogFinger = null;
   let analogCenter = { x: 0, y: 0 };
@@ -220,6 +223,12 @@ export function createInput(dev, system, emit) {
     const axis = i => pad?.axes[i] || 0;
     const x = Number(pressed(15)) - Number(pressed(14)) || axis(0);
     const y = Number(pressed(13)) - Number(pressed(12)) || axis(1);
+    const [aimX, aimY] = shapeAnalog(axis(2), axis(3));
+    const aim = `${aimX},${aimY},${pressed(11)}`;
+    if (aim !== aimSent) {
+      aimSent = aim;
+      emit('aim', { x: aimX, y: aimY, click: pressed(11) });
+    }
     const shaped = shapeAnalog(x, y);
     if (String(shaped) !== padShaped) {
       if (shaped[0] || shaped[1]) hidePointer(true);
@@ -250,6 +259,10 @@ export function createInput(dev, system, emit) {
     padButtons.clear();
     padX = padY = 0;
     padShaped = '0,0';
+    if (aimSent !== '0,0,false') {
+      aimSent = '0,0,false';
+      emit('aim', { x: 0, y: 0, click: false });
+    }
     moveKeys.clear();
     if (analogFinger !== null) releaseAnalog();
     else setAnalog(0, 0);

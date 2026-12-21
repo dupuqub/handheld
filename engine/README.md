@@ -132,6 +132,9 @@ half, a quarter).
   in an open list up / down choose, A picks, B closes.
 - mouse: the left button uses the tool picked in the footer, the right one erases, the
   wheel zooms.
+- gamepad right stick: a mouse (`Handheld.on('aim')`, sent by the console): it moves the
+  pointer, faster the further it leans; its click (R3) is the left button. The pointer is
+  an arrow of ours, for the mouse too (the system's is hidden in Dev Mode).
 - touch: a finger uses the tool picked in the footer; the zoom tabs zoom.
 
 The bucket fills the cell and every cell joined to it with the same terrain (`fill` in

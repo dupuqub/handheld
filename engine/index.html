@@ -78,7 +78,13 @@
     :is(.dev, .ground-tab) svg { width: calc(var(--gp) * 8); height: calc(var(--gp) * 8); }
     :is(.dev, .ground-tab) canvas { width: calc(var(--gp) * 8); height: calc(var(--gp) * 8); image-rendering: pixelated; }
     :is(.dev, .ground-tab) i { font-style: normal; }
-    body.dev-mode > canvas { cursor: crosshair; touch-action: none; }
+    body.dev-mode > canvas { touch-action: none; }
+    /* Dev Mode's own pointer (editor.js): the system's is hidden. */
+    body.dev-mode, body.dev-mode * { cursor: none !important; }
+    .ui-pointer { position: fixed; left: 0; top: 0; z-index: 10; pointer-events: none;
+      width: calc(var(--gp) * 8); margin: calc(var(--gp) * -.75) 0 0 calc(var(--gp) * -.75); }
+    .ui-pointer[hidden] { display: none; }
+    .ui-pointer svg { display: block; width: 100%; height: auto; }
     p { position: absolute; inset: 0; margin: auto; height: fit-content; padding: 1em;
         color: #fff5dd; font: calc(var(--gp) * 7) system-ui; text-align: center; white-space: pre-line; }
   </style>

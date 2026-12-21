@@ -13,6 +13,9 @@
 //   bucket; L / R zoom out / in; in an open list up / down choose, A picks, B closes;
 // - mouse: left button uses the tool picked in the footer (the pencil at first), right
 //   erases, the wheel zooms;
+// - the gamepad's right stick is a mouse too (Handheld.on('aim')): it moves the pointer,
+//   its click (R3) is the left button. The pointer is ours, an arrow drawn here, for the
+//   mouse as well (the system's is hidden in Dev Mode);
 // - touch: a finger uses the tool picked in the footer.
 // Only the buttons above are used: every other binding is the user's to decide.
 // A first, provisional editor: its design is still to be agreed with the user.
@@ -124,6 +127,77 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     face.addEventListener('keydown', (e) => e.preventDefault());   // Enter and Space are the console's
     groundTab.append(face);
     return { button, name, face, key };
+  });
+
+  // The pointer: our arrow, moved by the mouse or the right stick.
+  const pointer = document.createElement('div');
+  pointer.className = 'ui-pointer';
+  pointer.hidden = true;
+  pointer.innerHTML = '<svg viewBox="0 0 16 20" aria-hidden="true"><path d="M1.5 1.5v14.5l4-3.8 2.9 6.3 2.8-1.3-2.9-6.2h5.6z" fill="#fff5dd" stroke="#14232b" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  document.body.append(pointer);
+  let point = { x: innerWidth / 2, y: innerHeight / 2 };
+  let aim = { x: 0, y: 0, click: false };
+  let aimStroke = null;      // the right stick's click held on the grid: { last }
+  let hovered = null;        // what the right stick points at
+  let lastTick = null;
+  function placePointer(x, y) {
+    point = { x: Math.min(innerWidth - 1, Math.max(0, x)), y: Math.min(innerHeight - 1, Math.max(0, y)) };
+    pointer.style.transform = `translate(${point.x}px, ${point.y}px)`;
+    pointer.hidden = !open;
+  }
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') placePointer(e.clientX, e.clientY);
+    else pointer.hidden = true;
+  }, true);
+  document.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') pointer.hidden = true; }, true);
+  document.documentElement.addEventListener('mouseleave', () => { if (!aim.x && !aim.y) pointer.hidden = true; });
+
+  // The right stick: faster the further it leans (squared, for fine aim near the middle).
+  function moveAim(now) {
+    const dt = lastTick === null ? 0 : Math.min(50, now - lastTick);
+    lastTick = now;
+    if (!aim.x && !aim.y) return;
+    const speed = Math.min(innerWidth, innerHeight) * 1.4 / 1000;   // px per ms at full tilt
+    const lean = Math.hypot(aim.x, aim.y);
+    placePointer(point.x + aim.x * lean * speed * dt, point.y + aim.y * lean * speed * dt);
+    hoverAim();
+  }
+  function hoverAim() {
+    const target = document.elementFromPoint(point.x, point.y);
+    if (target === canvas) {
+      const before = cursor.x + ',' + cursor.y;
+      pointAt({ clientX: point.x, clientY: point.y });
+      if (aimStroke && before !== cursor.x + ',' + cursor.y && tool !== 'bucket') {
+        for (const cell of line(aimStroke.last ?? cursor, cursor)) apply(tool, cell.x, cell.y);
+        aimStroke.last = { ...cursor };
+      }
+      render();
+    }
+    // A list's option lights up under the pointer, as under the mouse.
+    const option = target?.closest?.('.dd-option') ?? null;
+    if (option && option !== hovered) option.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+    hovered = option;
+  }
+  Handheld.on('aim', (x, y, click) => {
+    if (!open) return;
+    const wasClick = aim.click;
+    aim = { x, y, click };
+    if (x || y) use('mouse');
+    if (click && !wasClick) {
+      use('mouse');
+      pointer.hidden = false;
+      const target = document.elementFromPoint(point.x, point.y);
+      if (target === canvas) {
+        if (!WORKING.has(part)) return;
+        pointAt({ clientX: point.x, clientY: point.y });
+        apply(tool, cursor.x, cursor.y);
+        aimStroke = { last: { ...cursor } };
+        render();
+      } else if (target) {
+        target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));   // closes an open list elsewhere
+        (target.closest('button, .dd-option') ?? target).click();
+      }
+    } else if (!click) aimStroke = null;
   });
 
   // The drop-downs: one open list at a time; console buttons choose in it (up, down, A, B).
@@ -365,6 +439,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   function tick(now) {
     if (!open) return;
     requestAnimationFrame(tick);
+    moveAim(now);
     if (held && !openMenu() && Handheld.state[held.name] && now >= held.next) {
       held.next = now + REPEAT_EVERY;
       moveCursor(held.name);
@@ -382,6 +457,10 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     },
     close() {
       menus.forEach((menu) => menu.close());
+      pointer.hidden = true;
+      aim = { x: 0, y: 0, click: false };
+      aimStroke = null;
+      lastTick = null;
       zoom = 1;
       resizeView(1);
       open = false;
