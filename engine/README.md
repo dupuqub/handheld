@@ -49,7 +49,7 @@ user (2026-12-21); what each part of the game gets next is still to be designed 
 | `project.js` | Reads `project.json` (format, revision, scenes, layers, start) and upgrades older formats. `bounds()` of a scene, `BLOCKADES`. Constants: `TILE`, `VIEW`. |
 | `save.js` | `makeSave` / `applySave`: a save by ids, tolerant of a project that changed. |
 | `tiles.js` | The terrain tiles as pixel art in code (one letter per pixel, a palette), with weighted variants picked per cell from a hash (stable across loads): grass, dirt, stone, water. `edgeArt()`: the edges drawn over a cell from its neighbours. Tiles never block: the blockade layer does. |
-| `pieces.js` | The building kit, like Lego: one-cell pieces in pixel art in code that join their neighbours by themselves (wall, window, door, red and blue roofs, fence) and ready ones (tree, pine, bush, lamp, crate). One outline colour and light from the top left for all. Each says if it `blocks`. |
+| `pieces.js` | The building kit, like Lego: one-cell pieces in pixel art in code that join their neighbours by themselves (wall, window, door, red and blue roofs, fence) and ready ones (tree, pine, bush, lamp, crate). One outline colour and light from the top left for all. Each says the `blockade` its cell gets. |
 | `edit.js` | What Dev Mode does to a project: `paint`, `erase`, `fill`, `block`, `fillBlock`, `line`, `place`, `unplace`, `fillPieces`. Pure. |
 | `editor.js` | Dev Mode's page side: header, footer, zoom tabs, our pointer (mouse and right stick), the cell cursor, mouse, touch and console buttons. |
 | `dropdown.js` | Our drop-down (the native one was ugly and unreadable on the phone). |
@@ -103,11 +103,17 @@ the console's menu, Dev Mode and a hidden page stop the steps; the picture stays
   painted ground that is not blocked; the void beyond is the scene's edge. Format 1 had a
   width and height: reading it fills the empty cells of that rectangle with grass (they
   were walkable) and drops the size.
-- `blockade`: "x,y" → its kind. One kind for now (`"block"`, `BLOCKADES` in
-  `project.js`); others may come (swim only, a ledge you only jump down...).
+- `blockade`: "x,y" → its kind (`BLOCKADES` in `project.js`), what the cell does to
+  walking and to seeing through:
+  - `"block"`: nobody walks onto it; in 2.5D it may turn see-through when it hides the
+    hero (a roof, a tree, water);
+  - `"solid"`: nobody walks onto it and it never turns see-through (a house's walls);
+  - `"opaque"`: you walk onto it, and it never turns see-through (a door).
+  Others may come (swim only, a ledge you only jump down...). An unknown kind blocks.
 - `buildings` (format 3): "x,y" → a piece of the kit (`pieces.js`). Format 2 had a list
   that nothing could fill; it reads as empty. Placing a piece sets the cell's blockade as
-  the piece says (walls block, a door doesn't), and the blockade stays editable by hand.
+  the piece says (walls solid, a door opaque, roofs and trees block), and the blockade
+  stays editable by hand.
   A piece may be taller than its cell (a tree): its bottom sits on the cell's bottom.
 - The layers are listed in **building order**, the tabs of the editor: background
   (layers of colour, image or tiles, with parallax), terrain (tiles, autotile recipes,
@@ -141,8 +147,9 @@ them; the console's hints (`Handheld.hints()`) show only while a list is open.
 
 **Blockade** is its own layer (`scene.blockade`): where nobody may walk, whatever the art,
 so a wall can be invisible and a bridge can cross water. Editing it dims the terrain and
-marks blocked cells with a red cross; A blocks, B frees, D blocks a whole joined area of
-the same ground (a lake in one tap).
+marks each cell with its kind (blocked: a red cross; solid: the cross, filled; opaque: an
+amber frame with a dot), picked in the footer's list; A puts it, B frees, D puts it on a
+whole joined area of the same ground (a lake in one tap).
 
 **The cursor goes up to 8 cells past what is painted** (past the player, in an empty
 scene), so nobody gets lost in the void; painting near the edge pushes the limit, so a

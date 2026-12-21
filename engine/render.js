@@ -135,22 +135,14 @@ export function draw(context, world, project, options = {}) {
     context.drawImage(image, sx + (TILE - image.width) / 2, sy + TILE - image.height);
   }
 
-  // Dev Mode, blockade: everything dimmed, a red cross on every blocked cell.
+  // Dev Mode, blockade: everything dimmed, and each cell's mark (drawMark).
   if (options.blockade) {
     context.fillStyle = '#0e1b2299';
     context.fillRect((first.x * TILE) - camera.x, (first.y * TILE) - camera.y, (last.x - first.x + 1) * TILE, (last.y - first.y + 1) * TILE);
-    context.strokeStyle = '#ff6b5e';
-    context.lineWidth = 1;
     for (let y = first.y; y <= last.y; y++) {
       for (let x = first.x; x <= last.x; x++) {
-        if (!scene.blockade[x + ',' + y]) continue;
-        const sx = x * TILE - camera.x;
-        const sy = y * TILE - camera.y;
-        context.strokeRect(sx + 1.5, sy + 1.5, TILE - 3, TILE - 3);
-        context.beginPath();
-        context.moveTo(sx + 4, sy + 4); context.lineTo(sx + 12, sy + 12);
-        context.moveTo(sx + 12, sy + 4); context.lineTo(sx + 4, sy + 12);
-        context.stroke();
+        const kind = scene.blockade[x + ',' + y];
+        if (kind) drawMark(context, kind, x * TILE - camera.x, y * TILE - camera.y, 1);
       }
     }
   }
@@ -192,4 +184,32 @@ function drawPlayer(context, player, me, camera) {
     context.fillRect(px + 5 + look[0] * 2, py + 6, 2, 3);
     context.fillRect(px + 9 + look[0] * 2, py + 6, 2, 3);
   }
+}
+
+// A blockade's mark on a cell of TILE pixels at (sx, sy), with lines `line` pixels wide
+// (the editor's list draws it bigger). The same in the grid and in the list:
+// - block: a red cross in a red frame (no walking);
+// - solid: the same, filled (no walking, and it never turns see-through);
+// - opaque: an amber frame with a dot (walking, but it never turns see-through).
+export function drawMark(context, kind, sx, sy, line) {
+  const red = '#ff6b5e', amber = '#ffc857';
+  context.lineWidth = line;
+  const inset = 1 + line / 2;
+  if (kind === 'opaque') {
+    context.strokeStyle = amber;
+    context.strokeRect(sx + inset, sy + inset, TILE - inset * 2, TILE - inset * 2);
+    context.fillStyle = amber;
+    context.fillRect(sx + 6, sy + 6, 4, 4);
+    return;
+  }
+  if (kind === 'solid') {
+    context.fillStyle = red + '66';
+    context.fillRect(sx + 1, sy + 1, TILE - 2, TILE - 2);
+  }
+  context.strokeStyle = red;
+  context.strokeRect(sx + inset, sy + inset, TILE - inset * 2, TILE - inset * 2);
+  context.beginPath();
+  context.moveTo(sx + 4, sy + 4); context.lineTo(sx + 12, sy + 12);
+  context.moveTo(sx + 12, sy + 4); context.lineTo(sx + 4, sy + 12);
+  context.stroke();
 }

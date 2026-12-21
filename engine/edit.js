@@ -107,15 +107,15 @@ export function fillBlock(scene, x, y, kind = 'block') {
   return changed;
 }
 
-// Buildings: puts a piece on a cell (pieces.js). The cell is blocked or freed as the piece
-// says (a wall blocks, a door doesn't); the blockade can be changed by hand afterwards.
+// Buildings: puts a piece on a cell (pieces.js). The cell gets the piece's blockade (a wall
+// is solid, a door opaque, a tree blocks) or none; it can be changed by hand afterwards.
 // Returns true if anything changed.
 export function place(scene, x, y, piece) {
   if (!inside(scene, x, y) || !PIECES[piece]) return false;
   const key = cellKey(x, y);
   const was = scene.buildings[key];
   scene.buildings[key] = piece;
-  const blocked = block(scene, x, y, PIECES[piece].blocks ? 'block' : null);
+  const blocked = block(scene, x, y, PIECES[piece].blockade ?? null);
   return was !== piece || blocked;
 }
 
@@ -125,7 +125,7 @@ export function unplace(scene, x, y) {
   if (!inside(scene, x, y) || !(key in scene.buildings)) return false;
   const piece = PIECES[scene.buildings[key]];
   delete scene.buildings[key];
-  if (piece?.blocks) block(scene, x, y, null);
+  if (piece?.blockade) block(scene, x, y, null);
   return true;
 }
 

@@ -248,20 +248,21 @@ const CRATE = [
   '..zzzzzzzzzzzz..',
 ];
 
-// name -> { label, blocks (its cell, when placed), join (it looks at its neighbours),
+// name -> { label, blockade (what its cell gets when placed: a kind of project.js
+// BLOCKADES, or nothing), join (it looks at its neighbours),
 // art(around, self, variant) -> rows, variants (how many) }.
 export const PIECES = {
-  wall: { label: { pt: 'Parede', en: 'Wall' }, blocks: true, join: true, art: (a) => rows(wall(a)) },
-  window: { label: { pt: 'Janela', en: 'Window' }, blocks: true, join: true, art: (a) => rows(windowPiece(a)) },
-  door: { label: { pt: 'Porta', en: 'Door' }, blocks: false, join: true, art: (a) => rows(door(a)) },
-  'roof-red': { label: { pt: 'Telhado vermelho', en: 'Red roof' }, blocks: true, join: true, art: (a, s) => rows(roof(['r', 'R', 'L', 'D'])(a, s)) },
-  'roof-blue': { label: { pt: 'Telhado azul', en: 'Blue roof' }, blocks: true, join: true, art: (a, s) => rows(roof(['u', 'U', 'v', 'V'])(a, s)) },
-  fence: { label: { pt: 'Cerca', en: 'Fence' }, blocks: true, join: true, art: (a) => rows(fence(a)) },
-  tree: { label: { pt: 'Árvore', en: 'Tree' }, blocks: true, variants: 2, art: (a, s, v) => rows(tree(v === 1)) },
-  pine: { label: { pt: 'Pinheiro', en: 'Pine' }, blocks: true, art: () => rows(pine()) },
-  bush: { label: { pt: 'Arbusto', en: 'Bush' }, blocks: true, variants: 2, art: (a, s, v) => rows(bush(v === 1)) },
-  lamp: { label: { pt: 'Poste', en: 'Lamp' }, blocks: true, art: () => LAMP },
-  crate: { label: { pt: 'Caixote', en: 'Crate' }, blocks: true, art: () => CRATE },
+  wall: { label: { pt: 'Parede', en: 'Wall' }, blockade: 'solid', join: true, art: (a) => rows(wall(a)) },
+  window: { label: { pt: 'Janela', en: 'Window' }, blockade: 'solid', join: true, art: (a) => rows(windowPiece(a)) },
+  door: { label: { pt: 'Porta', en: 'Door' }, blockade: 'opaque', join: true, art: (a) => rows(door(a)) },
+  'roof-red': { label: { pt: 'Telhado vermelho', en: 'Red roof' }, blockade: 'block', join: true, art: (a, s) => rows(roof(['r', 'R', 'L', 'D'])(a, s)) },
+  'roof-blue': { label: { pt: 'Telhado azul', en: 'Blue roof' }, blockade: 'block', join: true, art: (a, s) => rows(roof(['u', 'U', 'v', 'V'])(a, s)) },
+  fence: { label: { pt: 'Cerca', en: 'Fence' }, blockade: 'block', join: true, art: (a) => rows(fence(a)) },
+  tree: { label: { pt: 'Árvore', en: 'Tree' }, blockade: 'block', variants: 2, art: (a, s, v) => rows(tree(v === 1)) },
+  pine: { label: { pt: 'Pinheiro', en: 'Pine' }, blockade: 'block', art: () => rows(pine()) },
+  bush: { label: { pt: 'Arbusto', en: 'Bush' }, blockade: 'block', variants: 2, art: (a, s, v) => rows(bush(v === 1)) },
+  lamp: { label: { pt: 'Poste', en: 'Lamp' }, blockade: 'block', art: () => LAMP },
+  crate: { label: { pt: 'Caixote', en: 'Crate' }, blockade: 'block', art: () => CRATE },
 };
 
 // What a piece on a cell looks like: its art and a key for caching the picture (the same

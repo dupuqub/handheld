@@ -24,11 +24,11 @@
 // Only the buttons above are used: every other binding is the user's to decide.
 // A first, provisional editor: its design is still to be agreed with the user.
 
-import { TILE, bounds } from './project.js';
+import { TILE, bounds, BLOCKADES } from './project.js';
 import { TILES, PALETTE } from './tiles.js';
 import { PIECES } from './pieces.js';
 import { paint, erase, fill, line, block, fillBlock, place, unplace, fillPieces } from './edit.js';
-import { draw, pieceImage } from './render.js';
+import { draw, pieceImage, drawMark } from './render.js';
 import { createDropdown } from './dropdown.js';
 
 const REPEAT_DELAY = 250;   // ms before a held direction repeats...
@@ -55,13 +55,13 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
       scene: 'Cena', part: 'Parte', ground: 'Chão', piece: 'Peça',
       background: 'Fundo', terrain: 'Terreno', blockade: 'Bloqueio', buildings: 'Construções', actors: 'Atores', logic: 'Lógica',
       paint: 'Pintar', erase: 'Apagar', fill: 'Balde', open: 'Abrir', choose: 'Escolher', close: 'Fechar',
-      blocked: 'Bloqueado', block: 'Bloquear', free: 'Liberar', zoom: 'Zoom',
+      blocked: 'Bloqueado', solid: 'Sólido', opaque: 'Opaco', block: 'Bloquear', free: 'Liberar', zoom: 'Zoom',
     },
     en: {
       scene: 'Scene', part: 'Part', ground: 'Ground', piece: 'Piece',
       background: 'Background', terrain: 'Terrain', blockade: 'Blockade', buildings: 'Buildings', actors: 'Actors', logic: 'Logic',
       paint: 'Paint', erase: 'Erase', fill: 'Bucket', open: 'Open', choose: 'Choose', close: 'Close',
-      blocked: 'Blocked', block: 'Block', free: 'Free', zoom: 'Zoom',
+      blocked: 'Blocked', solid: 'Solid', opaque: 'Opaque', block: 'Block', free: 'Free', zoom: 'Zoom',
     },
   });
   let open = false;
@@ -70,6 +70,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   let cursor = { x: 0, y: 0 };
   let camera = { x: 0, y: 0 };
   let tile = 'grass';
+  let blockKind = 'block';   // the blockade the pencil and the bucket put (project.js BLOCKADES)
   let piece = 'wall';        // the building piece placed by the pencil
   let tool = 'brush';        // mouse and touch: 'brush', 'eraser' or 'bucket' (buttons pick directly)
   let using = matchMedia('(any-pointer: coarse)').matches ? 'touch' : 'mouse';   // 'pad', 'mouse' or 'touch'
@@ -114,8 +115,9 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   const sceneMenu = createDropdown({ className: 'scene', label: () => t('scene'), onToggle: () => hints(), onPick: (id) => goToScene(id) });
   const partMenu = createDropdown({ className: 'part', label: () => t('part'), onToggle: () => hints(), onPick: (name) => { part = name; texts(); } });
   const groundMenu = createDropdown({ className: 'ground', label: () => t('ground'), onToggle: () => hints(), onPick: (name) => { tile = name; if (tool === 'eraser') tool = 'brush'; texts(); render(); } });
-  // Blockade has one material for now (later maybe: swim only, a ledge you jump down).
-  const blockMenu = createDropdown({ className: 'ground', label: () => t('blockade'), onToggle: () => hints(), onPick: () => {} });
+  // Blockade: its kinds (blocked; solid, never see-through; opaque, walkable but never
+  // see-through), each with the mark the grid shows.
+  const blockMenu = createDropdown({ className: 'ground', label: () => t('blockade'), onToggle: () => hints(), onPick: (kind) => { blockKind = kind; if (tool === 'eraser') tool = 'brush'; texts(); render(); } });
   // Buildings: the kit's pieces (pieces.js), each with its picture.
   const pieceMenu = createDropdown({ className: 'ground', label: () => t('piece'), onToggle: () => hints(), onPick: (name) => { piece = name; if (tool === 'eraser') tool = 'brush'; texts(); render(); } });
   top.append(sceneMenu.root, partMenu.root);
@@ -238,7 +240,11 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
       label: label[Handheld.language] || label.en,
       swatch: (c) => paintSwatch(c, variants[0].art),
     })), tile);
-    blockMenu.set([{ value: 'block', label: t('blocked'), swatch: paintCross }], 'block');
+    blockMenu.set(Object.keys(BLOCKADES).map((kind) => ({
+      value: kind,
+      label: t(kind === 'block' ? 'blocked' : kind),
+      swatch: (c) => drawMark(c.getContext('2d'), kind, 0, 0, 2),
+    })), blockKind);
     pieceMenu.set(Object.entries(PIECES).map(([name, { label }]) => ({
       value: name,
       label: label[Handheld.language] || label.en,
@@ -383,7 +389,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   function apply(using, x, y) {
     const s = scene();
     let changed;
-    if (part === 'blockade') changed = using === 'eraser' ? block(s, x, y, null) : using === 'bucket' ? fillBlock(s, x, y) > 0 : block(s, x, y);
+    if (part === 'blockade') changed = using === 'eraser' ? block(s, x, y, null) : using === 'bucket' ? fillBlock(s, x, y, blockKind) > 0 : block(s, x, y, blockKind);
     else if (part === 'buildings') changed = using === 'eraser' ? unplace(s, x, y) : using === 'bucket' ? fillPieces(s, x, y, piece) > 0 : place(s, x, y, piece);
     else changed = using === 'eraser' ? erase(s, x, y) : using === 'bucket' ? fill(s, x, y, tile) > 0 : paint(s, x, y, tile);
     if (changed) onChange();
@@ -599,18 +605,6 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     },
     render,
   };
-}
-
-// The blockade's swatch: the red cross the blocked cells show.
-function paintCross(canvas) {
-  const context = canvas.getContext('2d');
-  context.strokeStyle = '#ff6b5e';
-  context.lineWidth = 2;
-  context.strokeRect(2, 2, 12, 12);
-  context.beginPath();
-  context.moveTo(4, 4); context.lineTo(12, 12);
-  context.moveTo(12, 4); context.lineTo(4, 12);
-  context.stroke();
 }
 
 function paintSwatch(canvas, art) {

@@ -34,6 +34,14 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
   cantos redondos). A cena Início do Adventure virou uma cidadezinha (praça, 3 casas, lago,
   horta cercada, floresta no topo). `revision` no project.json: cópia editada de revisão
   antiga dá lugar ao arquivo novo e fica guardada à parte.
+- **Tipos de bloqueio** (21/12, pedido do usuário para o 2.5D): Bloqueado (não passa; pode
+  ficar transparente quando esconde o herói), Sólido (não passa, nunca fica transparente:
+  paredes e janelas) e Opaco (passa, nunca fica transparente: porta). A cidade está na
+  revisão 2 por isso.
+- **2.5D em desenho** (protótipo local em `engine/lab/`, ainda não enviado nem na engine): o chão é um plano, o que fica
+  de pé vira carta, luz por hora do dia, sombras, noite com postes, e ao passar por trás
+  as coisas ficam transparentes em 3 anéis (30%, 50%, 80%) em volta do herói, menos onde
+  o bloqueio é Sólido ou Opaco. Aguarda o usuário aprovar o desenho.
 - UI da tela toda proporcional (sem mínimos nem máximos; regra em AGENTS.md).
 - Logo: placa horizontal igual à vertical e ajuste óptico (tools/match_h_logo_plate.py, aprovado).
 - Logo e placa 30% menores nos dois corpos (tools/shrink_logo_plate.py, 21/12/2026).

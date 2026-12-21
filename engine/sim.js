@@ -8,12 +8,12 @@
 //   2. behaviors  each thing's behaviors, in id order            (nothing yet)
 //   3. logic      triggers, keys, doors                          (nothing yet)
 //   4. movement   things move
-//   5. collision  what may not overlap is put back      (only painted ground, never the
-//                 blockade; checked when a walk starts)
+//   5. collision  what may not overlap is put back      (only painted ground, and no
+//                 blockade that stops walking; checked when a walk starts)
 //   6. the step counter goes up
 // Empty phases stay in place on purpose: new rules go into their phase, never between.
 
-import { findScene } from './project.js';
+import { findScene, walkable } from './project.js';
 
 export const WALK_STEPS = 8;   // steps to walk one cell: 16 px in 8 steps = 2 px a step
 
@@ -86,7 +86,7 @@ function move(player, project, input) {
   const x = player.x + dx;
   const y = player.y + dy;
   if (!scene || !scene.terrain[x + ',' + y]) return;   // no ground there (the scene's edge): only turn
-  if (scene.blockade[x + ',' + y]) return;   // blocked: only turn
+  if (!walkable(scene.blockade[x + ',' + y])) return;   // blocked: only turn
   player.walking = { dx, dy, progress: 0 };
 }
 

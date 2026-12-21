@@ -47,9 +47,22 @@ function upgrade(data) {
   return data;
 }
 
-// The kinds of blockade. One for now; others may come (swim only, a ledge you only jump
-// down...), so a blocked cell says which kind it is.
-export const BLOCKADES = ['block'];
+// The kinds of blockade: what a cell does to walking and to seeing through. walk: the
+// hero may walk onto it. fade: in 2.5D it may turn see-through when it hides the hero.
+// More may come (swim only, a ledge you only jump down...).
+export const BLOCKADES = {
+  block: { walk: false, fade: true },    // a roof, a tree, water
+  solid: { walk: false, fade: false },   // the walls of a house
+  opaque: { walk: true, fade: false },   // a door: you walk in, it never fades
+};
+// May the hero walk onto a cell with this blockade (none, or a kind)? An unknown kind blocks.
+export function walkable(kind) {
+  return !kind || BLOCKADES[kind]?.walk === true;
+}
+// May a cell with this blockade turn see-through? An unknown kind may.
+export function fades(kind) {
+  return !kind || BLOCKADES[kind]?.fade !== false;
+}
 
 function scene(data, index) {
   const id = String(data.id || `scene-${index + 1}`);
@@ -60,11 +73,11 @@ function scene(data, index) {
     // tools and its drawing as the editor grows (see engine/README.md, roadmap).
     background: Array.isArray(data.background) ? data.background : [],   // layers: colour, image or tiles, with parallax
     terrain: data.terrain && typeof data.terrain === 'object' ? data.terrain : {},   // "x,y" -> tile name
-    // Where nobody may walk, whatever the art: "x,y" -> its kind (BLOCKADES). Its own
-    // layer, so a wall can be invisible and a bridge can cross water.
+    // What each cell does to walking and seeing through, whatever the art: "x,y" -> its
+    // kind (BLOCKADES). Its own layer, so a wall can be invisible and a bridge can cross water.
     blockade: data.blockade && typeof data.blockade === 'object' ? data.blockade : {},
     // The pieces that stand on the ground (walls, roofs, fences, trees...): "x,y" -> piece
-    // name (pieces.js). Placing one also blocks its cell or not (its own default), and the
+    // name (pieces.js). Placing one also sets its cell's blockade (its own default), and the
     // blockade can still be changed by hand.
     buildings: data.buildings && typeof data.buildings === 'object' && !Array.isArray(data.buildings) ? data.buildings : {},
     actors: Array.isArray(data.actors) ? data.actors : [],

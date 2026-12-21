@@ -4,7 +4,7 @@
 
 import { readFileSync } from 'node:fs';
 import { createLoop, STEPS_PER_SECOND } from '../loop.js';
-import { readProject, FORMAT, bounds } from '../project.js';
+import { readProject, FORMAT, bounds, BLOCKADES, walkable, fades } from '../project.js';
 import { createWorld, readInput, step, WALK_STEPS } from '../sim.js';
 import { makeSave, applySave } from '../save.js';
 import { TILES, PALETTE, variantOf } from '../tiles.js';
@@ -211,6 +211,20 @@ test('blockade: a blocked cell stops the walk (the player only turns)', () => {
   step(world, p, readInput(hold('right')));
   equal(world.player.walking?.dx, 1);
 });
+test('blockade: the kinds: block and solid stop the walk, opaque lets it through', () => {
+  equal(Object.keys(BLOCKADES), ['block', 'solid', 'opaque']);
+  equal([walkable(undefined), walkable('block'), walkable('solid'), walkable('opaque'), walkable('lava')], [true, false, false, true, false]);
+  equal([fades(undefined), fades('block'), fades('solid'), fades('opaque')], [true, true, false, false]);
+  const p = readProject(adventure);
+  const world = createWorld(p);
+  const s = p.scenes.find(sc => sc.id === world.player.scene);
+  block(s, world.player.x + 1, world.player.y, 'solid');
+  step(world, p, readInput(hold('right')));
+  equal(world.player.walking, null);
+  block(s, world.player.x + 1, world.player.y, 'opaque');
+  step(world, p, readInput(hold('right')));
+  equal(world.player.walking?.dx, 1);
+});
 test('blockade: the bucket blocks a whole lake and nothing around it', () => {
   const p = readProject({ format: 2, scenes: [{ id: 's' }] });
   const s = p.scenes[0];
@@ -230,12 +244,14 @@ test('project: format 2 comes up to 3: the buildings list becomes pieces on cell
   equal([p.format, p.scenes[0].buildings], [3, {}]);
   equal(readProject({ format: 3, revision: 2.7, scenes: [{ id: 'a' }] }).revision, 2);
 });
-test('buildings: placing a piece blocks its cell as the piece says; taking it off frees it', () => {
+test('buildings: placing a piece sets its cell\'s blockade as the piece says; taking it off frees it', () => {
   const p = readProject({ format: 3, scenes: [{ id: 's' }] });
   const s = p.scenes[0];
   equal(place(s, 1, 1, 'wall'), true);
   equal(place(s, 2, 1, 'door'), true);
-  equal([s.blockade['1,1'], s.blockade['2,1']], ['block', undefined]);
+  equal(place(s, 3, 1, 'roof-red'), true);
+  equal([s.blockade['1,1'], s.blockade['2,1'], s.blockade['3,1']], ['solid', 'opaque', 'block']);
+  for (const piece of Object.values(PIECES)) equal(piece.blockade === undefined || piece.blockade in BLOCKADES, true);
   equal(place(s, 1, 1, 'nothing'), false);
   equal(unplace(s, 1, 1), true);
   equal([s.buildings['1,1'], s.blockade['1,1'], unplace(s, 1, 1)], [undefined, undefined, false]);
@@ -262,12 +278,12 @@ test('pieces: every piece draws rows of one width, in colours it knows, and join
   const joined = pieceLook('s', 0, 0, 'wall', () => 'wall').key;
   equal(lone === joined, false);
 });
-test('adventure: the town blocks its walls and its water, and the start is free', () => {
+test('adventure: every piece\'s cell has the piece\'s blockade, water blocks, and the start is free', () => {
   const p = readProject(adventure);
   const s = p.scenes.find((x) => x.id === p.start.scene);
   const at = p.start.x + ',' + p.start.y;
   equal([s.blockade[at], s.buildings[at]], [undefined, undefined]);
-  for (const [key, name] of Object.entries(s.buildings)) equal(Boolean(s.blockade[key]), PIECES[name].blocks, key);
+  for (const [key, name] of Object.entries(s.buildings)) equal(s.blockade[key] ?? null, PIECES[name].blockade ?? null, key);
   for (const [key, ground] of Object.entries(s.terrain)) if (ground === 'water') equal(s.blockade[key], 'block', key);
 });
 
