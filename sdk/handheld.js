@@ -25,10 +25,11 @@
 //                                              Handheld.hints([]) hides it
 //                                              { ..., on: true } marks one as chosen; a tap or click
 //                                              on a hint comes back as Handheld.on('hint', (button) => ...)
-//   Handheld.badges([{ button: 'c', at: { x, y } }, ...])
+//   Handheld.badges([{ button: 'c', at: { x, y }, size }, ...])
 //                                              single button pictures, each centred at x, y (% of the
 //                                              screen's short side, from top left; no at: the top
-//                                              right corner); Handheld.badges([]) hides them
+//                                              right corner; size: its width, same unit, default 8);
+//                                              Handheld.badges([]) hides them
 //   Handheld.offerDevMode(on)                  the game has a Dev Mode: the console's SYSTEM menu
 //                                              shows "Dev Mode" (or "Leave Dev Mode" while on is true)
 //   Handheld.on('dev', (on) => ...)            the player picked it in the SYSTEM menu

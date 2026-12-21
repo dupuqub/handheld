@@ -1,21 +1,19 @@
 // editor.js: Dev Mode. The game is stopped (no steps) while it is open.
-// A header drops from the top, in two rows:
-//   1. zoom out (L) | the scene being edited | the part of the game being edited
-//      (background, terrain, blockade, buildings, actors, logic), half and half | zoom in (R);
-//   2. the part's material (for terrain: the ground to paint with) | the C, which is how
-//      the buttons reach the header.
-// With buttons, the console draws L, R and C in their slots (Handheld.badges); with mouse
-// or touch the zoom slots are magnifier buttons and the C slot is gone.
+// The header drops from the top: the scene being edited | the part of the game being
+// edited (background, terrain, blockade, buildings, actors, logic), half and half.
+// The footer, in one row: the part's material (terrain: the ground to paint with) | the
+// tools, each a light face with its button and icon: A pencil, B eraser, D bucket. The
+// zoom grows out of the footer as tabs in the corners (L and a magnifier −, a magnifier +
+// and R; lying, the tabs hang from the header, where L and R are on the console).
+// The console draws L, R, A, B, D with the real buttons (Handheld.badges); its own hints
+// show only while a list is open (A choose, B close).
 // The drop-downs are our own (dropdown.js). Leaving is the console's: SYSTEM → Play Mode.
-// The tools are the buttons, shown by the hints the console draws at the bottom with the
-// real buttons (Handheld.hints): A paint, B erase, D bucket.
-// - console buttons, on the grid: the analog or D-pad moves the cursor a cell at a time
-//   (held, it repeats); A paints, B erases (hold them while moving to keep going), D fills
-//   with the bucket; L / R zoom out / in; C takes the focus up to the header;
-// - console buttons, on the header: left and right move between the drop-downs, A opens
-//   one; in an open list up/down choose, A picks, B closes; C goes back to the grid;
-// - mouse: left button uses the tool picked in the hints (paint at first), right erases;
-// - touch: a finger uses the tool picked in the hints (tap a hint to pick it).
+// - console buttons: the analog or D-pad moves the cursor a cell at a time (held, it
+//   repeats); A paints, B erases (hold them while moving to keep going), D fills with the
+//   bucket; L / R zoom out / in; in an open list up / down choose, A picks, B closes;
+// - mouse: left button uses the tool picked in the footer (the pencil at first), right
+//   erases, the wheel zooms;
+// - touch: a finger uses the tool picked in the footer.
 // Only the buttons above are used: every other binding is the user's to decide.
 // A first, provisional editor: its design is still to be agreed with the user.
 
@@ -35,6 +33,11 @@ const ZOOMS = [0.5, 1, 2, 4];
 
 // The tools are buttons: A paints, B erases, D fills (the bucket).
 const TOOL_OF = { a: 'brush', b: 'eraser', d: 'bucket' };
+const ICONS = {
+  brush: '<path fill="currentColor" d="M11.3 1.3a1 1 0 0 1 1.4 0l2 2a1 1 0 0 1 0 1.4l-8.5 8.5-3.6 1.2a.5.5 0 0 1-.6-.6l1.2-3.6zM10 4.6l-6.6 6.6-.7 2.1 2.1-.7L11.4 6z"/>',
+  eraser: '<path fill="currentColor" d="M9.2 1.8a1.5 1.5 0 0 1 2.1 0l3 3a1.5 1.5 0 0 1 0 2.1L8.6 12.6H14v1.6H5.6l-3.9-3.9a1.5 1.5 0 0 1 0-2.1zM6 6.1l-3.2 3.2 3.4 3.3h.1L9.5 9.6z"/>',
+  bucket: '<path fill="currentColor" d="M6.6 1.2 13 7.6a1 1 0 0 1 0 1.4l-4.6 4.6a1 1 0 0 1-1.4 0L2 8.6a1 1 0 0 1 0-1.4l3.3-3.3-1-1zm-.2 4L3.6 8h7.9L6.4 2.9zM13.8 10.4s1.7 1.9 1.7 3a1.7 1.7 0 0 1-3.4 0c0-1.1 1.7-3 1.7-3z"/>',
+};
 
 export function createEditor({ canvas, context, world, project, Handheld, onChange, resizeView }) {
   const t = Handheld.texts({
@@ -61,8 +64,6 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   let using = matchMedia('(any-pointer: coarse)').matches ? 'touch' : 'mouse';   // 'pad', 'mouse' or 'touch'
   let stroke = null;         // the mouse or finger painting now: { id, tool, last }
   let held = null;           // the direction held on the console: { name, next }
-  let focus = 'grid';        // console buttons drive the 'grid' or the 'header'
-  let at = 0;                // the header drop-down the focus is on
   let zoom = 1;              // index in ZOOMS
 
   // The header.
@@ -70,38 +71,62 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   header.className = 'dev';
   const top = document.createElement('div');
   top.className = 'row';
-  const tools = document.createElement('div');
-  tools.className = 'row';
-  header.append(top, tools);
-  document.body.append(header);
-  // Zoom slots, at the ends of the top row: room for L / R (buttons) or a magnifier.
-  const zoomSlot = (step, icon) => {
-    const box = document.createElement('span');
-    box.className = 'zoom-slot';
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${icon}</svg>`;
-    button.onclick = () => setZoom(zoom + step);
-    button.addEventListener('keydown', (e) => e.preventDefault());   // Enter and Space are the console's
-    box.append(button);
-    return box;
+  header.append(top);
+  const groundTab = document.createElement('footer');   // the material and the tools
+  groundTab.className = 'ground-tab';
+  document.body.append(header, groundTab);
+  // Zoom, small in the corners: one light button holding L / R (drawn by the console) and a
+  // magnifier; tapped or clicked, it zooms too.
+  const zoomSlot = (step, icon, side) => {
+    const box = document.createElement('button');
+    box.type = 'button';
+    box.className = `zoom ${side}`;
+    const face = document.createElement('span');
+    face.className = 'zoom-face';
+    const key = document.createElement('span');
+    key.className = 'zoom-key';
+    const lensIcon = document.createElement('span');
+    lensIcon.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${icon}</svg>`;
+    box.onclick = () => setZoom(zoom + step);
+    box.addEventListener('keydown', (e) => e.preventDefault());   // Enter and Space are the console's
+    side === 'left' ? face.append(key, lensIcon) : face.append(lensIcon, key);
+    box.append(face);
+    document.body.append(box);
+    return key;
   };
   const lens = '<circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 10l4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>';
-  const zoomOut = zoomSlot(1, lens + '<path d="M4.3 6.5h4.4" stroke="currentColor" stroke-width="1.6"/>');
-  const zoomIn = zoomSlot(-1, lens + '<path d="M4.3 6.5h4.4M6.5 4.3v4.4" stroke="currentColor" stroke-width="1.6"/>');
+  const zoomOut = zoomSlot(1, lens + '<path d="M4.3 6.5h4.4" stroke="currentColor" stroke-width="1.6"/>', 'left');
+  const zoomIn = zoomSlot(-1, lens + '<path d="M4.3 6.5h4.4M6.5 4.3v4.4" stroke="currentColor" stroke-width="1.6"/>', 'right');
 
   const sceneMenu = createDropdown({ className: 'scene', label: () => t('scene'), onPick: (id) => goToScene(id) });
   const partMenu = createDropdown({ className: 'part', label: () => t('part'), onPick: (name) => { part = name; texts(); } });
   const groundMenu = createDropdown({ className: 'ground', label: () => t('ground'), onPick: (name) => { tile = name; if (tool === 'eraser') tool = 'brush'; texts(); render(); } });
   // Blockade has one material for now (later maybe: swim only, a ledge you jump down).
   const blockMenu = createDropdown({ className: 'ground', label: () => t('blockade'), onPick: () => {} });
-  const slot = document.createElement('span');
-  slot.className = 'corner-slot';
-  top.append(zoomOut, sceneMenu.root, partMenu.root, zoomIn);
-  tools.append(groundMenu.root, blockMenu.root, slot);
+  top.append(sceneMenu.root, partMenu.root);
+  groundTab.append(groundMenu.root, blockMenu.root);
+  // The tools: a light face each, room for its button (the console draws it) and an icon.
+  const toolFaces = Object.entries(TOOL_OF).map(([button, name]) => {
+    const face = document.createElement('button');
+    face.type = 'button';
+    face.className = 'tool-face';
+    const key = document.createElement('span');
+    key.className = 'zoom-key';
+    const icon = document.createElement('span');
+    icon.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${ICONS[name]}</svg>`;
+    face.append(key, icon);
+    face.onclick = () => {
+      tool = name;
+      use(matchMedia('(any-pointer: coarse)').matches ? 'touch' : 'mouse');   // tapped or clicked
+      texts();
+      render();
+    };
+    face.addEventListener('keydown', (e) => e.preventDefault());   // Enter and Space are the console's
+    groundTab.append(face);
+    return { button, name, face, key };
+  });
 
-  // The header's drop-downs, left to right as the console's directions see them (the
-  // hidden material is skipped).
+  // The drop-downs: one open list at a time; console buttons choose in it (up, down, A, B).
   const menus = [sceneMenu, partMenu, groundMenu, blockMenu];
   const openMenu = () => menus.find((menu) => menu.isOpen) ?? null;
 
@@ -116,78 +141,44 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     blockMenu.set([{ value: 'block', label: t('blocked'), swatch: paintCross }], 'block');
     groundMenu.root.hidden = part !== 'terrain';
     blockMenu.root.hidden = part !== 'blockade';
-    header.classList.toggle('pad', using === 'pad');
-    showFocus();
     hints();
   }
   Handheld.on('language', texts);
 
-  // The hints at the bottom and L, R, C in the header, drawn by the console with the real buttons.
+  // The buttons on the zoom and the tools (L, R, A, B, D), drawn by the console with the
+  // real buttons, and the console's hints while a list is open.
   function hints() {
     if (!open) return;
     // A slot's centre, in % of the screen's short side (this page is the screen; the
     // header sits at its top left, so offsets inside it are the page's).
     const short = Math.min(innerWidth, innerHeight) / 100;
-    const at = (el) => ({ x: (el.offsetLeft + el.offsetWidth / 2) / short, y: (el.offsetTop + el.offsetHeight / 2) / short });
-    Handheld.badges(using === 'pad' ? [
-      { button: 'l', at: at(zoomOut) },
-      { button: 'r', at: at(zoomIn) },
-      { button: 'c', at: at(slot) },
-    ] : []);
-    if (using === 'pad' && focus === 'header') {
-      if (openMenu()) return Handheld.hints([{ button: 'a', text: t('choose') }, { button: 'b', text: t('close') }]);
-      return Handheld.hints([{ button: 'a', text: t('open') }]);
-    }
-    // The tools. Buttons use them directly; mouse and touch pick one by tapping its hint.
-    const picked = (name) => using !== 'pad' && tool === name;
+    document.documentElement.style.setProperty('--header-height', header.offsetHeight + 'px');   // where the lying zoom tabs hang
+    document.documentElement.style.setProperty('--ground-height', groundTab.offsetHeight + 'px');   // where the standing ones stand
+    const centre = (el) => { const box = el.getBoundingClientRect(); return { x: (box.left + box.width / 2) / short, y: (box.top + box.height / 2) / short }; };
     const blockade = part === 'blockade';
-    Handheld.hints([
-      { button: 'a', text: t(blockade ? 'block' : 'paint'), on: picked('brush') },
-      { button: 'b', text: t(blockade ? 'free' : 'erase'), on: picked('eraser') },
-      { button: 'd', text: t('fill'), on: picked('bucket') },
+    for (const { name, face } of toolFaces) {
+      // Buttons use the tools directly; mouse and touch pick one by tapping its face.
+      face.classList.toggle('on', using !== 'pad' && tool === name);
+      face.setAttribute('aria-label', t({ brush: blockade ? 'block' : 'paint', eraser: blockade ? 'free' : 'erase', bucket: 'fill' }[name]));
+    }
+    Handheld.badges([
+      { button: 'l', at: centre(zoomOut), size: 5.5 },
+      { button: 'r', at: centre(zoomIn), size: 5.5 },
+      ...toolFaces.map(({ button, key }) => ({ button, at: centre(key), size: 5.5 })),
     ]);
+    Handheld.hints(using === 'pad' && openMenu() ? [{ button: 'a', text: t('choose') }, { button: 'b', text: t('close') }] : []);
   }
-  Handheld.on('hint', (button) => {
-    if (!open || !TOOL_OF[button]) return;
-    tool = TOOL_OF[button];
-    use(matchMedia('(any-pointer: coarse)').matches ? 'touch' : 'mouse');   // a hint was tapped or clicked
-    hints();
-    render();
-  });
   function use(kind) {
     if (kind === using) return;
     using = kind;
-    if (kind !== 'pad' && focus === 'header') setFocus('grid');
     texts();
   }
 
-  // The header focus (console buttons only).
-  function showFocus() {
-    menus.forEach((menu, i) => menu.focus(focus === 'header' && i === at));
-  }
-  function setFocus(next) {
-    focus = next;
-    if (next === 'grid') menus.forEach((menu) => menu.close());
-    if (next === 'header') at = 0;
-    showFocus();
-    hints();
-  }
-  function headerPress(button) {
-    const menu = openMenu();
-    if (menu) {
-      if (button === 'up' || button === 'down') menu.move(button === 'down' ? 1 : -1);
-      else if (button === 'a') menu.pick();
-      else if (button === 'b') menu.close();
-    } else if (button === 'c') {
-      return setFocus('grid');
-    } else if (button === 'left' || button === 'right') {
-      const usable = menus.filter((menu) => !menu.root.hidden);
-      const i = usable.indexOf(menus[at]) + (button === 'right' ? 1 : -1);
-      at = menus.indexOf(usable[Math.min(usable.length - 1, Math.max(0, i))]);
-    } else if (button === 'a') {
-      menus[at].open();
-    }
-    showFocus();
+  // An open list takes the console's buttons: up / down choose, A picks, B closes.
+  function listPress(menu, button) {
+    if (button === 'up' || button === 'down') menu.move(button === 'down' ? 1 : -1);
+    else if (button === 'a') menu.pick();
+    else if (button === 'b') menu.close();
     hints();
   }
 
@@ -213,7 +204,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   function covered() {
     const perCss = canvas.height / (canvas.clientHeight || canvas.height);
     const short = Math.min(innerWidth, innerHeight);
-    return { top: Math.ceil(header.offsetHeight * perCss), bottom: Math.ceil(short * 0.12 * perCss), side: TILE / 2 };
+    return { top: Math.ceil(header.offsetHeight * perCss), bottom: Math.ceil(groundTab.offsetHeight * perCss), side: TILE / 2 };
   }
   function clampEdit() {
     const v = view();
@@ -355,8 +346,8 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   Handheld.on('press', (button) => {
     if (!open) return;
     use('pad');
-    if (focus === 'header') return headerPress(button);
-    if (button === 'c') return setFocus('header');
+    const menu = openMenu();
+    if (menu) return listPress(menu, button);
     if (STEP[button]) {
       moveCursor(button);
       held = { name: button, next: performance.now() + REPEAT_DELAY };
@@ -374,7 +365,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   function tick(now) {
     if (!open) return;
     requestAnimationFrame(tick);
-    if (held && focus === 'grid' && Handheld.state[held.name] && now >= held.next) {
+    if (held && !openMenu() && Handheld.state[held.name] && now >= held.next) {
       held.next = now + REPEAT_EVERY;
       moveCursor(held.name);
     }
@@ -390,7 +381,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
       requestAnimationFrame(tick);
     },
     close() {
-      setFocus('grid');
+      menus.forEach((menu) => menu.close());
       zoom = 1;
       resizeView(1);
       open = false;

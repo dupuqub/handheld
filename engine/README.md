@@ -102,39 +102,41 @@ the console's menu, Dev Mode and a hidden page stop the steps; the picture stays
 
 SYSTEM → **Dev Mode** (the console shows the item for a game that calls
 `Handheld.offerDevMode()`; while editing it says **Play Mode**, which leaves). The steps
-stop and a header drops, in two rows:
+stop. The layout follows one idea: **the header is what is being edited, the footer is
+how**.
 
-1. zoom out (L) | the scene | the part of the game being edited (background, terrain, blockade,
-   buildings, actors, logic: terrain and blockade work yet, the others are greyed out),
-   half and half | zoom in (R);
-2. the part's material (terrain: the ground to paint with; blockade: "blocked") | the C,
-   drawn there by the console (with buttons only): it is how the buttons reach the header.
+- header: the scene | the part of the game (background, terrain, blockade, buildings,
+  actors, logic: terrain and blockade work yet, the others are greyed out), half and half.
+- footer, one row: the part's material (terrain: the ground; blockade: "blocked", one
+  kind for now, more may come) | the tools, a light face each with its real button and an
+  icon: **A pencil · B eraser · D bucket**.
+- zoom: tabs growing out of the footer in its corners (L with a magnifier −, a
+  magnifier + with R); lying they hang from the header, where L and R are on the console.
+  The tabs have the bars' margin and edge line and reach into the bar, so the space
+  between a tab and the bar's controls is one margin.
 
-**Blockade** is its own layer (`scene.blockade`, "x,y" -> true): where nobody may walk,
-whatever the art, so a wall can be invisible and a bridge can cross water. Editing it
-dims the terrain and marks blocked cells with a red cross; A blocks, B frees, D blocks a
-whole joined area of the same ground (a lake in one tap).
+The console draws L, R, A, B, D with the player's colours and gamepad profile
+(`Handheld.badges()`); its own hints (`Handheld.hints()`) show only while a list is open.
 
-**Zoom**: L out, R in, shown at the ends of the header's top row (the console draws L
-and R there; with mouse or touch they are magnifier buttons; the mouse wheel too), 4 steps (the canvas gets 2× more pixels,
-the same, half, a quarter). **The camera may go past the scene's edges** by what the
-header and the hints cover, so no cell stays hidden under them.
+**Blockade** is its own layer (`scene.blockade`): where nobody may walk, whatever the art,
+so a wall can be invisible and a bridge can cross water. Editing it dims the terrain and
+marks blocked cells with a red cross; A blocks, B frees, D blocks a whole joined area of
+the same ground (a lake in one tap).
 
-The tools are the buttons, and the hints at the bottom (drawn by the console with the
-real buttons, the player's colours and gamepad profile: `Handheld.hints()`,
-`Handheld.badges()`) are the whole toolbar: **A Paint · B Erase · D Bucket**.
+**The camera may go past the scene's edges** by what the header and footer cover, so no
+cell stays hidden under them. Zoom: 4 steps (the canvas gets 2× more pixels, the same,
+half, a quarter).
 
-- console buttons, on the grid: the analog or D-pad moves the cursor a cell at a time
-  (held, it repeats); A paints, B erases (hold them while moving to keep going), D fills;
-  L / R zoom; C takes the focus up to the header (to the scene).
-- console buttons, on the header: left / right move between the drop-downs, A opens
-  one; in an open list up / down choose, A picks, B closes; C goes back to the grid.
-- mouse and touch: tap or click a hint to pick its tool (it lights up); the finger or
-  the left button uses it; the right button always erases.
+- console buttons: the analog or D-pad moves the cursor a cell at a time (held, it
+  repeats); A paints, B erases (hold them while moving to keep going), D fills; L / R zoom;
+  in an open list up / down choose, A picks, B closes.
+- mouse: the left button uses the tool picked in the footer, the right one erases, the
+  wheel zooms.
+- touch: a finger uses the tool picked in the footer; the zoom tabs zoom.
 
 The bucket fills the cell and every cell joined to it with the same terrain (`fill` in
-`edit.js`). **Buttons are scarce**: Dev Mode uses only the directions, A, B, C, D, L and R. Any
-other binding is the user's decision (L/R switching scenes was tried and removed).
+`edit.js`). **Buttons are scarce**: any binding beyond these is the user's decision (L/R
+switching scenes was tried and removed; C reaching the header was tried and removed).
 
 Leaving returns to wherever the player is. Edits go to the player's own copy of the
 project, `localStorage['poketo-project-v1:games/<id>/']`, played from then on; the

@@ -12,28 +12,52 @@
     canvas { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
     /* Dev Mode (editor.js): a header drops from the top; the hints at the bottom are the console's. */
     .dev { position: absolute; left: 0; right: 0; display: flex; gap: calc(var(--gp) * 3); align-items: center;
-      padding: calc(var(--gp) * 3); background: #0e1b22e8; color: #fff5dd; font: 600 calc(var(--gp) * 6.5) system-ui;
+      padding: calc(var(--gp) * 3); background: #0e1b22; color: #fff5dd; font: 600 calc(var(--gp) * 6.5) system-ui;
       transition: transform .25s ease; }
     header.dev { top: 0; flex-direction: column; align-items: stretch; border-bottom: calc(var(--gp) * 0.5) solid #ffffff21;
       transform: translateY(-110%); }
     header.dev .row { display: flex; gap: calc(var(--gp) * 3); align-items: center; }
     header.dev .row[hidden] { display: none; }
-    /* Room for the C the console draws (Handheld.badges), only with buttons. */
-    header.dev .corner-slot { display: none; }
-    header.dev.pad .corner-slot { display: block; flex: none; width: calc(var(--gp) * 14.4); }
-    /* Zoom at the ends of the top row: a magnifier (mouse, touch) or room for L / R (buttons). */
-    header.dev .zoom-slot { flex: none; width: calc(var(--gp) * 15); height: calc(var(--gp) * 15); }
-    header.dev .zoom-slot button { width: 100%; padding: 0; justify-content: center; cursor: pointer; }
-    header.dev .zoom-slot svg { width: calc(var(--gp) * 8); height: calc(var(--gp) * 8); }
-    header.dev.pad .zoom-slot button { display: none; }
+    /* Zoom, small in the bottom corners just above the console's hints (11% of the short
+       side): room for L / R, which the console draws, and a magnifier button. */
+    /* Zoom: a tab growing out of the footer (standing) or the header (lying), with the
+       same dark margin (3 gp) and edge line as they have. It reaches into the bar so the
+       space between its face and the bar's controls is one margin, not two. */
+    .zoom { position: absolute; bottom: calc(var(--ground-height, 11vmin) - var(--gp) * 3.5); display: none;
+      padding: calc(var(--gp) * 3); border: calc(var(--gp) * .5) solid #ffffff21; border-bottom: 0;
+      background: #0e1b22; background-clip: padding-box; color: #fff5dd; cursor: pointer; }
+    .zoom-face { display: flex; align-items: center; gap: calc(var(--gp) * 1); padding: calc(var(--gp) * 1.5);
+      border-radius: calc(var(--gp) * 3); background: #4a6670; }
+    body.dev-mode .zoom { display: block; }
+    .zoom.left { left: 0; border-left: 0; border-top-right-radius: calc(var(--gp) * 6); }
+    .zoom.right { right: 0; border-right: 0; border-top-left-radius: calc(var(--gp) * 6); }
+    @media (orientation: landscape) {
+      .zoom { bottom: auto; top: calc(var(--header-height, 0px) - var(--gp) * 3.5); border-top: 0; border-bottom: calc(var(--gp) * .5) solid #ffffff21; }
+      .zoom.left { border-radius: 0 0 calc(var(--gp) * 6) 0; }
+      .zoom.right { border-radius: 0 0 0 calc(var(--gp) * 6); }
+    }
+    .zoom-key { width: calc(var(--gp) * 9.9); height: calc(var(--gp) * 9.9); flex: none; }
+    .zoom svg { width: calc(var(--gp) * 8); height: calc(var(--gp) * 8); display: block; }
     body.dev-mode .dev { transform: none; }
-    .dev button { height: calc(var(--gp) * 15); border: 0; border-radius: calc(var(--gp) * 3); background: #30454d;
+    :is(.dev, .ground-tab) button { height: calc(var(--gp) * 15); border: 0; border-radius: calc(var(--gp) * 3); background: #30454d;
       color: inherit; font: inherit; padding: 0 calc(var(--gp) * 4); display: flex; align-items: center; gap: calc(var(--gp) * 2.5); }
     /* Our drop-down (dropdown.js), in the colours of the console's menu. */
     .dd { position: relative; }
     header.dev .dd.scene, header.dev .dd.part { flex: 1; min-width: 0; }   /* half and half */
-    header.dev .dd.ground { flex: 1; min-width: 0; }
-    header.dev .dd[hidden] { display: none; }
+    .dd[hidden] { display: none; }
+    /* The footer, one row: the material | the tools (a light face each: room for the button
+       the console draws, and an icon). As tall as the console's hints, which cover it only
+       while the header has the focus. */
+    .ground-tab { position: absolute; left: 0; right: 0; bottom: 0; display: none; box-sizing: border-box; min-height: 11vmin;
+      align-items: center; gap: calc(var(--gp) * 3); padding: calc(var(--gp) * 3);
+      border-top: calc(var(--gp) * .5) solid #ffffff21; background: #0e1b22; color: #fff5dd; font: 600 calc(var(--gp) * 6.5) system-ui; }
+    body.dev-mode .ground-tab { display: flex; }
+    .ground-tab .dd { flex: 1; min-width: 0; }
+    .ground-tab .tool-face { flex: none; gap: calc(var(--gp) * 1); padding: 0 calc(var(--gp) * 2) 0 calc(var(--gp) * 1.5);
+      background: #4a6670; color: #fff5dd; cursor: pointer; }
+    .ground-tab .tool-face.on { background: #ffdb79; color: #14232b; }
+    .tool-face svg { width: calc(var(--gp) * 8); height: calc(var(--gp) * 8); display: block; }
+    .ground-tab .dd-list { top: auto; bottom: calc(100% + var(--gp) * 2); }   /* opens upwards */
     .dd-option[aria-disabled="true"] { opacity: .4; cursor: default; }
     .dd-button { width: 100%; cursor: pointer; }
     .dd-button span { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -50,10 +74,10 @@
     .dd-option + .dd-option { margin-top: calc(var(--gp) * 1); }
     .dd-option[aria-selected="true"] { background: #30454d; }
     .dd-option.active { background: #ffdb79; color: #14232b; }
-    .dev button[aria-pressed="true"] { background: #ffdb79; color: #14232b; }
-    .dev svg { width: calc(var(--gp) * 8); height: calc(var(--gp) * 8); }
-    .dev canvas { width: calc(var(--gp) * 8); height: calc(var(--gp) * 8); image-rendering: pixelated; }
-    .dev i { font-style: normal; }
+    :is(.dev, .ground-tab) button[aria-pressed="true"] { background: #ffdb79; color: #14232b; }
+    :is(.dev, .ground-tab) svg { width: calc(var(--gp) * 8); height: calc(var(--gp) * 8); }
+    :is(.dev, .ground-tab) canvas { width: calc(var(--gp) * 8); height: calc(var(--gp) * 8); image-rendering: pixelated; }
+    :is(.dev, .ground-tab) i { font-style: normal; }
     body.dev-mode > canvas { cursor: crosshair; touch-action: none; }
     p { position: absolute; inset: 0; margin: auto; height: fit-content; padding: 1em;
         color: #fff5dd; font: calc(var(--gp) * 7) system-ui; text-align: center; white-space: pre-line; }

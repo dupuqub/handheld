@@ -22,7 +22,8 @@ export function createCartridge(screen, path, { onReady, onKey, onExit, onSystem
     else if (message.type === 'badges') {
       const place = (at) => (at && Number.isFinite(at.x) && Number.isFinite(at.y) ? { x: at.x, y: at.y } : null);
       const items = Array.isArray(message.items) ? message.items : [];
-      onBadges?.(items.filter((item) => typeof item?.button === 'string').map((item) => ({ button: item.button, at: place(item.at) })));
+      const size = (value) => (Number.isFinite(value) ? Math.min(20, Math.max(2, value)) : null);
+      onBadges?.(items.filter((item) => typeof item?.button === 'string').map((item) => ({ button: item.button, at: place(item.at), size: size(item.size) })));
     }
     else if (message.type === 'system-buttons') onSystemButtons?.(Boolean(message.take));
     else if (message.type === 'key') onKey(String(message.key), Boolean(message.down), message.code, message.location);

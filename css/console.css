@@ -268,7 +268,7 @@ img { -webkit-user-drag: none; }
   position: absolute; left: 0; right: 0; bottom: 0;
   display: flex; justify-content: center; align-items: center; gap: 1cqmin;
   min-height: 11cqmin; padding: 0 1.5cqmin; box-sizing: border-box;
-  background: #0e1b22e8; border-top: .3cqmin solid #ffffff21;
+  background: #0e1b22; border-top: .3cqmin solid #ffffff21;
   color: #fff5dd; font: 600 4cqmin/1.2 system-ui; pointer-events: none;
 }
 .cart-hints button { display: flex; align-items: center; gap: 1.2cqmin; white-space: nowrap; pointer-events: auto;

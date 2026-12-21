@@ -72,13 +72,16 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
       return item;
     }));
     hintBar.hidden = !hints.length;
-    hintBadges.replaceChildren(...badges.filter(({ button }) => dev.controls[button]).map(({ button, at }) => {
+    hintBadges.replaceChildren(...badges.filter(({ button }) => dev.controls[button]).map(({ button, at, size }) => {
       const badge = document.createElement('div');
       badge.className = 'cart-corner';
-      badge.append(keyArt(button));
+      const art = keyArt(button);
+      const width = size || 8;   // % of the screen's short side
+      art.style.width = `${width}cqmin`;
+      badge.append(art);
       // Where the game wants it: the centre, in % of the screen's short side, from the top
       // left; without a place, the top right corner.
-      if (at) Object.assign(badge.style, { left: `calc(${at.x}cqmin - 4cqmin)`, top: `calc(${at.y}cqmin - 4cqmin)`, right: 'auto' });
+      if (at) Object.assign(badge.style, { left: `calc(${at.x}cqmin - ${width / 2}cqmin)`, top: `calc(${at.y}cqmin - ${width / 2}cqmin)`, right: 'auto' });
       return badge;
     }));
     hintBadges.hidden = !hintBadges.childElementCount;
