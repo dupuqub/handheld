@@ -86,7 +86,8 @@ at phone sizes.
   draws the real buttons: a hint bar at the bottom, or single buttons where the game says).
   Console → cartridge also `{type:'art', images}`: PNG pictures of the buttons as they look now
   (`js/keyart.js`: colour, profile face or keyboard key, model), sent on ready and whenever
-  they change; the game reads them with `Handheld.art(button)` and draws them in its own page,
+  they change. On the Keyboard profile the key fills the cap (games show them small) and
+  long names become symbols (⇧ ␣ ↵ ⇥ ⌫ arrows: `KEY_SYMBOLS` in js/system.js). The game reads them with `Handheld.art(button)` and draws them in its own page,
   so its own UI can go over them (the user's rule, 2026-12-21: the console lends its art to
   the games, which draw it; prefer it to badges, which the console lays over the game).
   `sdk/handheld.js` documents each one at its top.

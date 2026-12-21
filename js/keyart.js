@@ -29,8 +29,9 @@ function contain(ctx, img, x, y, w, h) {
 
 // control: dev.controls[name]; name: the control ('a', 'l', ...); orientation: 'h' | 'v';
 // face: [x, y] in gamepads.png when the profile draws this button, else null;
-// switchDim: true for the Switch profile's faces.
-export async function renderKey({ control, name, orientation, face, switchDim }) {
+// switchDim: true for the Switch profile's faces; keyText: the key's name or symbol on the
+// Keyboard profile (artKey in system.js), else null.
+export async function renderKey({ control, name, orientation, face, switchDim, keyText }) {
   const { el, cap, gloss } = control;
   const w = cap.width;
   const h = cap.height;
@@ -54,24 +55,34 @@ export async function renderKey({ control, name, orientation, face, switchDim })
   // The label box: the whole button; on L and R moved off the cap's middle like on the device.
   const shift = triangle ? h * 0.145 * (orientation === 'v' ? 1 : -1) : 0;
   const label = el.querySelector('.control-label');
-  const key = label?.dataset.key;
+  const key = keyText;
   if (key) {
-    // Keyboard profile: the key's name, pressed into the cap.
-    const size = parseFloat(label.style.getPropertyValue('--key-size')) || 30;
-    const px = (w * size) / 100;
+    // Keyboard profile: the key's name or symbol, pressed into the cap. Games show these
+    // pictures small (a tab, a hint), so it fills the cap instead of the device's size: its
+    // drawn shape (not the font's box: ␣ is small in its own) as big as fits the cap's
+    // flat middle (on L and R, the triangle's wide side), and centred there.
     const centreX = name === 'l' ? w * 0.65 / 2 : name === 'r' ? w * 0.35 + w * 0.65 / 2 : w / 2;
     const centreY = h / 2 + shift;
+    const room = triangle ? { w: w * 0.45, h: h * 0.32 } : { w: w * 0.62, h: h * 0.42 };
     ctx.save();
-    ctx.globalAlpha = 0.7;
+    ctx.font = '800 100px system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    const ink = ctx.measureText(key);
+    const inkW = ink.actualBoundingBoxLeft + ink.actualBoundingBoxRight || 1;
+    const inkH = ink.actualBoundingBoxAscent + ink.actualBoundingBoxDescent || 1;
+    const px = 100 * Math.min(room.w / inkW, room.h / inkH);
+    const k = px / 100;
+    const x = centreX - (ink.actualBoundingBoxRight - ink.actualBoundingBoxLeft) * k / 2;
+    const y = centreY + (ink.actualBoundingBoxAscent - ink.actualBoundingBoxDescent) * k / 2;
     ctx.font = `800 ${px}px system-ui, sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
+    ctx.globalAlpha = 0.85;
     ctx.fillStyle = triangle ? '#060608' : '#060608bb';
-    ctx.fillText(key, centreX, centreY - px * 0.055);
+    ctx.fillText(key, x, y - px * 0.055);
     ctx.fillStyle = triangle ? '#aaa7a8' : '#ffffff9c';
-    ctx.fillText(key, centreX, centreY + px * 0.065);
+    ctx.fillText(key, x, y + px * 0.065);
     ctx.fillStyle = triangle ? '#595758' : '#fafaf8';
-    ctx.fillText(key, centreX, centreY);
+    ctx.fillText(key, x, y);
     ctx.restore();
   } else if (face) {
     // A gamepad profile's own face, with its own light and ink (no gloss).

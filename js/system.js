@@ -8,6 +8,14 @@ const defaults = {
   a: 'k', b: 'l', c: 'i', d: 'j', l: 'shiftleft', r: 'shiftright', select: ' ', start: 'enter',
 };
 const keyLabel = (key) => ({ ' ': t('space'), shiftleft: t('shiftLeft'), shiftright: t('shiftRight') })[key] ?? key.toUpperCase();
+// The key in a picture for the games (Handheld.art), shown small: long names become their
+// symbol, and Shift needs no side (the L or R cap already says it).
+const KEY_SYMBOLS = {
+  shift: '⇧', shiftleft: '⇧', shiftright: '⇧', ' ': '␣', enter: '↵', tab: '⇥', backspace: '⌫',
+  capslock: '⇪', arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→',
+  control: 'Ctrl', alt: 'Alt', meta: '⌘',
+};
+const artKey = (key) => KEY_SYMBOLS[key] ?? keyLabel(key);
 const keyName = (action) => ({ select: 'PAUSE', start: 'SYSTEM', up: t('up'), down: t('down'), left: t('left'), right: t('right') })[action] ?? action.toUpperCase();
 // Symbols in Gamepad API order. Artwork never determines the input position.
 const profiles = {
@@ -101,7 +109,8 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
       if (!control) continue;
       const index = GAMEPAD_FACE.indexOf(name);
       const face = profile !== 'Keyboard' && index >= 0 ? artwork[profile]?.[index] ?? null : null;
-      images[action] = await renderKey({ control, name, orientation: dev.device.dataset.orientation, face, switchDim: profile === 'Switch' });
+      const keyText = profile === 'Keyboard' ? artKey(keys[action]) : null;
+      images[action] = await renderKey({ control, name, orientation: dev.device.dataset.orientation, face, switchDim: profile === 'Switch', keyText });
       if (round !== artRound) return;
     }
     cartridge.send({ type: 'art', images });
