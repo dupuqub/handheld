@@ -104,9 +104,9 @@ SYSTEM → **Dev Mode** (the console shows the item for a game that calls
 `Handheld.offerDevMode()`; while editing it says **Play Mode**, which leaves). The steps
 stop and a header drops, in two rows:
 
-1. the scene | the part of the game being edited (background, terrain, blockade,
+1. zoom out (L) | the scene | the part of the game being edited (background, terrain, blockade,
    buildings, actors, logic: terrain and blockade work yet, the others are greyed out),
-   half and half;
+   half and half | zoom in (R);
 2. the part's material (terrain: the ground to paint with; blockade: "blocked") | the C,
    drawn there by the console (with buttons only): it is how the buttons reach the header.
 
@@ -115,13 +115,14 @@ whatever the art, so a wall can be invisible and a bridge can cross water. Editi
 dims the terrain and marks blocked cells with a red cross; A blocks, B frees, D blocks a
 whole joined area of the same ground (a lake in one tap).
 
-**Zoom**: L out, R in (the mouse wheel too), 4 steps (the canvas gets 2× more pixels,
+**Zoom**: L out, R in, shown at the ends of the header's top row (the console draws L
+and R there; with mouse or touch they are magnifier buttons; the mouse wheel too), 4 steps (the canvas gets 2× more pixels,
 the same, half, a quarter). **The camera may go past the scene's edges** by what the
 header and the hints cover, so no cell stays hidden under them.
 
 The tools are the buttons, and the hints at the bottom (drawn by the console with the
 real buttons, the player's colours and gamepad profile: `Handheld.hints()`,
-`Handheld.corner()`) are the whole toolbar: **A Paint · B Erase · D Bucket**.
+`Handheld.badges()`) are the whole toolbar: **A Paint · B Erase · D Bucket**.
 
 - console buttons, on the grid: the analog or D-pad moves the cursor a cell at a time
   (held, it repeats); A paints, B erases (hold them while moving to keep going), D fills;

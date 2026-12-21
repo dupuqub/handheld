@@ -25,8 +25,10 @@
 //                                              Handheld.hints([]) hides it
 //                                              { ..., on: true } marks one as chosen; a tap or click
 //                                              on a hint comes back as Handheld.on('hint', (button) => ...)
-//   Handheld.corner('c' | null, { x, y }?)     one button picture, in the top right corner or centred
-//                                              at x, y (% of the screen's short side, from top left)
+//   Handheld.badges([{ button: 'c', at: { x, y } }, ...])
+//                                              single button pictures, each centred at x, y (% of the
+//                                              screen's short side, from top left; no at: the top
+//                                              right corner); Handheld.badges([]) hides them
 //   Handheld.offerDevMode(on)                  the game has a Dev Mode: the console's SYSTEM menu
 //                                              shows "Dev Mode" (or "Leave Dev Mode" while on is true)
 //   Handheld.on('dev', (on) => ...)            the player picked it in the SYSTEM menu
@@ -132,8 +134,8 @@
     hints(items = []) {
       window.parent.postMessage({ type: 'hints', items: Array.isArray(items) ? items : [] }, '*');
     },
-    corner(button = null, at = null) {
-      window.parent.postMessage({ type: 'corner', button, at }, '*');
+    badges(items = []) {
+      window.parent.postMessage({ type: 'badges', items: Array.isArray(items) ? items : [] }, '*');
     },
     offerDevMode(on = false) {
       window.parent.postMessage({ type: 'dev-mode', on: Boolean(on) }, '*');

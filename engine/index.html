@@ -18,9 +18,14 @@
       transform: translateY(-110%); }
     header.dev .row { display: flex; gap: calc(var(--gp) * 3); align-items: center; }
     header.dev .row[hidden] { display: none; }
-    /* Room for the C the console draws in the corner (Handheld.corner), only with buttons. */
+    /* Room for the C the console draws (Handheld.badges), only with buttons. */
     header.dev .corner-slot { display: none; }
     header.dev.pad .corner-slot { display: block; flex: none; width: calc(var(--gp) * 14.4); }
+    /* Zoom at the ends of the top row: a magnifier (mouse, touch) or room for L / R (buttons). */
+    header.dev .zoom-slot { flex: none; width: calc(var(--gp) * 15); height: calc(var(--gp) * 15); }
+    header.dev .zoom-slot button { width: 100%; padding: 0; justify-content: center; cursor: pointer; }
+    header.dev .zoom-slot svg { width: calc(var(--gp) * 8); height: calc(var(--gp) * 8); }
+    header.dev.pad .zoom-slot button { display: none; }
     body.dev-mode .dev { transform: none; }
     .dev button { height: calc(var(--gp) * 15); border: 0; border-radius: calc(var(--gp) * 3); background: #30454d;
       color: inherit; font: inherit; padding: 0 calc(var(--gp) * 4); display: flex; align-items: center; gap: calc(var(--gp) * 2.5); }
@@ -39,7 +44,7 @@
       max-height: calc(var(--gp) * 90); overflow-y: auto; padding: calc(var(--gp) * 2); border-radius: calc(var(--gp) * 3);
       background: #14232b; box-shadow: 0 calc(var(--gp) * 3) calc(var(--gp) * 8) #000a; border: calc(var(--gp) * .5) solid #ffffff21; }
     .dd-list[hidden] { display: none; }
-    header.dev .dd:last-child .dd-list { left: auto; right: 0; }   /* the rightmost opens inward */
+    header.dev .dd.part .dd-list { left: auto; right: 0; }   /* the rightmost opens inward */
     .dd-option { display: flex; align-items: center; gap: calc(var(--gp) * 3); height: calc(var(--gp) * 14);
       padding: 0 calc(var(--gp) * 4); border-radius: calc(var(--gp) * 2); white-space: nowrap; cursor: pointer; }
     .dd-option + .dd-option { margin-top: calc(var(--gp) * 1); }

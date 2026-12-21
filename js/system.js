@@ -49,15 +49,15 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
   panel.className = 'system-menu';
   panel.hidden = true;
   // A cartridge's button hints, drawn here so they show the real buttons (Handheld.hints):
-  // a bar at the bottom of the screen and one button in the top right corner. Hidden while
-  // the menu is open.
+  // a bar at the bottom of the screen, and single buttons where the game wants them
+  // (Handheld.badges). Hidden while the menu is open.
   const hintBar = document.createElement('div');
   hintBar.className = 'cart-hints';
-  const hintCorner = document.createElement('div');
-  hintCorner.className = 'cart-corner';
-  dev.screen.append(panel, hintBar, hintCorner);
+  const hintBadges = document.createElement('div');
+  hintBadges.className = 'cart-badges';
+  dev.screen.append(panel, hintBar, hintBadges);
   let hints = [];
-  let corner = null;
+  let badges = [];
   function renderHints() {
     hintBar.replaceChildren(...hints.map(({ button, buttons, text, on }) => {
       // A tap or click on a hint tells the game (Handheld.on('hint')): touch and mouse
@@ -72,11 +72,16 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
       return item;
     }));
     hintBar.hidden = !hints.length;
-    hintCorner.replaceChildren(...(corner && dev.controls[corner.button] ? [keyArt(corner.button)] : []));
-    hintCorner.hidden = !hintCorner.childElementCount;
-    // Where the game wants it: the centre, in % of the screen's short side, from the top left.
-    if (corner?.at) Object.assign(hintCorner.style, { left: `calc(${corner.at.x}cqmin - 4cqmin)`, top: `calc(${corner.at.y}cqmin - 4cqmin)`, right: 'auto' });
-    else Object.assign(hintCorner.style, { left: '', top: '', right: '' });
+    hintBadges.replaceChildren(...badges.filter(({ button }) => dev.controls[button]).map(({ button, at }) => {
+      const badge = document.createElement('div');
+      badge.className = 'cart-corner';
+      badge.append(keyArt(button));
+      // Where the game wants it: the centre, in % of the screen's short side, from the top
+      // left; without a place, the top right corner.
+      if (at) Object.assign(badge.style, { left: `calc(${at.x}cqmin - 4cqmin)`, top: `calc(${at.y}cqmin - 4cqmin)`, right: 'auto' });
+      return badge;
+    }));
+    hintBadges.hidden = !hintBadges.childElementCount;
   }
   addEventListener('poketo-caps-painted', renderHints);
   renderHints();
@@ -298,7 +303,7 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
           given = false;
           devMode = null;
           hints = [];
-          corner = null;
+          badges = [];
           renderHints();
           cartridge.load(launchPath(game));
           close();
@@ -510,7 +515,7 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
     given = false;
     devMode = null;
     hints = [];
-    corner = null;
+    badges = [];
     renderHints();
     paused = false;
     dev.device.classList.remove('paused');
@@ -527,9 +532,9 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
     hints = items.slice(0, 6);
     renderHints();
   }
-  function setCorner(button, at) {
-    corner = button ? { button, at } : null;
+  function setBadges(items) {
+    badges = items.slice(0, 6);
     renderHints();
   }
-  return { handle, actionFor, intercept, openMenu, giveSystemButtons, setDevMode, setHints, setCorner, get paused() { return paused; } };
+  return { handle, actionFor, intercept, openMenu, giveSystemButtons, setDevMode, setHints, setBadges, get paused() { return paused; } };
 }

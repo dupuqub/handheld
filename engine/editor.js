@@ -1,15 +1,17 @@
 // editor.js: Dev Mode. The game is stopped (no steps) while it is open.
 // A header drops from the top, in two rows:
-//   1. the scene being edited | the part of the game being edited (background, terrain,
-//      buildings, actors, logic: only terrain works yet), half and half;
-//   2. the part's material (for terrain: the ground to paint with) | the C the console
-//      draws there (Handheld.corner), which is how the buttons reach the header.
+//   1. zoom out (L) | the scene being edited | the part of the game being edited
+//      (background, terrain, blockade, buildings, actors, logic), half and half | zoom in (R);
+//   2. the part's material (for terrain: the ground to paint with) | the C, which is how
+//      the buttons reach the header.
+// With buttons, the console draws L, R and C in their slots (Handheld.badges); with mouse
+// or touch the zoom slots are magnifier buttons and the C slot is gone.
 // The drop-downs are our own (dropdown.js). Leaving is the console's: SYSTEM → Play Mode.
 // The tools are the buttons, shown by the hints the console draws at the bottom with the
 // real buttons (Handheld.hints): A paint, B erase, D bucket.
 // - console buttons, on the grid: the analog or D-pad moves the cursor a cell at a time
 //   (held, it repeats); A paints, B erases (hold them while moving to keep going), D fills
-//   with the bucket; C takes the focus up to the header;
+//   with the bucket; L / R zoom out / in; C takes the focus up to the header;
 // - console buttons, on the header: left and right move between the drop-downs, A opens
 //   one; in an open list up/down choose, A picks, B closes; C goes back to the grid;
 // - mouse: left button uses the tool picked in the hints (paint at first), right erases;
@@ -71,8 +73,22 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   const tools = document.createElement('div');
   tools.className = 'row';
   header.append(top, tools);
-  // The console draws the C in the slot (Handheld.corner at the slot's centre).
   document.body.append(header);
+  // Zoom slots, at the ends of the top row: room for L / R (buttons) or a magnifier.
+  const zoomSlot = (step, icon) => {
+    const box = document.createElement('span');
+    box.className = 'zoom-slot';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${icon}</svg>`;
+    button.onclick = () => setZoom(zoom + step);
+    button.addEventListener('keydown', (e) => e.preventDefault());   // Enter and Space are the console's
+    box.append(button);
+    return box;
+  };
+  const lens = '<circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 10l4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>';
+  const zoomOut = zoomSlot(1, lens + '<path d="M4.3 6.5h4.4" stroke="currentColor" stroke-width="1.6"/>');
+  const zoomIn = zoomSlot(-1, lens + '<path d="M4.3 6.5h4.4M6.5 4.3v4.4" stroke="currentColor" stroke-width="1.6"/>');
 
   const sceneMenu = createDropdown({ className: 'scene', label: () => t('scene'), onPick: (id) => goToScene(id) });
   const partMenu = createDropdown({ className: 'part', label: () => t('part'), onPick: (name) => { part = name; texts(); } });
@@ -81,7 +97,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   const blockMenu = createDropdown({ className: 'ground', label: () => t('blockade'), onPick: () => {} });
   const slot = document.createElement('span');
   slot.className = 'corner-slot';
-  top.append(sceneMenu.root, partMenu.root);
+  top.append(zoomOut, sceneMenu.root, partMenu.root, zoomIn);
   tools.append(groundMenu.root, blockMenu.root, slot);
 
   // The header's drop-downs, left to right as the console's directions see them (the
@@ -106,13 +122,18 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   }
   Handheld.on('language', texts);
 
-  // The hints at the bottom and the C, drawn by the console with the real buttons.
+  // The hints at the bottom and L, R, C in the header, drawn by the console with the real buttons.
   function hints() {
     if (!open) return;
-    // The C's slot, centred, in % of the screen's short side (this page is the screen).
+    // A slot's centre, in % of the screen's short side (this page is the screen; the
+    // header sits at its top left, so offsets inside it are the page's).
     const short = Math.min(innerWidth, innerHeight) / 100;
-    if (using === 'pad') Handheld.corner('c', { x: (slot.offsetLeft + slot.offsetWidth / 2) / short, y: (slot.offsetTop + slot.offsetHeight / 2) / short });
-    else Handheld.corner(null);
+    const at = (el) => ({ x: (el.offsetLeft + el.offsetWidth / 2) / short, y: (el.offsetTop + el.offsetHeight / 2) / short });
+    Handheld.badges(using === 'pad' ? [
+      { button: 'l', at: at(zoomOut) },
+      { button: 'r', at: at(zoomIn) },
+      { button: 'c', at: at(slot) },
+    ] : []);
     if (using === 'pad' && focus === 'header') {
       if (openMenu()) return Handheld.hints([{ button: 'a', text: t('choose') }, { button: 'b', text: t('close') }]);
       return Handheld.hints([{ button: 'a', text: t('open') }]);
@@ -124,7 +145,6 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
       { button: 'a', text: t(blockade ? 'block' : 'paint'), on: picked('brush') },
       { button: 'b', text: t(blockade ? 'free' : 'erase'), on: picked('eraser') },
       { button: 'd', text: t('fill'), on: picked('bucket') },
-      ...(using === 'pad' ? [{ buttons: ['l', 'r'], text: t('zoom') }] : []),
     ]);
   }
   Handheld.on('hint', (button) => {
@@ -378,7 +398,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
       held = null;
       document.body.classList.remove('dev-mode');
       Handheld.hints([]);
-      Handheld.corner(null);
+      Handheld.badges([]);
     },
     render,
   };
