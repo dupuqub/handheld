@@ -1,5 +1,6 @@
 import { GAMEPAD_FACE, positions, wire, buzz, getVibration, setVibration } from './input.js';
 import { t, nextLanguage, language } from './i18n.js';
+import { bip } from './sound.js';
 
 const defaults = {
   up: 'w', down: 's', left: 'a', right: 'd',
@@ -423,7 +424,10 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
     highlight();
   }
 
+  // A bip when the choice moves to another row (not when a page opens).
   function highlight(scroll = true) {
+    const before = rows.find((row) => row.classList.contains('chosen'));
+    if (before && before !== rows[selected]) bip();
     rows.forEach((row, i) => row.classList.toggle('chosen', i === selected));
     if (scroll) rows[selected].scrollIntoView({ block: 'nearest' });
   }

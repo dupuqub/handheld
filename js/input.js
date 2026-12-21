@@ -8,6 +8,8 @@
 // Every source (touch, keyboard, gamepad stick and D-pad) goes through the same shaping
 // (shapeAnalog), so a game gets the same values whatever the player holds.
 
+import { glorp } from './sound.js';
+
 // Standard Gamepad API indices 0–3 are south, east, west, north (1, 2, 4, 3).
 export const GAMEPAD_FACE = ['a', 'b', 'd', 'c'];
 export const positions = { a: 1, b: 2, c: 3, d: 4 };
@@ -92,7 +94,10 @@ export function createInput(dev, system, emit) {
     if (pressed === state[button]) return;
     state[button] = pressed;
     dev.controls[button].el.classList.toggle('pressed', pressed);
-    if (pressed) buzz();
+    if (pressed) {
+      buzz();
+      glorp();
+    }
     // Release the action bound on press, even if the profile changed meanwhile.
     if (pressed) bindings.set(button, wire(dev.device.dataset.profile, button));
     const action = bindings.get(button);

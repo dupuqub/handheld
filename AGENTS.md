@@ -91,10 +91,10 @@ at phone sizes.
   loads under it, so turning the phone repaints at once; turning has no curtain (user's choice).
 - Sounds (`js/sound.js`, Web Audio, no files): the boot chime ("Gota, 4 ecos": a drop and three
   quieter echoes, one per button colour) plays as the logo shows. Browsers allow it at once only in the
-  installed app; elsewhere it stays silent until a tap. Options and the button-click
-  candidates are in `mocks/sons.html` (the click sound is still to be chosen).
-- Haptics: every button press buzzes 35 ms (`buzz` in js/input.js); 8 ms could not be felt
-  on a phone with a low touch-vibration setting (Android scales it).
+  installed app; elsewhere it stays silent until a tap. Every button press plays "Glorp"
+  and the system menu's choice moving plays "Bip" (user's choices). Options: `mocks/sons.html`.
+- Haptics: every button press buzzes (`buzz` in js/input.js) as long as SYSTEM → Settings →
+  Vibration says (0–100 % in steps of 5, 100 % = 80 ms, default 45 %, `poketo-vibration-v1`).
 - Boot screen (`js/splash.js`): on every start the logo fades in and out on the screen
   for 3 s (fade kept even with reduced motion; it starts once the curtain is open). The cartridge loads behind it and gets `pause` on ready, then `resume` when
   it ends; input is off meanwhile. With no cartridge, the system menu opens when it ends.
