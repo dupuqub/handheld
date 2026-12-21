@@ -92,6 +92,13 @@ at phone sizes.
 - Not built yet: organizing the Library (sorting, groups), saves for cartridges,
   sandboxing third-party cartridges.
 
+## Engine
+The Poketo is becoming the engine: cartridges become data (`games/<id>/project.json`) that
+`engine/` runs at 30 steps a second, and Dev Mode (to come) edits them while playing.
+**Read [engine/README.md](engine/README.md) first**: the decisions, the step order, the file
+formats, the rules for agents and the roadmap. `games/adventure/` is the first data
+cartridge (`"engine": 1` in its info.json). Tests: `node engine/tests/run.mjs`.
+
 ## Languages
 - No user-facing text in code: every text is a key in `i18n/<code>.json` (console) read
   with `t(key, {values})` from `js/i18n.js`. Add each new key to every language.
@@ -120,6 +127,8 @@ at phone sizes.
 - Check: the device fills the screen without black bars; turning swaps the model and
   the cartridge keeps running; the analog moves and springs back; buttons press; holding
   the plastic opens customization; colours and style stay after a reload.
+- Engine: `node engine/tests/run.mjs` must pass; Library → Adventure → Play walks the
+  yellow square on the grid at 30 steps a second (the top line shows the rate).
 
 ## Working with the user
 - Talks by voice (Portuguese), often while doing something else (often gaming). Keep

@@ -1,0 +1,138 @@
+# Poketo engine
+
+The Poketo is the engine. A cartridge is **data**: `games/<id>/project.json` holds
+what was built (scenes, terrain, things, logic), and the engine knows how to run all of
+it. The goal is a digital Lego: games like Zelda, Pokémon or Stardew Valley on the phone,
+and at any time **Dev Mode** (SYSTEM → Dev Mode, not built yet) pauses the game and lets
+anyone edit everything with the controller, mouse or touch, as if the developer were
+playing.
+
+This folder is the **pre-slice**: the clock, the rules, the drawing, the project file and
+the save, with one empty world to walk in (`games/adventure/`). The editor comes next.
+
+## Decisions (from the user, 2026-12-20)
+
+- **Cartridge = data.** The engine must cope with anything a project holds; the project only
+  remembers what exists. Old page cartridges (`games/input-test/`) keep working as before
+  and are set apart until they are ported.
+- **Freedom.** Anyone edits anything, any time. No accounts, no owners, no locks. Each game
+  keeps the copy it came with, so a broken game can be restored. Nothing proves who did
+  what (no verified achievements): the point is showing each other what we made.
+- **Grid.** Everything sits on a grid of 16 px cells, classic Zelda/Pokémon.
+- **Screen.** The internal screen is 180×240 standing and 240×180 lying, scaled 2×
+  (about 11×15 cells). Lying sees more to the sides. A project is `standing`, `lying` or
+  `any` (any = its interface is made for both); that is the creator's only screen choice.
+- **Steps, not frames.** 30 steps a second, driven by `requestAnimationFrame`, never
+  more than one step per frame. The step is the unit of time of everything.
+- **Two truths.** The project is the truth about what was built, the save about what
+  happened in a game. A save points to things by id; an entry whose id no longer
+  exists is ignored. Saves live in localStorage. Our own demo projects are also kept in
+  this repository, as a backup.
+- **One of each.** Every thing has an id and exists in one place. Copies come from a
+  model (ten vases are ten things), but unique things (the player, a named character,
+  *that* key) are moved, never duplicated. Leaving Dev Mode returns to wherever the
+  player is.
+- **Ready for 2.5D, later.** A future renderer may stand the 2D art up like cardboard on
+  a 3D ground (Ragnarok style). It only reads the 2D data, so keep the data 2D and
+  meaningful (cells, rows, names). A height field may be added; don't invent 3D now.
+
+## Files
+
+| File | What it does |
+| --- | --- |
+| `index.html`, `main.js` | The engine's page. The console opens it as `engine/?project=games/<id>/` in the cartridge iframe, so pause, input, language and exit work as for any cartridge (`sdk/handheld.js`). Loads the project and the save, runs the loop. |
+| `loop.js` | The clock: 30 steps a second, at most one per frame, slow motion on slow machines, no catch-up burst after a pause. |
+| `sim.js` | The rules: `step(world, project, input)`. No DOM, no time, no randomness without a seed. |
+| `render.js` | Paints the world. Reads, never writes. |
+| `project.js` | Reads `project.json` (format, scenes, layers, start). Constants: `TILE`, `VIEW`. |
+| `save.js` | `makeSave` / `applySave`: a save by ids, tolerant of a project that changed. |
+| `tests/run.mjs` | `node engine/tests/run.mjs`. No dependencies. |
+
+A data cartridge is listed in `games/list.json` like any other, with `"engine": 1` in its
+`info.json` (the Library then opens it in the engine).
+
+## The step
+
+Every step runs the same phases in the same order (`sim.js`):
+
+1. **input**: what is held now, and what was just pressed (`readInput`)
+2. **behaviors**: each thing's behaviors, in id order (none yet)
+3. **logic**: triggers, keys, doors (none yet)
+4. **movement**: things move (the player walks one cell in `WALK_STEPS` = 8 steps)
+5. **collision**: what may not overlap is put back (only the scene's edges yet)
+6. the step counter goes up
+
+New rules go into their phase, never between phases. Then the page draws once. Pause,
+the console's menu, Dev Mode and a hidden page stop the steps; the picture stays.
+
+## project.json
+
+```json
+{
+  "format": 1,
+  "title": "Adventure",
+  "orientation": "any",
+  "start": { "scene": "inicio", "x": 10, "y": 12 },
+  "scenes": [
+    {
+      "id": "inicio", "name": "Início", "width": 20, "height": 24,
+      "background": [], "terrain": {}, "buildings": [], "actors": [], "logic": []
+    }
+  ]
+}
+```
+
+- `format`: the version of this shape. A newer engine reads every older format
+  (`upgrade()` in `project.js`); an older engine refuses a newer file.
+- Sizes are in cells. A missing layer is empty.
+- The layers are listed in **building order**, the tabs of the editor: background
+  (layers of colour, image or tiles, with parallax), terrain (tiles, autotile recipes,
+  variants), buildings (the house tool), actors (any thing; standing still or walking is
+  only a matter of its behaviors), logic. **Drawing order is by depth**, not by layer:
+  the ground first, then everything that stands, sorted by row, so you can walk behind
+  a tree or a house (which turns see-through).
+- Names are readable on purpose (`"grass"`, `"chest-12"`): the file is open data.
+
+## Save
+
+`localStorage['poketo-save-v1:games/<id>/']`, written when the game pauses or the page
+hides:
+
+```json
+{ "format": 1, "step": 812, "player": { "scene": "inicio", "x": 4, "y": 9, "facing": "up" },
+  "things": { "chest-12": { "open": true } } }
+```
+
+## Rules for agents
+
+- `sim.js` and everything it imports stay pure: no `window`, `document`, `Date`,
+  `performance` or `Math.random`. Randomness comes from a seed kept in the world or the
+  project (terrain variants too, or the flowers would move on every load).
+- Same world + same inputs = same world. A test checks it; keep it passing.
+- Point to things by id. An order for an id that doesn't exist does nothing.
+- Any change to the shape of `project.json` or of a save bumps its `format` and adds
+  an upgrade step. Old files must keep loading.
+- Time is counted in steps, never in milliseconds, inside the game.
+- Add a test in `tests/run.mjs` for every rule you add.
+- Don't draw final game art before the game's contents are agreed with the user.
+  The yellow square is a placeholder.
+
+## Roadmap
+
+- **Pre-slice (done):** loop, step phases, project format, save by ids, an empty
+  Adventure with 3 scenes, walking on the grid, tests.
+- **Slice 1:** SYSTEM → Dev Mode: the game pauses, a header drops with the scenes
+  drop-down; paint terrain with a tile palette (click to place, right click to remove;
+  touch and gamepad to be designed, with the right stick as a mouse); leave Dev Mode and
+  keep playing.
+- Then, each to be discussed with the user first: autotile recipes and variants,
+  background layers, the house tool, actors and a catalog of behaviors, logic (keys,
+  doors, triggers), the sprite maker, restoring the original copy, exporting a project.
+
+## Open questions
+
+- Behaviors: start with a fixed catalog with parameters (walk, talk, pushable,
+  collectible)?
+- Is the player just a unique actor with the behavior "controlled by the player"?
+- Backup to GitHub: an export button, or a commit when asked?
+- Does the scroll at 30 steps a second feel smooth enough on a phone?

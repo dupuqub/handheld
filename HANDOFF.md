@@ -71,3 +71,5 @@ As funções do exemplo são do jogo. Pause a simulação e o áudio enquanto a 
 - Triângulos com toque recortado, encaixes horizontais espelhados, tela vertical ampliada e logo atualizado. Commits 13b2b42, ea155c3 e 62b6ce7.
 - Os PNGs e o layout em art/layers são a referência atual. Reimportar o pacote antigo pode sobrescrever ajustes manuais.
 - Não há licença declarada na raiz. A escolha de licença continua pendente.
+
+Engine (20/12): os cartuchos novos são dados (games/<id>/project.json) rodados por engine/. Leia engine/README.md antes de mexer: decisões, ordem do step, formatos, regras e roadmap. Testes: node engine/tests/run.mjs.

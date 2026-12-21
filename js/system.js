@@ -199,9 +199,9 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
           year.className = 'year';
           year.textContent = (game.updated || '').slice(0, 4);
           row.replaceChildren(swatch, name, year);
-          if (game.wip) year.replaceChildren(lock());
+          if (game.wip && !game.engine) year.replaceChildren(lock());
           // The dot marks the cartridge that is in the console now.
-          row.setAttribute('aria-pressed', String(game.path === cartridge.path));
+          row.setAttribute('aria-pressed', String(launchPath(game) === cartridge.path));
         });
       }
     } else if (page === 'game') {
@@ -242,7 +242,7 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
       about.append(heading, synopsis, tags);
       card.append(cart, about);
       list.append(card);
-      const current = game.path === cartridge.path;
+      const current = launchPath(game) === cartridge.path;
       // Only Play: B goes back. The button sits in the info block (under the text when lying,
       // at the bottom of the screen when standing; see .game-card in console.css).
       const play = item(current ? t('resume') : t('play'), () => {
@@ -253,14 +253,14 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
           paused = false;
           dev.device.classList.remove('paused');
           given = false;
-          cartridge.load(game.path);
+          cartridge.load(launchPath(game));
           close();
         }, 350);
       });
       play.classList.add('play');
       about.append(play);
       // Not playable yet: the button stays, locked, so the page looks like any other.
-      if (game.wip) {
+      if (game.wip && !game.engine) {
         play.disabled = true;
         play.onclick = null;
         play.replaceChildren(lock(), t('wip'));
@@ -445,6 +445,11 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
       }
     }
     return true;
+  }
+  // Where a cartridge runs: its own page, or (data cartridges, "engine" in info.json) the
+  // Poketo engine with the cartridge's project.json.
+  function launchPath(game) {
+    return game.engine ? 'engine/?project=' + game.path : game.path;
   }
   // A small padlock for cartridges that can't be played yet (wip in info.json).
   function lock() {

@@ -2,8 +2,12 @@
   "title": "Adventure",
   "color": "#3F8A5B",
   "glyph": "⚔",
+  "engine": 1,
   "wip": true,
-  "genre": { "pt": "Aventura", "en": "Adventure" },
+  "genre": {
+    "pt": "Aventura",
+    "en": "Adventure"
+  },
   "synopsis": {
     "pt": "Um mundo para explorar, e para mudar a qualquer hora no Dev Mode. Ainda em construção: vai rodar na engine do Poketo.",
     "en": "A world to explore, and to change at any time in Dev Mode. Still being built: it will run on the Poketo engine."

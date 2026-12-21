@@ -1,0 +1,139 @@
+// Engine tests, no dependencies: node engine/tests/run.mjs
+// They check the rules every agent relies on: the loop's pace, determinism, walking,
+// the save's ids, and the project file's format.
+
+import { readFileSync } from 'node:fs';
+import { createLoop, STEPS_PER_SECOND } from '../loop.js';
+import { readProject, FORMAT } from '../project.js';
+import { createWorld, readInput, step, WALK_STEPS } from '../sim.js';
+import { makeSave, applySave } from '../save.js';
+
+let failed = 0;
+function test(name, run) {
+  try { run(); console.log('ok   ' + name); }
+  catch (error) { failed += 1; console.log('FAIL ' + name + '\n     ' + error.message); }
+}
+function equal(actual, expected, what = '') {
+  const a = JSON.stringify(actual), e = JSON.stringify(expected);
+  if (a !== e) throw new Error(`${what} expected ${e}, got ${a}`);
+}
+
+const adventure = JSON.parse(readFileSync(new URL('../../games/adventure/project.json', import.meta.url)));
+const project = readProject(adventure);
+const hold = (name) => ({ [name]: true, x: name === 'left' ? -1 : name === 'right' ? 1 : 0, y: name === 'up' ? -1 : name === 'down' ? 1 : 0 });
+
+// Runs a loop for `seconds` on a fake screen of `hz` frames a second; returns the steps run.
+function stepsOn(hz, seconds = 3, jitter = 0) {
+  const frames = [];
+  let steps = 0;
+  const loop = createLoop({ step: () => { steps += 1; }, draw() {}, requestFrame: (f) => frames.push(f), cancelFrame() {} });
+  loop.start();
+  let time = 0;
+  for (let i = 0; i < hz * seconds; i++) {
+    time += 1000 / hz + (i % 2 ? jitter : -jitter);
+    const next = frames.shift();
+    if (next) next(time);
+  }
+  return steps;
+}
+
+test('loop: 30 steps a second on a 60 Hz screen', () => equal(stepsOn(60), 3 * STEPS_PER_SECOND));
+test('loop: 30 steps a second on a 60 Hz screen with jitter', () => equal(stepsOn(60, 3, 1.5), 3 * STEPS_PER_SECOND));
+test('loop: 30 steps a second on a 120 Hz screen', () => equal(stepsOn(120), 3 * STEPS_PER_SECOND));
+test('loop: 30 steps a second on a 144 Hz screen', () => {
+  const steps = stepsOn(144);
+  if (Math.abs(steps - 90) > 1) throw new Error('got ' + steps);
+});
+test('loop: slow motion, never two steps in one frame, at 20 fps', () => equal(stepsOn(20), 60));
+test('loop: stopped means no steps', () => {
+  const frames = [];
+  let steps = 0;
+  const loop = createLoop({ step: () => { steps += 1; }, draw() {}, requestFrame: (f) => frames.push(f), cancelFrame: () => frames.pop() });
+  loop.start();
+  loop.stop();
+  for (const f of frames) f(1000);
+  equal(steps, 0);
+});
+
+test('project: Adventure reads, 3 scenes, empty layers filled in', () => {
+  equal(project.scenes.map(s => s.id), ['inicio', 'cena-2', 'cena-3']);
+  equal(project.scenes[1].actors, []);
+  equal(project.format, FORMAT);
+});
+test('project: a file from a newer engine is refused', () => {
+  let message = '';
+  try { readProject({ ...adventure, format: FORMAT + 1 }); } catch (error) { message = error.message; }
+  if (!message.includes('newer')) throw new Error('not refused');
+});
+test('project: start outside the scene is pulled inside', () => {
+  const p = readProject({ format: 1, scenes: [{ id: 'a', width: 4, height: 4 }], start: { scene: 'a', x: 99, y: -3 } });
+  equal(p.start, { scene: 'a', x: 3, y: 0 });
+});
+
+test('sim: walking one cell takes WALK_STEPS steps', () => {
+  const world = createWorld(project);
+  const { x } = world.player;
+  let before = {};
+  for (let i = 0; i <= WALK_STEPS; i++) {
+    const held = hold('right');
+    step(world, project, readInput(held, before));
+    before = held;
+  }
+  equal(world.player.x, x + 1);
+});
+test('sim: the scene edge stops the player, who still turns', () => {
+  const world = createWorld(project);
+  world.player.x = 0;
+  step(world, project, readInput(hold('left')));
+  equal([world.player.x, world.player.walking, world.player.facing], [0, null, 'left']);
+});
+test('sim: same inputs, same world (determinism)', () => {
+  const inputs = Array.from({ length: 300 }, (_, i) => hold(['up', 'right', 'down', 'left', 'right'][Math.floor(i / 23) % 5]));
+  const run = () => {
+    const world = createWorld(project);
+    let before = {};
+    for (const held of inputs) { step(world, project, readInput(held, before)); before = held; }
+    return JSON.stringify(world);
+  };
+  equal(run(), run());
+});
+test('sim: a diagonal walks along the stronger axis', () => {
+  const world = createWorld(project);
+  step(world, project, readInput({ right: true, down: true, x: 0.8, y: 0.6 }));
+  equal(world.player.walking.dx, 1);
+});
+
+test('save: round trip', () => {
+  const world = createWorld(project);
+  world.player.x = 3;
+  world.step = 77;
+  const copy = createWorld(project);
+  applySave(copy, project, JSON.parse(JSON.stringify(makeSave(world))));
+  equal([copy.player.x, copy.step], [3, 77]);
+});
+test('save: an id the project no longer has is ignored (chest 12 deleted)', () => {
+  const withChest = readProject({ ...adventure, scenes: [{ ...adventure.scenes[0], actors: [{ id: 'chest-12', type: 'chest' }] }] });
+  const world = createWorld(withChest);
+  world.things['chest-12'] = { open: true };
+  const save = makeSave(world);
+  const fresh = createWorld(project);   // the project without the chest
+  const ignored = applySave(fresh, project, save);
+  equal([ignored, fresh.things], [['chest-12'], {}]);
+});
+test('save: a deleted scene leaves the player at the start', () => {
+  const world = createWorld(project);
+  const save = { ...makeSave(world), player: { scene: 'gone', x: 1, y: 1 } };
+  const fresh = createWorld(project);
+  applySave(fresh, project, save);
+  equal(fresh.player.scene, project.start.scene);
+});
+test('save: a scene that shrank keeps the player inside', () => {
+  const world = createWorld(project);
+  const save = { ...makeSave(world), player: { scene: 'cena-2', x: 50, y: 50 } };
+  const fresh = createWorld(project);
+  applySave(fresh, project, save);
+  equal([fresh.player.x, fresh.player.y], [15, 15]);
+});
+
+console.log(failed ? `\n${failed} failed` : '\nall passed');
+process.exit(failed ? 1 : 0);

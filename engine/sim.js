@@ -1,0 +1,99 @@
+// sim.js: the rules. One call to step() is one step of the game (1/30 s).
+// It knows nothing about the screen, the browser or time: only the world and the input
+// of this step. That keeps it deterministic (same world + same inputs = same result, on
+// any machine) and testable in Node (engine/tests/).
+//
+// Order inside a step, always the same:
+//   1. input      what is held this step (and what was just pressed)
+//   2. behaviors  each thing's behaviors, in id order            (nothing yet)
+//   3. logic      triggers, keys, doors                          (nothing yet)
+//   4. movement   things move
+//   5. collision  what may not overlap is put back               (scene edges only yet)
+//   6. the step counter goes up
+// Empty phases stay in place on purpose: new rules go into their phase, never between.
+
+import { findScene } from './project.js';
+
+export const WALK_STEPS = 8;   // steps to walk one cell: 16 px in 8 steps = 2 px a step
+
+const DIRECTIONS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+
+// A new world from a project: the player where the project starts it.
+export function createWorld(project) {
+  return {
+    step: 0,
+    player: {
+      id: 'player',   // the player is one, unique: placing it elsewhere moves it
+      scene: project.start.scene,
+      x: project.start.x,          // cell
+      y: project.start.y,
+      facing: 'down',
+      walking: null,               // { dx, dy, progress } while between two cells
+    },
+    // Changes to the project's things, by id ("chest-12": { open: true }). Saved.
+    things: {},
+  };
+}
+
+// The input of one step, from the console's state ({ up, down, ..., x, y, a, b, ... })
+// and the previous one (for "just pressed").
+export function readInput(held, before = {}) {
+  const input = { pressed: {} };
+  for (const name of ['a', 'b', 'c', 'd', 'l', 'r', 'up', 'down', 'left', 'right']) {
+    input[name] = Boolean(held[name]);
+    input.pressed[name] = input[name] && !before[name];
+  }
+  input.x = Number(held.x) || 0;
+  input.y = Number(held.y) || 0;
+  return input;
+}
+
+// The direction the player asks for: the stronger axis of the analog wins, so a
+// diagonal never walks diagonally on the grid.
+function wanted(input) {
+  const horizontal = input.left || input.right;
+  const vertical = input.up || input.down;
+  if (horizontal && (!vertical || Math.abs(input.x) >= Math.abs(input.y))) return input.left ? 'left' : 'right';
+  if (vertical) return input.up ? 'up' : 'down';
+  return null;
+}
+
+export function step(world, project, input) {
+  // 1. input: read by the phases below.
+  // 2. behaviors: none yet.
+  // 3. logic: none yet.
+  // 4. movement
+  move(world.player, project, input);
+  // 5. collision: the scene's edges (checked when a walk starts, in move()).
+  // 6.
+  world.step += 1;
+}
+
+function move(player, project, input) {
+  if (player.walking) {
+    player.walking.progress += 1;
+    if (player.walking.progress < WALK_STEPS) return;
+    player.x += player.walking.dx;
+    player.y += player.walking.dy;
+    player.walking = null;
+  }
+  const direction = wanted(input);
+  if (!direction) return;
+  player.facing = direction;
+  const [dx, dy] = DIRECTIONS[direction];
+  const scene = findScene(project, player.scene);
+  const x = player.x + dx;
+  const y = player.y + dy;
+  if (!scene || x < 0 || y < 0 || x >= scene.width || y >= scene.height) return;   // edge: only turn
+  player.walking = { dx, dy, progress: 0 };
+}
+
+// Where the player is drawn, in pixels of the scene (between cells while walking).
+export function playerPixel(player, tile) {
+  const t = player.walking ? player.walking.progress / WALK_STEPS : 0;
+  return {
+    x: (player.x + (player.walking ? player.walking.dx * t : 0)) * tile,
+    y: (player.y + (player.walking ? player.walking.dy * t : 0)) * tile,
+  };
+}
+

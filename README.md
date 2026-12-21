@@ -39,6 +39,8 @@ js/cartridge.js         the game on the screen (iframe + messages)
 js/i18n.js              language choice and texts (t)
 i18n/<code>.json        the console's texts, one file per language
 sdk/handheld.js         what a cartridge includes to read the input
+engine/                 the Poketo engine: runs data cartridges (games/<id>/project.json);
+                        read engine/README.md
 games/list.json         the cartridges; each one is games/<id>/index.html + info.json
 art/PROMPT-MASTER.md    the prompt for the image generator (two stages)
 art/source/             the generator's images, as delivered

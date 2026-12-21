@@ -13,7 +13,8 @@ const layers = [
 const files = [
   './', 'index.html', 'art/icons/qr.svg', 'manifest.webmanifest', 'css/console.css',
   ...['pt', 'en'].map(code => 'i18n/' + code + '.json'),
-  'games/list.json', 'games/input-test/', 'games/input-test/index.html', 'games/input-test/info.json', 'games/adventure/info.json', 'sdk/handheld.js',
+  'games/list.json', 'games/input-test/', 'games/input-test/index.html', 'games/input-test/info.json', 'games/adventure/info.json', 'games/adventure/project.json',
+  'engine/', 'engine/index.html', ...['main', 'loop', 'project', 'sim', 'save', 'render'].map(name => 'engine/' + name + '.js'), 'sdk/handheld.js',
   ...['art', 'cartridge', 'custom', 'device', 'i18n', 'input', 'main', 'splash', 'system'].map(name => 'js/' + name + '.js'),
   ...['192', '512', 'maskable'].map(name => 'art/icons/poketo-' + name + '.png'),
   ...layers.map(file => 'art/layers/' + file),

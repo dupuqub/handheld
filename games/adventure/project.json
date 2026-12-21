@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "title": "Adventure",
+  "orientation": "any",
+  "start": { "scene": "inicio", "x": 10, "y": 12 },
+  "scenes": [
+    { "id": "inicio", "name": "Início", "width": 20, "height": 24 },
+    { "id": "cena-2", "name": "Cena 2", "width": 16, "height": 16 },
+    { "id": "cena-3", "name": "Cena 3", "width": 16, "height": 16 }
+  ]
+}
