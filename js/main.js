@@ -186,10 +186,12 @@ addEventListener('contextmenu', (e) => e.preventDefault());
 
 // On phones the first tap also asks for fullscreen (Android; on iPhone, "Add to
 // Home Screen" opens it fullscreen through the manifest). It has to be pointerup:
-// browsers only allow fullscreen right after a finished tap.
+// browsers only allow fullscreen right after a finished tap. Not in the installed app: it is
+// already fullscreen (manifest), and asking again only makes Chrome show its "swipe to exit" note.
+const installed = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
 stage.addEventListener('pointerup', () => {
   const root = document.documentElement;
-  if (matchMedia('(pointer: coarse)').matches && root.requestFullscreen && !document.fullscreenElement) {
+  if (!installed && matchMedia('(pointer: coarse)').matches && root.requestFullscreen && !document.fullscreenElement) {
     root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
   }
 }, { once: true });
