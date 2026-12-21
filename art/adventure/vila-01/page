@@ -1,0 +1,24 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Poketo · Vila</title>
+<style>
+body{background:#202329;color:#fff0ce;font:16px system-ui;margin:0}main{width:min(94vw,960px);margin:auto}header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}h1{font-size:22px}small{color:#d5bd96;letter-spacing:2px;font-size:11px}canvas{width:100%;image-rendering:pixelated;border-radius:12px}button{background:#41454b;color:inherit;border:0;padding:12px 15px;border-radius:10px;font:bold 15px system-ui;touch-action:none;cursor:pointer}button[aria-pressed=true]{background:#ffd078;color:#31252a}footer{padding:12px 0}nav{margin:8px 0}p{font-size:14px}
+</style><main><header><h1>Poketo <small> / ADVENTURE</small></h1><nav><button aria-pressed=true>Dia</button><button>Entardecer</button><button>Noite</button></nav></header>
+<canvas width=480 height=384></canvas><footer><p>Explore com as setas ou WASD</p><nav><button>←</button><button>↑</button><button>↓</button><button>→</button></nav><button>Voltar à praça</button></footer></main>
+<script>
+const el=document.querySelector('canvas'),ctx=el.getContext('2d'),btn=[...document.querySelectorAll('button')],blocked=new Set(BLOCK),lights=LIGHTS;
+let x=14,y=12,dir=2,key=-1,step=0,last=0,mode=0;
+const imgs=DATA.map(src=>{let im=new Image();im.src=src;return im});
+btn.slice(0,3).forEach((b,i)=>b.onclick=()=>{mode=i;btn.slice(0,3).forEach((e,j)=>e.setAttribute('aria-pressed',i===j))});
+btn.slice(3,7).forEach((b,i)=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);key=i;last=-200};b.onlostpointercapture=()=>key=-1});
+btn[7].onclick=()=>{x=14;y=12;dir=2;key=-1};
+const keys=['arrowleft','arrowup','arrowdown','arrowright','a','w','s','d'];
+onkeydown=e=>{let n=keys.indexOf(e.key.toLowerCase());if(n>=0){e.preventDefault();if(!e.repeat){key=n%4;last=-200}}};
+onkeyup=onblur=()=>key=-1;
+function frame(t){
+ if(key>=0&&t-last>140){last=t;dir=key;let u=x+[-1,0,0,1][dir],v=y+[0,-1,1,0][dir];if(u>=0&&u<30&&v>=0&&v<24&&!blocked.has(u+','+v)){x=u;y=v;step=(step+1)%4}}
+ ctx.drawImage(imgs[Math.floor(t/270)%4],0,0);
+ ctx.save();ctx.translate(x*16+(dir===3?16:0),y*16-16);if(dir===3)ctx.scale(-1,1);ctx.drawImage(imgs[4],key<0?0:step*16,[64,32,0,64][dir],16,32,0,0,16,32);ctx.restore();
+ if(mode){ctx.fillStyle=mode===1?'#cc4b374d':'#111747b9';ctx.fillRect(0,0,480,384);ctx.globalCompositeOperation='lighter';
+ for(let [u,v,r] of lights){let g=ctx.createRadialGradient(u,v,0,u,v,r);g.addColorStop(0,'#ffa330ab');g.addColorStop(.25,'#ff922441');g.addColorStop(1,'#ffa13000');ctx.fillStyle=g;ctx.fillRect(u-r,v-r,2*r,2*r);ctx.fillStyle='#ffb83873';ctx.fillRect(u-3,v-2,6,5)}ctx.globalCompositeOperation='source-over'}
+ requestAnimationFrame(frame)}
+Promise.all(imgs.map(i=>i.decode())).then(()=>requestAnimationFrame(frame))
+</script></html>
