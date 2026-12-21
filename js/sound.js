@@ -1,6 +1,6 @@
 // sound.js: the console's sounds, made with Web Audio (no sound files).
 // Chosen by the user in mocks/sons.html (2026-12-21):
-// - boot: "4 gotas", four drops rising in pitch, one per button colour.
+// - boot: "Gota, 4 ecos", one drop and three echoes of it, each quieter: one per button colour.
 // Browsers start audio only after a tap, except for an installed app (Chrome on Android
 // lets a home-screen app play at once): when the browser refuses, there is no sound.
 
@@ -32,10 +32,10 @@ function drop(c, { f, to, at, dur, vol }) {
   osc.stop(t + dur + 0.05);
 }
 
-// The boot chime: C, E, G, C, each drop sliding up, the last one longer.
+// The boot chime: the same drop four times, 0.18 s apart, each quieter than the last.
 export async function bootChime() {
   const c = await audio();
   if (!c) return;
-  [[523, 1300], [659, 1640], [784, 1950], [1046, 2600]].forEach(([f, to], i) =>
-    drop(c, { f, to, at: i * 0.16, dur: i === 3 ? 0.3 : 0.14, vol: 0.16 }));
+  [0.22, 0.12, 0.06, 0.03].forEach((vol, i) =>
+    drop(c, { f: 600, to: 1500, at: i * 0.18, dur: 0.14, vol }));
 }
