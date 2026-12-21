@@ -447,6 +447,16 @@ html.no-mouse, html.no-mouse * { cursor: none !important; }
 .game-info p { margin: 0; font-weight: 500; font-size: .78em; line-height: 1.35; color: #fff5ddcc; }
 .game-info .tags span { display: inline-block; font-size: .6em; background: #30454d; border-radius: 1cqmin; padding: .6cqmin 1.6cqmin; margin: 1.5cqmin 1cqmin 0 0; }
 
+/* The black curtain over the whole page (js/curtain.js): shut at once, opens with a fade. */
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #000;
+  pointer-events: none;
+}
+.curtain.open { opacity: 0; transition: opacity .7s ease-out; }
+
 /* Boot screen (js/splash.js): black screen; the script fades the logo in and out. */
 .splash {
   position: absolute;

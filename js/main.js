@@ -12,6 +12,7 @@ import { createInput } from './input.js';
 import { loadSettings, saveSettings, createCustomizer } from './custom.js';
 import { createCartridge } from './cartridge.js';
 import { showSplash } from './splash.js';
+import { closeCurtain, openCurtain } from './curtain.js';
 import { loadLanguages, language, onLanguage, t } from './i18n.js';
 
 const LAYERS = 'art/layers/';
@@ -84,13 +85,18 @@ let firstPaintDone;
 const firstPaint = new Promise((resolve) => { firstPaintDone = resolve; });
 
 // The model follows how the phone is held; the device fills as much of it as it can.
+// Turning the phone shuts the black curtain at once and opens it, with a fade, once the
+// other model is painted.
 let orientation = null;
 function update() {
   const o = innerWidth > innerHeight ? 'h' : 'v';
   if (o !== orientation) {
+    const turned = orientation !== null;
     orientation = o;
     dev.device.dataset.orientation = o;
-    paint(true).finally(firstPaintDone);
+    if (turned) closeCurtain();
+    const painted = paint(true).finally(firstPaintDone);
+    if (turned) openCurtain(painted);
   }
   fitDevice(dev, stage, layout[o]);
 }
@@ -142,9 +148,12 @@ const input = createInput(dev, system, (type, a, b) => {
   else cartridge.send(type === 'analog' ? { type, x: a, y: b } : { type, button: a, position: b });
 });
 
-// Boot screen on every start: no input until it ends, then the cartridge runs.
+// Boot screen on every start: the page is black (the curtain) until the device is painted
+// and the fonts and the logo are in, then it fades open and the logo shows on the screen.
+// No input until it ends, then the cartridge runs.
 input.setEnabled(false);
-showSplash(dev.screen, LAYERS + 'logo.png', firstPaint).then(() => {
+const loaded = Promise.all([firstPaint, document.fonts.ready, dev.wordmark.decode().catch(() => {})]);
+showSplash(dev.screen, LAYERS + 'logo.png', openCurtain(loaded)).then(() => {
   booting = false;
   input.setEnabled(true);
   if (!cartridge.path) system.openMenu('home');

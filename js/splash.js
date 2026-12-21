@@ -1,6 +1,6 @@
 // splash.js: the boot screen. On every start the POKETO logo fades in and out on the
 // console's screen (3 s) while the cartridge loads behind it. The screen goes black at
-// once; the fade starts only when `ready` resolves (the device is painted) and the logo
+// once; the fade starts only when `ready` resolves (the page's curtain is open) and the logo
 // image is decoded, so a busy phone can't swallow it. The logo is the same as on the
 // plastic: the wordmark (lightened for the black screen) and the four stock-colour dots.
 
