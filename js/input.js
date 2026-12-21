@@ -5,6 +5,8 @@
 // Touch comes first: every finger is followed on its own, a finger can roll from
 // one button onto the next, and the analog keeps following its finger even after
 // it leaves the stick.
+// Every source (touch, keyboard, gamepad stick and D-pad) goes through the same shaping
+// (shapeAnalog), so a game gets the same values whatever the player holds.
 
 // Standard Gamepad API indices 0–3 are south, east, west, north (1, 2, 4, 3).
 export const GAMEPAD_FACE = ['a', 'b', 'd', 'c'];
@@ -20,6 +22,20 @@ const BUTTONS = ['a', 'b', 'c', 'd', 'l', 'r', 'select', 'start'];
 const DIRECTION_ON = 0.5;    // tilt that presses a direction...
 const DIRECTION_OFF = 0.35;  // ...and the tilt that lets go of it: the gap stops flicker at the edge
 const CAP_TRAVEL = 18;       // how far the cap moves at full tilt, in % of its own size
+const ANALOG_DEAD = 0.2;     // round dead zone in the middle: a resting thumb or a worn stick gives 0
+const ANALOG_FULL = 0.95;    // full tilt from here on (many sticks never quite reach 1)
+const ANALOG_STEP = 100;     // values come in steps of 0.01
+
+// The one place that turns a raw tilt into what the game gets: a round dead zone, the
+// range after it stretched back to 0..1 (no jump at its edge), the length capped at 1
+// (so a diagonal is never faster than a straight line), and rounded to steps of 0.01.
+export function shapeAnalog(x, y) {
+  const length = Math.hypot(x, y);
+  if (length <= ANALOG_DEAD) return [0, 0];
+  const scale = Math.min(1, (length - ANALOG_DEAD) / (ANALOG_FULL - ANALOG_DEAD)) / length;
+  const round = (v) => Math.round(v * scale * ANALOG_STEP) / ANALOG_STEP || 0;
+  return [round(x), round(y)];
+}
 
 // A short haptic tick on phones that have one. Browsers refuse it (and log an
 // error) until the page has had its first finished tap, so only ask after that.
@@ -38,6 +54,7 @@ export function createInput(dev, system, emit) {
   const bindings = new Map();
   let padX = 0;
   let padY = 0;
+  let padShaped = '0,0';   // the pad's tilt after shaping: only a change there counts
   const analog = dev.controls.analog;
   let analogFinger = null;
   let analogCenter = { x: 0, y: 0 };
@@ -113,12 +130,8 @@ export function createInput(dev, system, emit) {
     updateStick();
   }
 
-  function setAnalog(x, y) {
-    const length = Math.hypot(x, y);
-    if (length > 1) {
-      x /= length;
-      y /= length;
-    }
+  function setAnalog(rawX, rawY) {
+    const [x, y] = shapeAnalog(rawX, rawY);
     if (x === state.x && y === state.y) return;
     state.x = x;
     state.y = y;
@@ -203,14 +216,14 @@ export function createInput(dev, system, emit) {
         padButtons.delete(i);
       }
     });
-    const axis = i => {
-      const value = pad?.axes[i] || 0;
-      return Math.abs(value) < 0.18 ? 0 : value;
-    };
+    // Raw values: the dead zone is shapeAnalog's, the same as for touch and keys.
+    const axis = i => pad?.axes[i] || 0;
     const x = Number(pressed(15)) - Number(pressed(14)) || axis(0);
     const y = Number(pressed(13)) - Number(pressed(12)) || axis(1);
-    if (x !== padX || y !== padY) {
-      if (x || y) hidePointer(true);
+    const shaped = shapeAnalog(x, y);
+    if (String(shaped) !== padShaped) {
+      if (shaped[0] || shaped[1]) hidePointer(true);
+      padShaped = String(shaped);
       padX = x;
       padY = y;
       updateStick();
@@ -236,6 +249,7 @@ export function createInput(dev, system, emit) {
     pressedKeys.clear();
     padButtons.clear();
     padX = padY = 0;
+    padShaped = '0,0';
     moveKeys.clear();
     if (analogFinger !== null) releaseAnalog();
     else setAnalog(0, 0);

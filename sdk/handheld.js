@@ -4,7 +4,9 @@
 //   <script src="../../sdk/handheld.js"></script>
 //   Handheld.on('press', (button) => ...)      a b c d l r select start up down left right
 //   Handheld.on('release', (button) => ...)
-//   Handheld.on('analog', (x, y) => ...)       x and y in -1..1, right and down positive
+//   Handheld.on('analog', (x, y) => ...)       x and y in -1..1, right and down positive;
+//                                              length at most 1, dead zone already applied,
+//                                              the same on touch, keyboard and gamepad
 //   Handheld.on('pause' | 'resume', () => ...) the console opened or closed its own panel
 //   Handheld.on('theme', (colors) => ...)      current colours of the plastic and buttons
 //   Handheld.state                             everything that is held right now

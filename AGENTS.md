@@ -103,6 +103,9 @@ at phone sizes.
   analog keeps following its finger outside the stick. Hit areas are bigger than the caps.
 - Keyboard: arrows = analog; A B C D L R = the buttons with those letters (so nothing
   depends on the face-button arrangement); Enter = SYSTEM; Shift = PAUSE.
+- Analog: touch, keys, gamepad stick and D-pad all go through `shapeAnalog` (input.js),
+  so games see the same values on every platform: round dead zone 0.2 (rescaled, no
+  jump), full tilt from 0.95, length capped at 1 (diagonals never faster), steps of 0.01.
 - Directions (up/down/left/right) come from the analog, with hysteresis (on at 0.5,
   off at 0.35) so they don't flicker.
 
