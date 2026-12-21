@@ -1,0 +1,748 @@
+{
+  "cell": 16,
+  "sheets": {
+    "terrain": {
+      "width": 2048,
+      "height": 896,
+      "files": {
+        "color": "terrain_color@8x.png",
+        "normal": "terrain_normal@8x.png"
+      },
+      "pieces": {
+        "1": {
+          "name": "Grama 1",
+          "x": 0,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "2": {
+          "name": "Grama 2",
+          "x": 128,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "3": {
+          "name": "Grama 3",
+          "x": 256,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "4": {
+          "name": "Grama 4",
+          "x": 384,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "5": {
+          "name": "Terra 1",
+          "x": 512,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "6": {
+          "name": "Terra 2",
+          "x": 640,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "7": {
+          "name": "Terra 3",
+          "x": 768,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "8": {
+          "name": "Pedra 1",
+          "x": 896,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "9": {
+          "name": "Pedra 2",
+          "x": 1024,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "10": {
+          "name": "Pedra 3",
+          "x": 1152,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "11": {
+          "name": "Água 1",
+          "x": 1280,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "12": {
+          "name": "Água 2",
+          "x": 1408,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "13": {
+          "name": "Água 3",
+          "x": 1536,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "14": {
+          "name": "Florzinhas",
+          "x": 1664,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "15": {
+          "name": "Tufo",
+          "x": 1792,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "16": {
+          "name": "Galhinho",
+          "x": 1920,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "17": {
+          "name": "Ilha de terra",
+          "x": 0,
+          "y": 128,
+          "w": 384,
+          "h": 384
+        },
+        "18": {
+          "name": "Buraco na terra",
+          "x": 384,
+          "y": 128,
+          "w": 384,
+          "h": 384
+        },
+        "19": {
+          "name": "Ilha de pedra",
+          "x": 768,
+          "y": 128,
+          "w": 384,
+          "h": 384
+        },
+        "20": {
+          "name": "Buraco na pedra",
+          "x": 1152,
+          "y": 128,
+          "w": 384,
+          "h": 384
+        },
+        "21": {
+          "name": "Lago",
+          "x": 1536,
+          "y": 128,
+          "w": 384,
+          "h": 384
+        },
+        "22": {
+          "name": "Ilha no lago",
+          "x": 0,
+          "y": 512,
+          "w": 384,
+          "h": 384
+        }
+      }
+    },
+    "buildings": {
+      "width": 1152,
+      "height": 640,
+      "files": {
+        "color": "buildings_color@8x.png",
+        "normal": "buildings_normal@8x.png",
+        "glow": "buildings_glow@8x.png"
+      },
+      "pieces": {
+        "1": {
+          "name": "Casa A (telhado vermelho)",
+          "x": 0,
+          "y": 0,
+          "w": 384,
+          "h": 640
+        },
+        "2": {
+          "name": "Casa B (telhado azul)",
+          "x": 384,
+          "y": 0,
+          "w": 384,
+          "h": 640
+        },
+        "3": {
+          "name": "Parede lisa",
+          "x": 768,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "4": {
+          "name": "Parede com janela",
+          "x": 896,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "5": {
+          "name": "Parede com porta",
+          "x": 1024,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "6": {
+          "name": "Cerca quadrada",
+          "x": 768,
+          "y": 128,
+          "w": 384,
+          "h": 384
+        }
+      }
+    },
+    "nature": {
+      "width": 1024,
+      "height": 384,
+      "files": {
+        "color": "nature_color@8x.png",
+        "normal": "nature_normal@8x.png",
+        "glow": "nature_glow@8x.png",
+        "wind": "nature_wind@8x.png"
+      },
+      "pieces": {
+        "1": {
+          "name": "Árvore redonda",
+          "x": 0,
+          "y": 0,
+          "w": 256,
+          "h": 384
+        },
+        "2": {
+          "name": "Pinheiro",
+          "x": 256,
+          "y": 0,
+          "w": 256,
+          "h": 384
+        },
+        "3": {
+          "name": "Arbusto",
+          "x": 512,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "4": {
+          "name": "Arbusto com flor",
+          "x": 640,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "5": {
+          "name": "Pedra",
+          "x": 768,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "6": {
+          "name": "Toco",
+          "x": 896,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "7": {
+          "name": "Poste",
+          "x": 512,
+          "y": 128,
+          "w": 128,
+          "h": 256
+        },
+        "8": {
+          "name": "Caixote",
+          "x": 640,
+          "y": 128,
+          "w": 128,
+          "h": 128
+        },
+        "9": {
+          "name": "Tronco caído",
+          "x": 768,
+          "y": 128,
+          "w": 256,
+          "h": 128
+        }
+      }
+    },
+    "hero": {
+      "width": 512,
+      "height": 768,
+      "files": {
+        "color": "hero_color@8x.png",
+        "normal": "hero_normal@8x.png"
+      },
+      "pieces": {
+        "1": {
+          "name": "Frente, parado",
+          "x": 0,
+          "y": 0,
+          "w": 128,
+          "h": 256
+        },
+        "2": {
+          "name": "Frente, passo 1",
+          "x": 128,
+          "y": 0,
+          "w": 128,
+          "h": 256
+        },
+        "3": {
+          "name": "Frente, meio",
+          "x": 256,
+          "y": 0,
+          "w": 128,
+          "h": 256
+        },
+        "4": {
+          "name": "Frente, passo 2",
+          "x": 384,
+          "y": 0,
+          "w": 128,
+          "h": 256
+        },
+        "5": {
+          "name": "Costas, parado",
+          "x": 0,
+          "y": 256,
+          "w": 128,
+          "h": 256
+        },
+        "6": {
+          "name": "Costas, passo 1",
+          "x": 128,
+          "y": 256,
+          "w": 128,
+          "h": 256
+        },
+        "7": {
+          "name": "Costas, meio",
+          "x": 256,
+          "y": 256,
+          "w": 128,
+          "h": 256
+        },
+        "8": {
+          "name": "Costas, passo 2",
+          "x": 384,
+          "y": 256,
+          "w": 128,
+          "h": 256
+        },
+        "9": {
+          "name": "Lado, parado",
+          "x": 0,
+          "y": 512,
+          "w": 128,
+          "h": 256
+        },
+        "10": {
+          "name": "Lado, passo 1",
+          "x": 128,
+          "y": 512,
+          "w": 128,
+          "h": 256
+        },
+        "11": {
+          "name": "Lado, meio",
+          "x": 256,
+          "y": 512,
+          "w": 128,
+          "h": 256
+        },
+        "12": {
+          "name": "Lado, passo 2",
+          "x": 384,
+          "y": 512,
+          "w": 128,
+          "h": 256
+        }
+      }
+    },
+    "animations": {
+      "width": 2048,
+      "height": 1152,
+      "files": {
+        "color": "animations_color@8x.png",
+        "normal": "animations_normal@8x.png",
+        "glow": "animations_glow@8x.png"
+      },
+      "pieces": {
+        "1": {
+          "name": "Água quadro 1",
+          "x": 0,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "2": {
+          "name": "Água quadro 2",
+          "x": 128,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "3": {
+          "name": "Água quadro 3",
+          "x": 256,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "4": {
+          "name": "Água quadro 4",
+          "x": 384,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "5": {
+          "name": "Arbusto quadro 1",
+          "x": 512,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "6": {
+          "name": "Arbusto quadro 2",
+          "x": 640,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "7": {
+          "name": "Arbusto quadro 3",
+          "x": 768,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "8": {
+          "name": "Arbusto quadro 4",
+          "x": 896,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "9": {
+          "name": "Arbusto flor quadro 1",
+          "x": 1024,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "10": {
+          "name": "Arbusto flor quadro 2",
+          "x": 1152,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "11": {
+          "name": "Arbusto flor quadro 3",
+          "x": 1280,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "12": {
+          "name": "Arbusto flor quadro 4",
+          "x": 1408,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "13": {
+          "name": "Tufo quadro 1",
+          "x": 1536,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "14": {
+          "name": "Tufo quadro 2",
+          "x": 1664,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "15": {
+          "name": "Tufo quadro 3",
+          "x": 1792,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "16": {
+          "name": "Tufo quadro 4",
+          "x": 1920,
+          "y": 0,
+          "w": 128,
+          "h": 128
+        },
+        "17": {
+          "name": "Lago quadro 1",
+          "x": 0,
+          "y": 128,
+          "w": 384,
+          "h": 384
+        },
+        "18": {
+          "name": "Lago quadro 2",
+          "x": 384,
+          "y": 128,
+          "w": 384,
+          "h": 384
+        },
+        "19": {
+          "name": "Lago quadro 3",
+          "x": 768,
+          "y": 128,
+          "w": 384,
+          "h": 384
+        },
+        "20": {
+          "name": "Lago quadro 4",
+          "x": 1152,
+          "y": 128,
+          "w": 384,
+          "h": 384
+        },
+        "21": {
+          "name": "Árvore quadro 1",
+          "x": 0,
+          "y": 512,
+          "w": 256,
+          "h": 384
+        },
+        "22": {
+          "name": "Árvore quadro 2",
+          "x": 256,
+          "y": 512,
+          "w": 256,
+          "h": 384
+        },
+        "23": {
+          "name": "Árvore quadro 3",
+          "x": 512,
+          "y": 512,
+          "w": 256,
+          "h": 384
+        },
+        "24": {
+          "name": "Árvore quadro 4",
+          "x": 768,
+          "y": 512,
+          "w": 256,
+          "h": 384
+        },
+        "25": {
+          "name": "Pinheiro quadro 1",
+          "x": 1024,
+          "y": 512,
+          "w": 256,
+          "h": 384
+        },
+        "26": {
+          "name": "Pinheiro quadro 2",
+          "x": 1280,
+          "y": 512,
+          "w": 256,
+          "h": 384
+        },
+        "27": {
+          "name": "Pinheiro quadro 3",
+          "x": 1536,
+          "y": 512,
+          "w": 256,
+          "h": 384
+        },
+        "28": {
+          "name": "Pinheiro quadro 4",
+          "x": 1792,
+          "y": 512,
+          "w": 256,
+          "h": 384
+        },
+        "29": {
+          "name": "Poste quadro 1",
+          "x": 0,
+          "y": 896,
+          "w": 128,
+          "h": 256
+        },
+        "30": {
+          "name": "Poste quadro 2",
+          "x": 128,
+          "y": 896,
+          "w": 128,
+          "h": 256
+        },
+        "31": {
+          "name": "Poste quadro 3",
+          "x": 256,
+          "y": 896,
+          "w": 128,
+          "h": 256
+        },
+        "32": {
+          "name": "Poste quadro 4",
+          "x": 384,
+          "y": 896,
+          "w": 128,
+          "h": 256
+        }
+      }
+    }
+  },
+  "animations": {
+    "water": {
+      "sheet": "animations",
+      "frames": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "fps": 4,
+      "replaces": "terrain/11-13"
+    },
+    "bush": {
+      "sheet": "animations",
+      "frames": [
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "fps": 3,
+      "replaces": "nature/3"
+    },
+    "bush-flowers": {
+      "sheet": "animations",
+      "frames": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "fps": 3,
+      "replaces": "nature/4"
+    },
+    "tuft": {
+      "sheet": "animations",
+      "frames": [
+        "13",
+        "14",
+        "15",
+        "16"
+      ],
+      "fps": 3,
+      "replaces": "terrain/15"
+    },
+    "pond": {
+      "sheet": "animations",
+      "frames": [
+        "17",
+        "18",
+        "19",
+        "20"
+      ],
+      "fps": 4,
+      "replaces": "terrain/21"
+    },
+    "tree": {
+      "sheet": "animations",
+      "frames": [
+        "21",
+        "22",
+        "23",
+        "24"
+      ],
+      "fps": 3,
+      "replaces": "nature/1"
+    },
+    "pine": {
+      "sheet": "animations",
+      "frames": [
+        "25",
+        "26",
+        "27",
+        "28"
+      ],
+      "fps": 3,
+      "replaces": "nature/2"
+    },
+    "lamp-flame": {
+      "sheet": "animations",
+      "frames": [
+        "29",
+        "30",
+        "31",
+        "32"
+      ],
+      "fps": 8,
+      "replaces": "nature/7"
+    },
+    "hero-down": {
+      "sheet": "hero",
+      "frames": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "fps": 8
+    },
+    "hero-up": {
+      "sheet": "hero",
+      "frames": [
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "fps": 8
+    },
+    "hero-side": {
+      "sheet": "hero",
+      "frames": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "fps": 8,
+      "mirror_for": "right"
+    }
+  },
+  "scale": 8
+}

@@ -1,0 +1,119 @@
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Poketo · Vila do Carvalho</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#1e2927;color:#f9e6be;font:15px system-ui}main{max-width:1060px;margin:auto;padding:12px}header,nav,section{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}header{margin:4px 0 12px}h1{font: bold 23px Georgia;margin:4px 0}small{color:#e8b76d;letter-spacing:3px;font-size:10px}button,select{background:#36443f;color:inherit;padding:10px 13px;border:0;border-radius:8px;font:600 14px system-ui;cursor:pointer;touch-action:none}button:hover,button.on{background:#f4c470;color:#252b26}canvas{width:100%;touch-action:none;border-radius:12px;background:#293631;display:block;margin-bottom:10px}section[hidden]{display:none}p{margin:8px 0;color:#d7ceb8}nav{justify-content:start}</style>
+<main><header><div><small>POKETO &nbsp; / &nbsp; ADVENTURE</small><h1>Vila do Carvalho</h1></div><nav id=tabs><button>Vila</button><button>Construir</button><button>Caminhada</button></nav></header>
+<canvas width=1440 height=864></canvas>
+<section><nav id=times><button class=on>Dia</button><button>Entardecer</button><button>Noite</button></nav><nav id=pad><button>←</button><button>↑</button><button>↓</button><button>→</button></nav><button id=zoom>Ver mapa</button><button id=home>Praça</button></section>
+<section hidden><select id=brush></select><button id=undo>Desfazer</button><button id=reset>Restaurar</button><button id=save>Salvar PNG</button><p>Pinte arrastando. As bordas se ajustam às oito células vizinhas. Os detalhes ficam sobre a construção.</p></section>
+<section hidden><button id=slow>Câmera lenta</button><button id=pause>Pausar</button><button id=next>Próximo quadro</button><span id=phase></span></section>
+<p id=help>Use as setas ou WASD para explorar.</p></main>
+<script>
+/*DATA*/
+const $=s=>document.querySelector(s),cv=$('canvas'),c=cv.getContext('2d'),im={},B=scene.buildings,G=scene.terrain,btn=(id,fn)=>[...$(id).children].forEach((b,i)=>b.onclick=()=>{for(let a of $(id).children)a.classList.toggle('on',a===b);fn(i)})
+let mode=0,time=0,wide=false,x=7,y=10,tx=x,ty=y,key=-1,dir=2,step=0,last=-1000,t=0,paused=false,slow=false,frame=0
+btn('#tabs',i=>{mode=i;document.querySelectorAll('section').forEach((s,j)=>s.hidden=i!==j);$('#help').hidden=i!==0;key=-1})
+btn('#times',i=>time=i)
+$('#zoom').onclick=e=>{wide=!wide;e.target.textContent=wide?'Aproximar':'Ver mapa'}
+$('#home').onclick=()=>{x=tx=14;y=ty=12}
+const keys=['arrowleft','arrowup','arrowdown','arrowright','a','w','s','d']
+onkeydown=e=>{let i=keys.indexOf(e.key.toLowerCase());if(!mode&&i>=0){e.preventDefault();key=i%4}}
+onkeyup=onblur=()=>key=-1
+;[...$('#pad').children].forEach((b,i)=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);key=i};b.onlostpointercapture=()=>key=-1})
+function sprite(k,sx,sy,sw,sh,X,Y,w,h){c.drawImage(im[k],sx,sy,sw,sh,X,Y,w,h)}
+function tile(k,i,X,Y){sprite(k,i%8*64,(i>>3)*64,64,64,X,Y,1,1)}
+function part(i,X,Y,w=1,h=w){sprite('details',i%4*192,(i>>2)*192,192,192,X,Y,w,h)}
+function hero(row,f,X,Y,h){sprite('hero',f*128,row*256,128,256,X-h/4,Y-h,h/2,h)}
+function shadow(X,Y,w){c.fillStyle='#29341e56';c.beginPath();c.ellipse(X+.1,Y-.08,w,.21,0,0,7);c.fill()}
+const stage=document.createElement('canvas');stage.width=1920;stage.height=1536
+function join(value,base,door){let road=[0,1,'stone','dirt'];return road.includes(base)&&(door||road.includes(value))?base:value}
+function background(){
+ let a=stage.getContext('2d')
+ for(let j=0;j<24;j++)for(let i=0;i<30;i++){
+ let k=G[[i,j]]
+ if(k==='grass')a.drawImage(im.terrain,(i+j*3)%4*64,0,64,64,i*64,j*64,64,64)
+ else{let m=choose(i,j,(u,v)=>join(G[[u,v]],G[[i,j]],B[[u,v]]==='door'));a.drawImage(im[k],m%8*64,(m>>3)*64,64,64,i*64,j*64,64,64)}
+ }
+}
+function village(){
+ let u=Math.min(1,(t-last)/230);x+=(tx-x)*Math.min(1,.17+u*.12);y+=(ty-y)*Math.min(1,.17+u*.12)
+ if(key>=0&&u>=1){dir=key;let i=tx+[-1,0,0,1][key],j=ty+[0,-1,1,0][key],k=B[[i,j]]
+ if(G[[i,j]]&&G[[i,j]]!=='water'&&(!k||k==='door')){tx=i;ty=j;step=(step+2)%4;last=t}}
+ let w=wide?40:16,h=w*.6,X=wide?-5:Math.max(0,Math.min(30-w,x-7.5)),Y=wide?0:Math.max(0,Math.min(24-h,y-5.85))
+ c.setTransform(1440/w,0,0,1440/w,-X*1440/w,-Y*1440/w);c.drawImage(stage,0,0,30,24)
+ let cards=[],lights=[],f=Math.floor(t/310)%4
+ for(let j=0;j<24;j++)for(let i=0;i<30;i++){
+ let k=B[[i,j]],seed=(i*71+j*109+i*j*37+i*i*3+j*j*5)%101
+ if(G[[i,j]]==='water'&&seed%3===0){c.fillStyle='#fffaca99';c.fillRect(i+.23+.12*Math.sin(t/820+j),j+.51,.23,.022)}
+ if(!k&&G[[i,j]]==='grass'&&seed%4===0)sprite('terrain',832+64*(seed%3),0,64,64,i+.1,j+.3,.55,.55)
+ if(!k)continue
+ if(k==='door'){
+ let b=B[[i,j-3]]==='roof-blue'?1:0
+ cards.push([j+.99,()=>{shadow(i+.5,j+1,2.43);sprite('buildings',b*384,285,384,355,i-2,j-3.65,5,4.65)}])
+ lights.push([i-.73,j-.2],[i+1.82,j-.2])
+ }else if(k==='tree'||k==='pine'){
+ let p=k==='pine',sz=3.4+seed%14/10
+ cards.push([j+1,()=>{shadow(i+.5,j+1,1.15);if(Math.abs(i-x)<1.5&&y<j&&j-y<3)c.globalAlpha=.43
+ sprite('animations',f*256+(p?1024:0),512,256,384,i+.5-sz/2,j+1-1.5*sz,sz,sz*1.5);c.globalAlpha=1}])
+ }else if(k==='bush'||k==='lamp'||k==='crate'){
+ cards.push([j+1,()=>{shadow(i+.5,j+1,.58)
+ if(k==='lamp')sprite('nature',512,128,128,256,i-.22,j-1.88,1.44,2.88)
+ else if(k==='crate')sprite('nature',640,128,128,128,i,j,1,1)
+ else sprite('nature',512+128*(seed%2),0,128,128,i-.28,j-.56,1.56,1.56)}])
+ if(k==='lamp')lights.push([i+.5,j-1.1])
+ }else if(k==='fence')cards.push([j+1,()=>{if(B[[i-1,j]]==='fence'||B[[i+1,j]]==='fence')sprite('buildings',768,128,192,128,i,j+.18,1.1,.82);else sprite('buildings',781,256,26,128,i+.35,j,.27,1)}])
+ }
+ cards.push([y+1.01,()=>{shadow(x+.5,y+1,.55);c.save();c.translate(x+.5,y+1);if(dir===3)c.scale(-1,1);hero([2,1,0,2][dir],t-last<235?(step+Math.floor((t-last)/118))%4:0,0,0,2.05);c.restore()}])
+ cards.sort((a,b)=>a[0]-b[0]).forEach(a=>a[1]())
+ if(time){c.fillStyle=time===1?'#ce502843':'#0b1946ad';c.fillRect(0,0,30,24);c.globalCompositeOperation='lighter'
+ for(let [i,j] of lights){let g=c.createRadialGradient(i,j,0,i,j,2);g.addColorStop(0,'#ffa73ed9');g.addColorStop(.28,'#ef712432');g.addColorStop(1,'#fa961000');c.fillStyle=g;c.fillRect(i-2,j-2,4,4)}
+ c.globalCompositeOperation='source-over'}
+}
+const brush=$('#brush'),historyList=[]
+let board={},deco={},painting=false
+function preset(){
+ board={};deco={}
+ function rect(x,y,w,h,k){for(let i=x;i<x+w;i++)for(let j=y;j<y+h;j++)board[[i,j]]=k}
+ rect(1,2,12,3,3);rect(1,5,12,3,5);rect(6,1,3,2,3);rect(15,3,4,2,4);rect(15,5,4,3,6);rect(6,8,2,4,0);rect(2,9,16,2,0);rect(14,8,5,3,1);rect(1,9,3,3,2);rect(4,10,1,2,2)
+ for(let [x,y,v] of [[2,6,2],[4,6,3],[9,6,3],[11,6,2],[6,7,0],[7,3,4],[3,3,4],[10,3,4],[11,1,6],[1,5,8],[12,5,8],[5,6,9],[7,6,7],[16,7,1],[17,4,5],[18,6,12],[16,2,6]])deco[[x,y]]=v
+}
+preset()
+;['Terra','Pedra','Água','Telha vermelha','Telha azul','Reboco','Madeira',...kit.parts,'Apagar'].forEach((v,i)=>brush.add(new Option(v,i)))
+brush.value=3
+function editor(){
+ c.scale(72,72)
+ for(let j=0;j<12;j++)for(let i=0;i<20;i++){
+ let k=board[[i,j]]
+ if(k==null)sprite('terrain',(i+j)%4*64,0,64,64,i,j,1,1)
+ else tile(kit.types[k],choose(i,j,(u,v)=>join(board[[u,v]],k,deco[[u,v]]<2)),i,j)
+ }
+ for(let [pos,k] of Object.entries(deco)){
+ let [i,j]=pos.split(',').map(Number),w=[4,5,10,11].includes(k)?2.1:k<2?1.63:k===9?.86:1.29
+ part(k,i+.5-w/2,j+1-w,w)
+ }
+}
+function paint(e){
+ let r=cv.getBoundingClientRect(),i=Math.floor(20*(e.clientX-r.x)/r.width),j=Math.floor(12*(e.clientY-r.y)/r.height),k=+brush.value
+ if(i<0||i>=20||j<0||j>=12)return
+ if(k===23){delete board[[i,j]];delete deco[[i,j]]}else if(k<7)board[[i,j]]=k;else deco[[i,j]]=k-7
+}
+function checkpoint(){historyList.push([{...board},{...deco}])}
+cv.onpointerdown=e=>{if(mode!==1)return;checkpoint();painting=true;cv.setPointerCapture(e.pointerId);paint(e)}
+cv.onpointermove=e=>{if(painting)paint(e)};cv.onlostpointercapture=()=>painting=false
+$('#undo').onclick=()=>{if(historyList.length)[board,deco]=historyList.pop()}
+$('#reset').onclick=()=>{checkpoint();preset()}
+$('#save').onclick=()=>{let a=document.createElement('a');a.download='Fachada.png';a.href=cv.toDataURL();a.click()}
+$('#slow').onclick=e=>{slow=!slow;e.target.classList.toggle('on',slow)}
+$('#pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Continuar':'Pausar'}
+$('#next').onclick=()=>{paused=true;$('#pause').textContent='Continuar';frame=(frame+1)%4}
+function walk(){
+ if(!paused)frame=Math.floor(t/(slow?610:150))%4
+ c.fillStyle='#f6e7c3';c.fillRect(0,0,1440,864)
+ for(let j=0;j<3;j++)hero(j,frame,260+j*460,500,445)
+ for(let i=0;i<4;i++){if(frame===i){c.fillStyle='#e8c17c';c.fillRect(311+i*220,546,158,290)}hero(0,i,390+i*220,816,252)}
+ $('#phase').textContent='Quadro '+(frame+1)+' de 4'
+}
+function render(now){
+ t=now;c.resetTransform();c.fillStyle='#192620';c.fillRect(0,0,1440,864);[village,editor,walk][mode]();requestAnimationFrame(render)
+}
+Promise.all(Object.entries(assets).map(([k,v])=>{im[k]=new Image;im[k].src=v;return new Promise(resolve=>im[k].onload=resolve)})).then(()=>{background();$('#tabs').children[location.hash==='#kit'?1:location.hash==='#passo'?2:0].click();render(0)})
+</script></html>
