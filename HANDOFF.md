@@ -22,7 +22,7 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
 ## O que esta sessão entregou (20–21/12)
 
 - Analógico com uma única modelagem para toque, teclado e gamepad (`shapeAnalog`, js/input.js).
-- Biblioteca: L/R trocam de cartucho; cartucho `wip` com cadeado quando não é da engine.
+- Biblioteca: L/R (ou o analógico para os lados) trocam de cartucho; cartucho `wip` com cadeado quando não é da engine.
 - Engine (pré-fatia): loop de 30 steps, fases do step, formato de projeto e de save, testes.
 - Grama, terra e água em pixel art escrita em código (engine/tiles.js), com variantes.
 - UI da tela toda proporcional (sem mínimos nem máximos; regra em AGENTS.md).

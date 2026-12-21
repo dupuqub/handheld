@@ -55,7 +55,7 @@ A cartridge is a page in `games/<id>/index.html`, listed in `games/list.json`,
 with a `games/<id>/info.json` for the Library (title, color, glyph, genre and
 synopsis per language, `updated` date and `build` id; see `games/input-test/info.json`).
 `"wip": true` lists it as not playable yet (padlock instead of Play). On a game's page,
-L and R switch to the previous / next cartridge.
+L and R (or the analog tilted left / right) switch to the previous / next cartridge.
 The console starts in the system menu with no cartridge; the player picks a game in its Library.
 It runs on the console's screen and reads the input with the SDK:
 

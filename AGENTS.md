@@ -71,7 +71,7 @@ at phone sizes.
   system menu (Poketo page); games are picked in the Library (SYSTEM → Library, `page 'library'`/`'game'` in js/system.js); Play swaps the
   iframe (`cartridge.load`), with no reload. It runs in an iframe on the screen and talks to the console only through
   messages; `sdk/handheld.js` wraps them for the game.
-- On a game's page L and R go to the previous / next cartridge of the Library (wrapping).
+- On a game's page L and R, or the analog left / right, go to the previous / next cartridge of the Library (wrapping).
   `"wip": true` in info.json marks a cartridge as unfinished; it is locked (padlock, no Play)
   only when it is a page cartridge. `"engine": 1` makes it a data cartridge: the console
   runs `engine/?project=games/<id>/` instead of a page. `games/adventure/` is that: the

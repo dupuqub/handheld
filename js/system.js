@@ -438,7 +438,7 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
     dev.device.classList.remove('in-system');
     if (!paused) cartridge.send({ type: 'resume' });
   }
-  // L and R on a game's page: the previous or next cartridge of the Library, wrapping around.
+  // L and R (or the analog left/right) on a game's page: the previous or next cartridge of the Library, wrapping around.
   function switchGame(step) {
     if (library.length < 2) return;
     libraryIndex = (libraryIndex + step + library.length) % library.length;
@@ -533,7 +533,8 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
     if (type === 'press') {
       if (button === 'b') back();
       else if (page === 'qr') return true;
-      else if (page === 'game' && (button === 'l' || button === 'r')) switchGame(button === 'r' ? 1 : -1);
+      // L/R, or the analog tilted left/right, change cartridge on a game's page.
+      else if (page === 'game' && ['l', 'r', 'left', 'right'].includes(button)) switchGame(button === 'r' || button === 'right' ? 1 : -1);
       else if (!capture && button === 'a') rows[selected].click();
       else if ((button === 'left' || button === 'right') && rows[selected].step) rows[selected].step(button === 'right' ? 1 : -1);
       else if (page === 'pad' && (button === 'left' || button === 'right') &&
