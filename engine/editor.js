@@ -15,7 +15,8 @@
 // - mouse: left button uses the tool picked in the footer (the pencil at first), right
 //   erases, the wheel zooms, the middle button drags the scene around (a hand);
 // - the gamepad's right stick is a mouse too (Handheld.on('aim')): it moves the pointer,
-//   its click (R3) is the left button. The pointer is ours, an arrow drawn here, for the
+//   its click (R3) is the left button, and so is A while the pointer is on a button of the
+//   header or footer (on the grid A paints, as ever). The pointer is ours, an arrow drawn here, for the
 //   mouse as well (the system's is hidden in Dev Mode);
 // - touch: a finger uses the tool picked in the footer.
 // Only the buttons above are used: every other binding is the user's to decide.
@@ -146,6 +147,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   let aim = { x: 0, y: 0, click: false };
   let aimStroke = null;      // the right stick's click held on the grid: { last }
   let hovered = null;        // what the right stick points at
+  let aimPointed = false;    // the right stick moved the pointer last (not the mouse, not the D-pad)
   let lastTick = null;
   function placePointer(x, y) {
     point = { x: Math.min(innerWidth - 1, Math.max(0, x)), y: Math.min(innerHeight - 1, Math.max(0, y)) };
@@ -153,6 +155,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     pointer.hidden = !open;
   }
   document.addEventListener('pointermove', (e) => {
+    aimPointed = false;
     if (e.pointerType === 'mouse') placePointer(e.clientX, e.clientY);
     else pointer.hidden = true;
   }, true);
@@ -189,7 +192,10 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     if (!open) return;
     const wasClick = aim.click;
     aim = { x, y, click };
-    if (x || y) use('mouse');
+    if (x || y) {
+      use('mouse');
+      aimPointed = true;
+    }
     if (click && !wasClick) {
       use('mouse');
       pointer.hidden = false;
@@ -470,12 +476,27 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     showCursor();
     render();
   }
+  // What A clicks when the right stick's pointer is on a control (a drop-down, an option,
+  // a tool, a zoom tab); null on the grid or with the pointer away.
+  function controlUnderAim() {
+    if (!aimPointed || pointer.hidden) return null;
+    const target = document.elementFromPoint(point.x, point.y);
+    if (!target || target === canvas) return null;
+    return target.closest('button, .dd-option');
+  }
   Handheld.on('press', (button) => {
     if (!open) return;
+    const control = button === 'a' ? controlUnderAim() : null;
+    if (control) {
+      control.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));   // closes an open list elsewhere
+      control.click();
+      return;
+    }
     use('pad');
     const menu = openMenu();
     if (menu) return listPress(menu, button);
     if (STEP[button]) {
+      aimPointed = false;
       moveCursor(button);
       held = { name: button, next: performance.now() + REPEAT_DELAY };
     } else if (TOOL_OF[button] && WORKING.has(part)) {

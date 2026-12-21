@@ -41,7 +41,9 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
     pinta; só se anda em chão pintado e não bloqueado; a câmera do jogo para na borda do pintado;
     no Dev Mode o cursor vai no máximo 8 células além do pintado, para ninguém se perder no vazio;
   - **cursor de UI**: uma seta nossa substitui a do sistema no Dev Mode; o mouse e o **analógico
-    direito do gamepad** a movem; o clique do analógico (R3) é o clique esquerdo;
+    direito do gamepad** a movem; o clique do analógico (R3) é o clique esquerdo, e o **A também
+    clica quando a seta está sobre um controle** (lista, opção, ferramenta, aba de zoom; pedido
+    do usuário); na grade o A continua pintando;
   - **botão do meio do mouse** arrasta o cenário, com uma mãozinha no lugar da seta.
 - O console desenha a arte real dos botões dentro dos cartuchos: `Handheld.hints()` (barra de
   dicas embaixo) e `Handheld.badges()` (botões soltos em posições dadas). O Dev Mode usa badges.
@@ -53,7 +55,10 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
   - Ligações atuais do Dev Mode: direções movem o cursor de célula; A pinta, B apaga, D balde
     (segurar A/B enquanto anda continua pintando); L/R zoom; **segurar L e R juntos (0,4 s)
     volta ao zoom normal e põe o cursor no personagem** (pedido do usuário); com uma lista aberta, cima/baixo
-    escolhem, A confirma, B fecha; analógico direito move a seta, R3 clica.
+    escolhem, A confirma, B fecha; analógico direito move a seta, R3 clica (e A clica quando a seta
+    está sobre um controle).
+  - Mouse: esquerdo usa a ferramenta escolhida, direito apaga, roda dá zoom, botão do meio
+    arrasta o cenário (mãozinha).
   - **R3 foi escolha minha** (o usuário pediu a seta no analógico direito, não disse o clique).
     Confirmar com ele.
 - Nada além do pedido. Se o usuário diz "faz um mock", faça o mock e espere a aprovação.
@@ -72,6 +77,9 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
   (imagens achatadas, geometria horizontal antiga). Não existe sistema de skins no código.
 
 ## Coisas que não foram verificadas
+
+- Último pedido atendido nesta sessão: A clicando sob a seta do analógico direito (o usuário
+  testou num controle real e não conseguia clicar com A; antes só o R3 clicava).
 
 - Nada desta sessão foi testado em celular ou controle físico. Em especial: o console
   repassando o analógico direito e o R3 (`aim` em js/input.js) só foi testado simulando as
