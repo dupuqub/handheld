@@ -73,7 +73,7 @@ export function createInput(dev, system, emit) {
     if (pressed === state[button]) return;
     state[button] = pressed;
     dev.controls[button].el.classList.toggle('pressed', pressed);
-    if (pressed) buzz(8);
+    if (pressed) buzz(35);   // "média" in mocks/sons.html: 8 ms could not be felt on a low touch-vibration setting
     // Release the action bound on press, even if the profile changed meanwhile.
     if (pressed) bindings.set(button, wire(dev.device.dataset.profile, button));
     const action = bindings.get(button);

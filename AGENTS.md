@@ -89,6 +89,12 @@ at phone sizes.
   and fades open (1.2 s, ease-in-out) once the device is painted and the fonts and logo are
   loaded, after at least 0.5 s of black (a quicker fade was barely seen). Both models' art
   loads under it, so turning the phone repaints at once; turning has no curtain (user's choice).
+- Sounds (`js/sound.js`, Web Audio, no files): the boot chime ("4 gotas", four rising drops,
+  one per button colour) plays as the logo shows. Browsers allow it at once only in the
+  installed app; elsewhere it stays silent until a tap. Options and the button-click
+  candidates are in `mocks/sons.html` (the click sound is still to be chosen).
+- Haptics: every button press buzzes 35 ms (`buzz` in js/input.js); 8 ms could not be felt
+  on a phone with a low touch-vibration setting (Android scales it).
 - Boot screen (`js/splash.js`): on every start the logo fades in and out on the screen
   for 3 s (fade kept even with reduced motion; it starts once the curtain is open). The cartridge loads behind it and gets `pause` on ready, then `resume` when
   it ends; input is off meanwhile. With no cartridge, the system menu opens when it ends.

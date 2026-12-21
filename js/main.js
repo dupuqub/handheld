@@ -13,6 +13,7 @@ import { loadSettings, saveSettings, createCustomizer } from './custom.js';
 import { createCartridge } from './cartridge.js';
 import { showSplash } from './splash.js';
 import { openCurtain } from './curtain.js';
+import { bootChime } from './sound.js';
 import { loadLanguages, language, onLanguage, t } from './i18n.js';
 
 const LAYERS = 'art/layers/';
@@ -152,7 +153,7 @@ const input = createInput(dev, system, (type, a, b) => {
 input.setEnabled(false);
 const bothModels = analogCaps ? ['h', 'v'].map((o) => loadModel(o).catch(() => null)) : [];
 const loaded = Promise.all([firstPaint, ...bothModels, document.fonts.ready, dev.wordmark.decode().catch(() => {})]);
-showSplash(dev.screen, LAYERS + 'logo.png', openCurtain(loaded)).then(() => {
+showSplash(dev.screen, LAYERS + 'logo.png', openCurtain(loaded), bootChime).then(() => {
   booting = false;
   input.setEnabled(true);
   if (!cartridge.path) system.openMenu('home');

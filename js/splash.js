@@ -6,7 +6,8 @@
 
 const DURATION = 3000;
 
-export function showSplash(screen, logoSrc, ready = Promise.resolve()) {
+// onLogo: called as the logo starts to show (the boot chime plays with it).
+export function showSplash(screen, logoSrc, ready = Promise.resolve(), onLogo = () => {}) {
   return new Promise((resolve) => {
     const splash = document.createElement('div');
     splash.className = 'splash';
@@ -44,6 +45,7 @@ export function showSplash(screen, logoSrc, ready = Promise.resolve()) {
         // reduced motion (developer mode often switches animations off): nothing moves.
         logo.addEventListener('animationend', finish);
         logo.classList.add('fading');
+        onLogo();
         setTimeout(finish, DURATION + 2000);   // never let the boot screen stay up
       });
   });

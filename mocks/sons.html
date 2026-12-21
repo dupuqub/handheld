@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POKETO · sons</title>
+<meta name="claude:search" content="Amostras de som para um console portátil virtual: opções de som de abertura (plim), de clique dos botões e de vibração leve. Cada opção tem um botão para tocar, e um teclado de botões coloridos permite testar a combinação escolhida. Visual de console bege com tela escura.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* mocks/sons.html: options for the boot chime, the button clicks and the haptic tap.
+   Every sound is made here with Web Audio (no files), so the chosen one can be copied
+   into the console as it is. */
+:root{color-scheme:light dark;--bg:light-dark(#efe4c8,#15191c);--card:light-dark(#fbf5e6,#1f2a30);--ink:light-dark(#1d2326,#f3ead6);--soft:light-dark(#5d5a50,#a9b3b5);--screen:#14232b;--line:light-dark(#d9cba7,#2c3a41)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:40px;line-height:1.05;margin:8px 0 6px;font-weight:800}
+h2{font-size:22px;margin:36px 0 4px}
+p.lead{margin:0 0 18px;color:var(--soft);max-width:60ch}
+.note{color:var(--soft);font-size:14px;margin:0 0 12px}
+.hero{background:var(--screen);color:#fff5dd;border-radius:22px;padding:26px 18px;display:grid;place-items:center;gap:14px;min-height:240px}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:44px;letter-spacing:.02em;opacity:.25;transition:opacity .4s}
+.logo.lit{opacity:1}
+.dots{display:grid;grid-template-columns:repeat(2,12px);gap:4px}
+.dots i{width:12px;height:12px;border-radius:50%;display:block}
+.y{background:#f2b632}.r{background:#e2463f}.b{background:#2f6fd0}.g{background:#1fa37a}
+.hero small{opacity:.7}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:8px;align-content:start}
+.opt.on{border-color:#1fa37a}
+.opt h3{margin:0;font-size:17px}
+.opt p{margin:0;font-size:14px;color:var(--soft)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer;background:var(--screen);color:#fff5dd}
+button.pick{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.opt.on button.pick{background:#1fa37a;border-color:#1fa37a;color:#fff}
+button:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.pad{background:#f1e6cc;border-radius:28px;padding:22px;display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;box-shadow:inset 0 -6px 0 #d8c9a3}
+.face{display:grid;grid-template-columns:repeat(2,64px);gap:10px}
+.face button{width:64px;height:64px;border-radius:50%;padding:0;font-size:22px;font-weight:800;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25);transition:transform .05s,box-shadow .05s}
+.face button.down{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.pad .sys{display:flex;gap:10px;flex-wrap:wrap}
+.pad .sys button{background:#2a2f33;border-radius:999px;font-size:14px;min-height:40px;box-shadow:0 4px 0 #111}
+.pad .sys button.down{transform:translateY(3px);box-shadow:0 1px 0 #111}
+.pad .txt{color:#1d2326;font-size:14px}
+.choice{font-size:14px;color:#3b3a33;margin-top:8px}
+.shake{animation:shake .09s linear}
+@keyframes shake{25%{transform:translate(var(--px),0)}50%{transform:translate(calc(-1*var(--px)),calc(var(--px)/2))}75%{transform:translate(calc(var(--px)/2),calc(-1*var(--px)/2))}}
+@media(max-width:520px){.pad{grid-template-columns:1fr;justify-items:center;text-align:center}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}.logo{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Sons do POKETO</h1>
+<p class="lead">Escolha um plim de abertura, um som de clique e uma vibração. Depois teste os três juntos nos botões lá embaixo.</p>
+
+<div class="hero" id="hero">
+  <div class="logo" id="logo"><span class="dots"><i class="y"></i><i class="r"></i><i class="b"></i><i class="g"></i></span>POKETO</div>
+  <button id="boot">▶ Simular abertura</button>
+  <small id="bootname"></small>
+</div>
+
+<h2>Plim de abertura</h2>
+<p class="note">Toca quando o logo aparece na tela.</p>
+<div class="grid" id="chimes"></div>
+
+<h2>Clique dos botões</h2>
+<p class="note">Toca a cada aperto. Os que têm "solta" fazem um segundo som baixinho ao soltar.</p>
+<div class="grid" id="clicks"></div>
+
+<h2>Vibração</h2>
+<p class="note" id="vibnote">Uma batidinha no celular a cada aperto. O celular vibra só no Android (o iPhone não deixa sites vibrarem). Os botões lá embaixo também tremem de leve na tela, mais forte na opção mais firme.</p>
+<div class="grid" id="vibes"></div>
+
+<h2>Teste tudo junto</h2>
+<div class="pad" id="pad">
+  <div class="face">
+    <button class="y" data-k="C">C</button><button class="r" data-k="B">B</button>
+    <button class="b" data-k="D">D</button><button class="g" data-k="A">A</button>
+  </div>
+  <div>
+    <div class="sys"><button data-k="P">PAUSE</button><button data-k="S">SYSTEM</button></div>
+    <div class="choice" id="choice"></div>
+  </div>
+</div>
+</main>
+
+<script>
+{
+  let ctx = null;
+  const ac = () => {
+    ctx ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  };
+  // One note: a wave with an attack and an exponential fall, optionally sliding in pitch.
+  function tone({ f, to, type = 'sine', at = 0, dur = .3, vol = .2, attack = .005 }) {
+    const c = ac(), t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(c.destination);
+    o.start(t); o.stop(t + dur + .05);
+  }
+  // A bell: a few inharmonic partials falling at different speeds.
+  function bell(f, at = 0, dur = 1.6, vol = .16) {
+    [[1, 1], [2.76, .35], [5.4, .15], [8.93, .06]].forEach(([m, v], i) =>
+      tone({ f: f * m, at, dur: dur / (1 + i * .8), vol: vol * v, attack: .003 }));
+  }
+  // A short burst of filtered noise: the plastic tick.
+  function noise({ at = 0, dur = .03, vol = .25, freq = 3000, q = 1 }) {
+    const c = ac(), t = c.currentTime + at, n = Math.ceil(c.sampleRate * dur);
+    const buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3;
+    const s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = q; g.gain.value = vol;
+    s.connect(bp).connect(g).connect(c.destination); s.start(t);
+  }
+
+  const chimes = [
+    { id: 'plim', name: 'Plim', about: 'Duas notas de sino subindo, curto e limpo.',
+      play() { bell(987.8, 0, 1.1); bell(1318.5, .11, 1.6); } },
+    { id: 'cristal', name: 'Cristal', about: 'Um sino só, brilhante, que some devagar.',
+      play() { bell(1567.98, 0, 2.4, .2); tone({ f: 783.99, dur: 1.6, vol: .05, attack: .02 }); } },
+    { id: 'arpejo', name: 'Arpejo 8-bit', about: 'Quatro notinhas rápidas de videogame antigo.',
+      play() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone({ f, type: 'square', at: i * .07, dur: i === 3 ? .45 : .12, vol: .05 })); } },
+    { id: 'acorde', name: 'Acorde suave', about: 'Um acorde macio que abre, com um brilho em cima.',
+      play() { [523.25, 659.25, 783.99].forEach((f, i) => tone({ f, type: 'triangle', at: i * .03, dur: 1.4, vol: .07, attack: .08 })); bell(2093, .12, 1, .05); } },
+    { id: 'gota', name: 'Gota', about: 'Um "plip" que sobe, com um ecozinho.',
+      play() { tone({ f: 600, to: 1500, dur: .14, vol: .22 }); tone({ f: 600, to: 1500, at: .18, dur: .14, vol: .07 }); tone({ f: 600, to: 1500, at: .36, dur: .14, vol: .025 }); } },
+    { id: 'gota4', name: 'Gota, 4 ecos', about: 'A mesma gota, 4 vezes, cada uma mais baixa: uma para cada cor.',
+      play() { [.22, .12, .06, .03].forEach((vol, i) => tone({ f: 600, to: 1500, at: i * .18, dur: .14, vol })); } },
+    { id: 'gotas4', name: '4 gotas', about: 'Quatro gotas subindo de nota, uma para cada cor, a última mais longa.',
+      play() { [[523, 1300], [659, 1640], [784, 1950], [1046, 2600]].forEach(([f, to], i) => tone({ f, to, at: i * .16, dur: i === 3 ? .3 : .14, vol: .16 })); } },
+  ];
+
+  const clicks = [
+    { id: 'tic', name: 'Tic', about: 'Clique seco de plástico.',
+      down() { noise({ freq: 3500, dur: .025, vol: .35 }); } },
+    { id: 'toc', name: 'Toc', about: 'Batida macia e grave, de botão de borracha.',
+      down() { tone({ f: 220, to: 90, dur: .07, vol: .35 }); } },
+    { id: 'ticsolta', name: 'Tic + solta', about: 'Clique ao apertar e um tic mais fraco ao soltar, como botão de verdade.',
+      down() { noise({ freq: 2600, dur: .03, vol: .35 }); tone({ f: 180, to: 90, dur: .04, vol: .15 }); },
+      up() { noise({ freq: 4200, dur: .02, vol: .12 }); } },
+    { id: 'bip', name: 'Bip', about: 'Bipe curtinho de 8-bit.',
+      down() { tone({ f: 1200, type: 'square', dur: .035, vol: .04 }); } },
+    { id: 'glorp', name: 'Glorp', about: 'Um "blup" curtinho e redondo, que desce.',
+      down() { tone({ f: 420, to: 160, dur: .06, vol: .28 }); } },
+    { id: 'glorpsolta', name: 'Glorp + solta', about: 'Glorp ao apertar e um "blip" que sobe, baixinho, ao soltar.',
+      down() { tone({ f: 420, to: 160, dur: .06, vol: .28 }); },
+      up() { tone({ f: 220, to: 420, dur: .035, vol: .08 }); } },
+    { id: 'mecanico', name: 'Mecânico silencioso', about: 'Tecla de teclado mecânico silencioso: um "toc" abafado e um sopro ao soltar.',
+      down() { noise({ freq: 900, q: .8, dur: .035, vol: .5 }); tone({ f: 140, to: 90, dur: .03, vol: .12 }); },
+      up() { noise({ freq: 1800, q: .8, dur: .02, vol: .12 }); } },
+    { id: 'mecanicoabafado', name: 'Mecânico abafado', about: 'Ainda mais fechado: só o "toc" grave, sem som ao soltar.',
+      down() { noise({ freq: 550, q: .7, dur: .04, vol: .6 }); tone({ f: 120, to: 80, dur: .035, vol: .1 }); } },
+    { id: 'nada', name: 'Sem som', about: 'Só a vibração, se tiver.', down() {} },
+  ];
+
+  // Android plays these as touch feedback, scaled by the phone's own touch-vibration
+  // setting: on a low setting, pulses under ~20 ms can't be felt (moto g54, 2026-12-21).
+  const vibes = [
+    { id: 'leve', name: 'Leve', about: '20 ms: um toque curtinho.', ms: 20 },
+    { id: 'media', name: 'Média', about: '35 ms: uma batidinha clara.', ms: 35 },
+    { id: 'firme', name: 'Firme', about: '55 ms: dá para sentir bem.', ms: 55 },
+    { id: 'forte', name: 'Forte', about: '80 ms: quase um tranco.', ms: 80 },
+    { id: 'nenhuma', name: 'Nenhuma', about: 'Sem vibrar.', ms: 0 },
+  ];
+
+  const pick = { chime: chimes[0], click: clicks[2], vibe: vibes[1] };
+  const canVibrate = 'vibrate' in navigator;
+  // The phone buzzes where it can (Android); the pad also shakes a little on screen,
+  // harder for a firmer choice, so the choice can be seen on a computer and an iPhone.
+  function vibrate(ms) {
+    if (!ms) return;
+    if (canVibrate) try { navigator.vibrate(ms); } catch {}
+    const pad = document.getElementById('pad');
+    pad.style.setProperty('--px', (ms / 20).toFixed(1) + 'px');
+    pad.classList.remove('shake'); void pad.offsetWidth; pad.classList.add('shake');
+  }
+
+  function cards(el, list, key, onTry) {
+    el.innerHTML = list.map((o) => `<div class="opt" data-id="${o.id}"><h3>${o.name}</h3><p>${o.about}</p>
+      <div class="row"><button class="try">▶ Ouvir</button><button class="pick">Escolher</button></div></div>`).join('');
+    el.addEventListener('click', (e) => {
+      const card = e.target.closest('.opt'); if (!card) return;
+      const o = list.find((x) => x.id === card.dataset.id);
+      if (e.target.closest('.try')) onTry(o);
+      if (e.target.closest('.pick')) { pick[key] = o; show(); onTry(o); }
+    });
+  }
+  cards(document.getElementById('chimes'), chimes, 'chime', (o) => o.play());
+  cards(document.getElementById('clicks'), clicks, 'click', (o) => { o.down(); if (o.up) setTimeout(() => o.up(), 120); });
+  cards(document.getElementById('vibes'), vibes, 'vibe', (o) => vibrate(o.ms));
+  document.querySelectorAll('#vibes .try').forEach((b) => b.textContent = '▶ Sentir');
+
+  function show() {
+    for (const [key, list] of [['chime', '#chimes'], ['click', '#clicks'], ['vibe', '#vibes']])
+      document.querySelectorAll(list + ' .opt').forEach((c) => c.classList.toggle('on', c.dataset.id === pick[key].id));
+    document.getElementById('choice').textContent = `Escolhidos: ${pick.chime.name} · ${pick.click.name} · vibração ${pick.vibe.name.toLowerCase()}`;
+    document.getElementById('bootname').textContent = 'Plim: ' + pick.chime.name;
+  }
+  show();
+
+  // The boot: black screen, the logo fades in with the chime, stays, fades out.
+  const logo = document.getElementById('logo');
+  document.getElementById('boot').addEventListener('click', () => {
+    logo.classList.remove('lit');
+    setTimeout(() => { logo.classList.add('lit'); pick.chime.play(); }, 400);
+    setTimeout(() => logo.classList.remove('lit'), 2600);
+  });
+
+  // The pad: sound and vibration on press, the release sound on let go.
+  document.querySelectorAll('#pad button').forEach((b) => {
+    b.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); b.classList.add('down');
+      pick.click.down(); vibrate(pick.vibe.ms);
+    });
+    const up = () => { if (!b.classList.contains('down')) return; b.classList.remove('down'); pick.click.up?.(); };
+    b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
+  });
+  // Keys too: K L I J = A B C D, Space = PAUSE, Enter = SYSTEM (the console's defaults).
+  const KEYS = { k: 'A', l: 'B', i: 'C', j: 'D', ' ': 'P', enter: 'S' };
+  const held = new Set();
+  addEventListener('keydown', (e) => {
+    const k = KEYS[e.key.toLowerCase()]; if (!k || e.repeat || e.target.closest?.('.opt')) return;
+    e.preventDefault(); held.add(k);
+    document.querySelector(`#pad [data-k="${k}"]`).classList.add('down');
+    pick.click.down(); vibrate(pick.vibe.ms);
+  });
+  addEventListener('keyup', (e) => {
+    const k = KEYS[e.key.toLowerCase()]; if (!k || !held.delete(k)) return;
+    document.querySelector(`#pad [data-k="${k}"]`).classList.remove('down');
+    pick.click.up?.();
+  });
+}
+</script>
+</body>
+</html>
