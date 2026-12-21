@@ -48,7 +48,7 @@ with the user.
 | `render.js` | Paints the world. Reads, never writes. |
 | `project.js` | Reads `project.json` (format, scenes, layers, start). Constants: `TILE`, `VIEW`. |
 | `save.js` | `makeSave` / `applySave`: a save by ids, tolerant of a project that changed. |
-| `tiles.js` | The terrain tiles as pixel art in code (one letter per pixel, a palette), with weighted variants picked per cell from a hash (stable across loads). Only `grass` yet. |
+| `tiles.js` | The terrain tiles as pixel art in code (one letter per pixel, a palette), with weighted variants picked per cell from a hash (stable across loads): grass, dirt, water. None blocks the way yet. |
 | `edit.js` | What Dev Mode does to a project: `paint`, `erase`. Pure. |
 | `editor.js` | Dev Mode's page side: the header, the cursor, mouse, touch and console buttons. Provisional. |
 | `tests/run.mjs` | `node engine/tests/run.mjs`. No dependencies. |
@@ -101,14 +101,18 @@ the console's menu, Dev Mode and a hidden page stop the steps; the picture stays
 ## Dev Mode (provisional)
 
 SYSTEM → **Dev Mode** (the console shows the item for a game that calls
-`Handheld.offerDevMode()`; it then says **Leave Dev Mode**). The steps stop and a
-header drops: the scenes drop-down, the tile palette (grass), the eraser, and ▶ Play to
-leave. Editing the terrain:
+`Handheld.offerDevMode()`; it then says **Leave Dev Mode**). The steps stop. A header
+drops: the scenes drop-down, the ground drop-down (grass, dirt, water) and ▶ Play to
+leave. A footer rises and tells how to paint with what is in use right now:
 
-- mouse: left button paints, right button erases, drag to keep going;
-- touch: a finger paints (or erases, with the eraser chosen);
 - console buttons: the analog or D-pad moves the cursor a cell at a time (held, it
-  repeats); A paints, B erases (hold them while moving); L and R change scene.
+  repeats); A applies, B erases (hold them while moving). Footer: "A Apply · B Erase".
+- mouse: left button applies, right button erases, drag to keep going. Footer says so.
+- touch: a finger paints with the tool picked in the footer, Brush or Eraser (only touch
+  has no second button, so only touch gets an eraser).
+
+**Buttons are scarce**: Dev Mode uses only the directions, A and B. Any other binding is
+the user's decision (L/R switching scenes was tried and removed).
 
 Leaving returns to wherever the player is. Edits go to the player's own copy of the
 project, `localStorage['poketo-project-v1:games/<id>/']`, played from then on; the

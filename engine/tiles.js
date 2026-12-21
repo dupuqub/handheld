@@ -11,6 +11,14 @@ export const PALETTE = {
   f: '#f4efd2',   // flower, white
   y: '#ffd35c',   // flower, middle
   r: '#e86a5c',   // flower, red
+  w: '#3f80cf',   // water
+  W: '#3270bb',   // water, deep
+  s: '#8cc6f2',   // water, light on the waves
+  t: '#b98a55',   // dirt
+  T: '#9d7146',   // dirt, shade
+  p: '#d2a875',   // dirt, light
+  o: '#8d8b80',   // pebble
+  O: '#6e6c63',   // pebble, shade
 };
 
 const GRASS = [
@@ -31,6 +39,44 @@ const GRASS = [
   'gggggggggggggggg',
   'gggggggggggggggg',
 ];
+const WATER = [
+  'wwwwwwwwwwwwwwww',
+  'wwwwwwwwwwwwwwww',
+  'wwwssswwwwwwwwww',
+  'wwwwwwwwwwwwwwww',
+  'wwwwwwwwwwwsssww',
+  'wwwwwWwwwwwwwwww',
+  'wwwwwwwwwwwwwwww',
+  'wssswwwwwwwwWwww',
+  'wwwwwwwwwwwwwwww',
+  'wwwwwwwwssswwwww',
+  'wwWwwwwwwwwwwwww',
+  'wwwwwwwwwwwwwwww',
+  'wwwwwsssswwwwwww',
+  'wwwwwwwwwwwwwwWw',
+  'wwwwwwwwwwwwwsss',
+  'wwwwwwwwwwwwwwww',
+];
+const DIRT = [
+  'tttttttttttttttt',
+  'ttTttttttttttttt',
+  'tttttttttptttttt',
+  'tttttttttttttTtt',
+  'tttttTtttttttttt',
+  'tttttttttttttttt',
+  'tptttttttttttttt',
+  'ttttttttttTttttt',
+  'tttttttttttttttt',
+  'ttttTttttttttptt',
+  'tttttttttttttttt',
+  'tttttttptttttttt',
+  'ttTttttttttttttt',
+  'tttttttttttTtttt',
+  'tttttptttttttttt',
+  'tttttttttttttttt',
+];
+const SPARKLE = ['.f.', 'fsf', '.f.'];
+const PEBBLE = ['oo.', 'oOT'];
 const TUFT = ['l.l.l', 'd.d.d', '.ddd.'];
 const FLOWER = ['.f.', 'fyf', '.f.'];
 const RED_FLOWER = ['.r.', 'ryr', '.r.'];
@@ -54,6 +100,23 @@ export const TILES = {
       { weight: 6, art: GRASS },
       { weight: 3, art: stamp(stamp(GRASS, TUFT, 2, 4), TUFT, 9, 10) },
       { weight: 1, art: stamp(stamp(stamp(stamp(GRASS, FLOWER, 3, 2), FLOWER, 11, 6), RED_FLOWER, 5, 11), TUFT, 10, 12) },
+    ],
+  },
+  dirt: {
+    label: { pt: 'Terra', en: 'Dirt' },
+    solid: false,
+    variants: [
+      { weight: 5, art: DIRT },
+      { weight: 2, art: stamp(stamp(DIRT, PEBBLE, 3, 4), PEBBLE, 10, 11) },
+    ],
+  },
+  // Water doesn't stop anyone yet: who may walk where is still being designed.
+  water: {
+    label: { pt: 'Água', en: 'Water' },
+    solid: false,
+    variants: [
+      { weight: 5, art: WATER },
+      { weight: 1, art: stamp(WATER, SPARKLE, 9, 6) },
     ],
   },
 };

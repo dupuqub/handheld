@@ -1,12 +1,14 @@
-// editor.js: Dev Mode. The game is stopped (no steps) while it is open. A header drops
-// from the top: the scenes drop-down, the tile palette (only grass yet), the eraser and
-// Play (leave Dev Mode). The canvas then edits the terrain:
-// - mouse: left button paints, right button erases (drag to keep going);
-// - touch: a finger paints with the chosen tool (or erases with the eraser);
-// - console buttons: the analog or D-pad moves the cursor a cell at a time (held: it
-//   repeats), A paints and B erases (hold them while moving to keep going), L and R
-//   change scene.
-// It is a first, provisional editor: its design is still to be agreed with the user.
+// editor.js: Dev Mode. The game is stopped (no steps) while it is open.
+// A header drops from the top: the scenes drop-down, the ground drop-down (the terrain
+// tile to paint) and Play (leave Dev Mode). A footer rises from the bottom and says how
+// to paint with what the player is using right now:
+// - console buttons: the analog or D-pad moves the cursor a cell at a time (held, it
+//   repeats); A applies, B erases (hold them while moving to keep going);
+// - mouse: left button applies, right button erases (drag to keep going);
+// - touch: a finger paints with the tool chosen in the footer, brush or eraser (touch is
+//   the only way with no second button, so only touch gets an eraser).
+// Only the buttons above are used: every other binding is the user's to decide.
+// A first, provisional editor: its design is still to be agreed with the user.
 
 import { TILE } from './project.js';
 import { TILES, PALETTE } from './tiles.js';
@@ -18,50 +20,81 @@ const REPEAT_EVERY = 90;    // ...and between repeats
 
 export function createEditor({ canvas, context, world, project, Handheld, onChange, onLeave }) {
   const t = Handheld.texts({
-    pt: { scene: 'Cena', erase: 'Borracha', play: 'Jogar', title: 'Dev Mode' },
-    en: { scene: 'Scene', erase: 'Eraser', play: 'Play', title: 'Dev Mode' },
+    pt: {
+      scene: 'Cena', ground: 'Chão', play: 'Jogar', apply: 'Aplicar', erase: 'Apagar',
+      brush: 'Pincel', eraser: 'Borracha', mouse: 'Clique esquerdo aplica · direito apaga',
+    },
+    en: {
+      scene: 'Scene', ground: 'Ground', play: 'Play', apply: 'Apply', erase: 'Erase',
+      brush: 'Brush', eraser: 'Eraser', mouse: 'Left click applies · right click erases',
+    },
   });
   let open = false;
   let sceneId = world.player.scene;
   let cursor = { x: 0, y: 0 };
   let camera = { x: 0, y: 0 };
-  let tool = 'paint';      // 'paint' or 'erase'
   let tile = 'grass';
-  let stroke = null;       // the mouse or finger painting now: { id, tool }
-  let held = null;         // the direction held on the console: { name, next }
+  let touchTool = 'paint';   // touch only: 'paint' or 'erase'
+  let using = matchMedia('(any-pointer: coarse)').matches ? 'touch' : 'mouse';   // 'pad', 'mouse' or 'touch'
+  let stroke = null;         // the mouse or finger painting now: { id, tool, last }
+  let held = null;           // the direction held on the console: { name, next }
 
-  // The header.
   const header = document.createElement('header');
   header.className = 'dev';
-  header.innerHTML = `<select aria-label=""></select>
-    <button type="button" class="tile"><canvas width="${TILE}" height="${TILE}"></canvas><span></span></button>
-    <button type="button" class="erase">⌫ <span></span></button>
+  header.innerHTML = `<select class="scene"></select>
+    <label class="ground"><canvas width="${TILE}" height="${TILE}"></canvas><select></select></label>
     <button type="button" class="leave">▶ <span></span></button>`;
-  document.body.append(header);
-  const select = header.querySelector('select');
-  const tileButton = header.querySelector('.tile');
-  const eraseButton = header.querySelector('.erase');
+  const footer = document.createElement('footer');
+  footer.className = 'dev';
+  document.body.append(header, footer);
+  const sceneSelect = header.querySelector('.scene');
+  const groundSelect = header.querySelector('.ground select');
+  const swatch = header.querySelector('.ground canvas');
   const leaveButton = header.querySelector('.leave');
-  paintSwatch(tileButton.querySelector('canvas'), TILES[tile].variants[0].art);
 
   function texts() {
-    select.setAttribute('aria-label', t('scene'));
-    select.replaceChildren(...project.scenes.map((scene) => new Option(scene.name, scene.id, false, scene.id === sceneId)));
-    const label = TILES[tile].label;
-    tileButton.querySelector('span').textContent = label[Handheld.language] || label.en;
-    eraseButton.querySelector('span').textContent = t('erase');
+    sceneSelect.setAttribute('aria-label', t('scene'));
+    sceneSelect.replaceChildren(...project.scenes.map((scene) => new Option(scene.name, scene.id, false, scene.id === sceneId)));
+    groundSelect.setAttribute('aria-label', t('ground'));
+    groundSelect.replaceChildren(...Object.entries(TILES).map(([name, { label }]) =>
+      new Option(label[Handheld.language] || label.en, name, false, name === tile)));
+    paintSwatch(swatch, TILES[tile].variants[0].art);
     leaveButton.querySelector('span').textContent = t('play');
-    tileButton.setAttribute('aria-pressed', String(tool === 'paint'));
-    eraseButton.setAttribute('aria-pressed', String(tool === 'erase'));
+    help();
+  }
+
+  // The footer: how to paint with what is in use.
+  function help() {
+    if (using === 'pad') {
+      footer.innerHTML = '<span><b class="key">A</b> <i></i></span><span><b class="key">B</b> <i></i></span>';
+      const [apply, remove] = footer.querySelectorAll('i');
+      apply.textContent = t('apply');
+      remove.textContent = t('erase');
+    } else if (using === 'mouse') {
+      footer.innerHTML = '<span><i></i></span>';
+      footer.querySelector('i').textContent = t('mouse');
+    } else {
+      footer.innerHTML = '<button type="button" data-tool="paint">✎ <i></i></button><button type="button" data-tool="erase">⌫ <i></i></button>';
+      for (const button of footer.querySelectorAll('button')) {
+        const tool = button.dataset.tool;
+        button.querySelector('i').textContent = t(tool === 'paint' ? 'brush' : 'eraser');
+        button.setAttribute('aria-pressed', String(tool === touchTool));
+        button.onclick = () => { touchTool = tool; help(); render(); };
+      }
+    }
+  }
+  function use(kind) {
+    if (kind === using) return;
+    using = kind;
+    help();
   }
   Handheld.on('language', texts);
 
-  select.onchange = () => goToScene(select.value);
-  tileButton.onclick = () => { tool = 'paint'; texts(); render(); };
-  eraseButton.onclick = () => { tool = 'erase'; texts(); render(); };
+  sceneSelect.onchange = () => goToScene(sceneSelect.value);
+  groundSelect.onchange = () => { tile = groundSelect.value; texts(); };
   leaveButton.onclick = () => onLeave();
-  // Keep the console's buttons for the canvas, not the header's focused element.
-  for (const element of [select, tileButton, eraseButton, leaveButton]) element.addEventListener('keydown', (e) => e.preventDefault());
+  // The console's keys are for the canvas, not for the focused drop-down.
+  for (const element of [sceneSelect, groundSelect, leaveButton]) element.addEventListener('keydown', (e) => e.preventDefault());
 
   function scene() {
     return project.scenes.find(s => s.id === sceneId);
@@ -80,10 +113,10 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     render();
   }
 
-  // Keeps the cursor on screen (the header covers the top two cells).
+  // Keeps the cursor on screen, clear of the header (top) and the footer (bottom).
   function showCursor() {
     const v = view();
-    const margin = { left: TILE, right: TILE, top: TILE * 3, bottom: TILE };
+    const margin = { left: TILE, right: TILE, top: TILE * 3, bottom: TILE * 3 };
     const px = cursor.x * TILE;
     const py = cursor.y * TILE;
     if (px - camera.x < margin.left) camera.x = px - margin.left;
@@ -93,16 +126,23 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     camera = clampCamera(scene(), camera, v);
   }
 
-  function apply(using, x, y) {
+  function apply(tool, x, y) {
     const s = scene();
-    const changed = using === 'erase' ? erase(s, x, y) : paint(s, x, y, tile);
+    const changed = tool === 'erase' ? erase(s, x, y) : paint(s, x, y, tile);
     if (changed) onChange();
     return changed;
   }
 
+  // Red cursor when what happens now (or next) erases.
+  function erasing() {
+    if (stroke) return stroke.tool === 'erase';
+    if (using === 'pad') return Boolean(Handheld.state.b);
+    if (using === 'touch') return touchTool === 'erase';
+    return false;
+  }
   function render() {
     if (!open) return;
-    draw(context, world, project, { sceneId, camera, grid: true, cursor: { ...cursor, erase: (stroke?.tool ?? tool) === 'erase' } });
+    draw(context, world, project, { sceneId, camera, grid: true, cursor: { ...cursor, erase: erasing() } });
   }
 
   // Mouse and touch on the canvas.
@@ -127,7 +167,9 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   canvas.addEventListener('pointerdown', (e) => {
     if (!open || stroke) return;
     e.preventDefault();
-    stroke = { id: e.pointerId, tool: e.button === 2 ? 'erase' : tool, last: null };
+    const mouse = e.pointerType === 'mouse';
+    use(mouse ? 'mouse' : 'touch');
+    stroke = { id: e.pointerId, tool: mouse ? (e.button === 2 ? 'erase' : 'paint') : touchTool, last: null };
     canvas.setPointerCapture(e.pointerId);
     if (pointAt(e)) {
       apply(stroke.tool, cursor.x, cursor.y);
@@ -137,6 +179,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   });
   canvas.addEventListener('pointermove', (e) => {
     if (!open || (stroke && e.pointerId !== stroke.id)) return;
+    if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) use('mouse');
     const before = cursor.x + ',' + cursor.y;
     if (!pointAt(e) || before === cursor.x + ',' + cursor.y) return;
     // A fast finger or mouse skips cells between two events: fill the line between them.
@@ -155,7 +198,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   canvas.addEventListener('pointerup', endStroke);
   canvas.addEventListener('pointercancel', endStroke);
 
-  // The console's buttons.
+  // The console's buttons: directions, A and B only.
   const STEP = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
   function moveCursor(name) {
     const s = scene();
@@ -169,19 +212,18 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   Handheld.on('press', (button) => {
     if (!open) return;
     if (STEP[button]) {
+      use('pad');
       moveCursor(button);
       held = { name: button, next: performance.now() + REPEAT_DELAY };
     } else if (button === 'a' || button === 'b') {
+      use('pad');
       apply(button === 'a' ? 'paint' : 'erase', cursor.x, cursor.y);
       render();
-    } else if (button === 'l' || button === 'r') {
-      const i = project.scenes.findIndex(s => s.id === sceneId);
-      const n = project.scenes.length;
-      goToScene(project.scenes[(i + (button === 'r' ? 1 : -1) + n) % n].id);
     }
   });
   Handheld.on('release', (button) => {
     if (held?.name === button) held = null;
+    if (open && button === 'b') render();
   });
   function tick(now) {
     if (!open) return;
