@@ -49,6 +49,7 @@
       color: inherit; font: inherit; padding: 0 calc(var(--gp) * 4); display: flex; align-items: center; gap: calc(var(--gp) * 2.5); }
     /* Our drop-down (dropdown.js), in the colours of the console's menu. */
     .dd { position: relative; }
+    .dd.open { z-index: 2; }   /* an open list goes over the zoom tabs, which come later in the page */
     header.dev .dd.scene, header.dev .dd.part { flex: 1; min-width: 0; }   /* half and half */
     .dd[hidden] { display: none; }
     /* The footer, one row: the material | the tools (a light face each: room for the button
