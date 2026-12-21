@@ -3,7 +3,7 @@
 // (sdk/handheld.js wraps them for the game).
 
 // path may be null: the console then starts with no cartridge (in the Library).
-export function createCartridge(screen, path, { onReady, onKey, onExit, onSystemButtons }) {
+export function createCartridge(screen, path, { onReady, onKey, onExit, onSystemButtons, onDevMode }) {
   const frame = document.createElement('iframe');
   frame.className = 'cartridge';
   frame.title = 'cartridge';
@@ -17,6 +17,7 @@ export function createCartridge(screen, path, { onReady, onKey, onExit, onSystem
     if (message.type === 'ready') onReady();
     else if (message.type === 'exit') onExit?.();
     else if (message.type === 'pointer-moved') dispatchEvent(new Event('poketo-pointer-moved'));
+    else if (message.type === 'dev-mode') onDevMode?.(Boolean(message.on));
     else if (message.type === 'system-buttons') onSystemButtons?.(Boolean(message.take));
     else if (message.type === 'key') onKey(String(message.key), Boolean(message.down), message.code, message.location);
   });

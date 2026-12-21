@@ -28,5 +28,7 @@
   "right": "Direita",
   "previous": "Anterior",
   "next": "Próximo",
-  "wip": "Em construção"
+  "wip": "Em construção",
+  "devMode": "Dev Mode",
+  "leaveDevMode": "Sair do Dev Mode"
 }

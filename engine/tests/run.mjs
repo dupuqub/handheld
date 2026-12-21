@@ -7,6 +7,8 @@ import { createLoop, STEPS_PER_SECOND } from '../loop.js';
 import { readProject, FORMAT } from '../project.js';
 import { createWorld, readInput, step, WALK_STEPS } from '../sim.js';
 import { makeSave, applySave } from '../save.js';
+import { TILES, PALETTE, variantOf } from '../tiles.js';
+import { paint, erase, line } from '../edit.js';
 
 let failed = 0;
 function test(name, run) {
@@ -133,6 +135,42 @@ test('save: a scene that shrank keeps the player inside', () => {
   const fresh = createWorld(project);
   applySave(fresh, project, save);
   equal([fresh.player.x, fresh.player.y], [15, 15]);
+});
+
+test('tiles: every tile is 16 × 16, in the palette', () => {
+  for (const [name, tile] of Object.entries(TILES)) {
+    for (const { art } of tile.variants) {
+      if (art.length !== 16 || art.some(row => row.length !== 16)) throw new Error(name + ': not 16 × 16');
+      for (const pixel of art.join('')) if (pixel !== '.' && !PALETTE[pixel]) throw new Error(name + ': no colour for ' + pixel);
+    }
+  }
+});
+test('tiles: a cell always shows the same variant, and every variant shows up', () => {
+  const seen = new Set();
+  for (let x = 0; x < 30; x++) for (let y = 0; y < 30; y++) {
+    const v = variantOf(TILES.grass, 'inicio', x, y);
+    if (v !== variantOf(TILES.grass, 'inicio', x, y)) throw new Error('changed');
+    seen.add(v);
+  }
+  equal(seen.size, TILES.grass.variants.length);
+});
+test('edit: paint and erase a cell, inside the scene only', () => {
+  const p = readProject(adventure);
+  const s = p.scenes[0];
+  equal([paint(s, 1, 2, 'grass'), paint(s, 1, 2, 'grass'), s.terrain['1,2']], [true, false, 'grass']);
+  equal([paint(s, -1, 0, 'grass'), paint(s, s.width, 0, 'grass'), paint(s, 0, 0, 'lava')], [false, false, false]);
+  equal([erase(s, 1, 2), erase(s, 1, 2), '1,2' in s.terrain], [true, false, false]);
+});
+test('edit: an edited project survives a round trip through JSON', () => {
+  const p = readProject(adventure);
+  paint(p.scenes[0], 3, 4, 'grass');
+  equal(readProject(JSON.parse(JSON.stringify(p))).scenes[0].terrain, { '3,4': 'grass' });
+});
+
+test('edit: a stroke fills the cells between two pointer events', () => {
+  equal(line({ x: 0, y: 0 }, { x: 4, y: 0 }).length, 5);
+  equal(line({ x: 2, y: 5 }, { x: 2, y: 1 }).map(c => c.y), [5, 4, 3, 2, 1]);
+  equal(line({ x: 0, y: 0 }, { x: 3, y: 3 }).at(-1), { x: 3, y: 3 });
 });
 
 console.log(failed ? `\n${failed} failed` : '\nall passed');

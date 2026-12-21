@@ -19,6 +19,9 @@
 //                                              ('select', 'start') instead of the console pausing
 //                                              or opening its menu. Holding both still leaves the
 //                                              game. Reset when another cartridge loads.
+//   Handheld.offerDevMode(on)                  the game has a Dev Mode: the console's SYSTEM menu
+//                                              shows "Dev Mode" (or "Leave Dev Mode" while on is true)
+//   Handheld.on('dev', (on) => ...)            the player picked it in the SYSTEM menu
 //
 // Texts: give one dictionary per language (same keys in each; the first is the fallback)
 // and get a t(key, values) that always follows the console's language:
@@ -67,6 +70,8 @@
       emit('theme', message.colors || {});
     } else if (message.type === 'pause' || message.type === 'resume') {
       emit(message.type);
+    } else if (message.type === 'dev') {
+      emit('dev', Boolean(message.on));
     } else if (message.type === 'language' && typeof message.language === 'string') {
       if (message.language === Handheld.language) return;
       Handheld.language = message.language;
@@ -113,6 +118,9 @@
     },
     exit() {
       window.parent.postMessage({ type: 'exit' }, '*');
+    },
+    offerDevMode(on = false) {
+      window.parent.postMessage({ type: 'dev-mode', on: Boolean(on) }, '*');
     },
     language: browserLanguage,
     texts,

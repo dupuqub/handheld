@@ -7,6 +7,18 @@
   <style>
     html, body { margin: 0; height: 100%; background: #0e1b22; overflow: hidden; }
     canvas { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+    /* Dev Mode's header (editor.js): drops from the top while Dev Mode is on. */
+    header.dev { position: absolute; left: 0; right: 0; top: 0; display: flex; gap: 6px; align-items: center;
+      padding: 6px; background: #0e1b22e8; border-bottom: 1px solid #ffffff21; color: #fff5dd;
+      font: 600 13px system-ui; transform: translateY(-110%); transition: transform .25s ease; }
+    body.dev-mode header.dev { transform: none; }
+    header.dev select, header.dev button { height: 30px; border: 0; border-radius: 6px; background: #30454d;
+      color: inherit; font: inherit; padding: 0 8px; display: flex; align-items: center; gap: 5px; }
+    header.dev select { flex: 1; min-width: 0; }
+    header.dev button[aria-pressed="true"] { background: #ffdb79; color: #14232b; }
+    header.dev .leave { margin-left: auto; }
+    header.dev canvas { width: 16px; height: 16px; image-rendering: pixelated; }
+    body.dev-mode canvas { cursor: crosshair; touch-action: none; }
     p { position: absolute; inset: 0; margin: auto; height: fit-content; padding: 1em;
         color: #fff5dd; font: 14px system-ui; text-align: center; white-space: pre-line; }
   </style>

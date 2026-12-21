@@ -28,5 +28,7 @@
   "right": "Right",
   "previous": "Previous",
   "next": "Next",
-  "wip": "Work in progress"
+  "wip": "Work in progress",
+  "devMode": "Dev Mode",
+  "leaveDevMode": "Leave Dev Mode"
 }

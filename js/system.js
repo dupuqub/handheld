@@ -30,7 +30,8 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
   // the Library opens, instead of staying bare for the rest of the session.
   let library = null;
   let libraryIndex = 0;
-  let enterFrom = 0;   // the side the next game page's cartridge slides in from: -1 left, 1 right
+  let enterFrom = 0;
+  let devMode = null;   // null: the game has no Dev Mode; else whether it is on (the game says)   // the side the next game page's cartridge slides in from: -1 left, 1 right
   let libraryComplete = false;
   function loadLibrary() {
     return Promise.all(games.map((game, i) => (library?.[i]?.loaded ? library[i] : fetch(game.path + 'info.json', { cache: 'no-cache' })
@@ -180,6 +181,11 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
       item(t('library'), () => show('library', libraryIndex));
       item(t('settings'), () => show('settings'));
       if (cartridge.path) item(paused ? t('backToPaused') : t('resume'), close);
+      // Only for a game that offers it (Handheld.offerDevMode): the game pauses itself while on.
+      if (cartridge.path && devMode !== null) item(devMode ? t('leaveDevMode') : t('devMode'), () => {
+        cartridge.send({ type: 'dev', on: !devMode });
+        close();
+      });
     } else if (page === 'library') {
       title.textContent = t('library');
       if (!library) {
@@ -253,6 +259,7 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
           paused = false;
           dev.device.classList.remove('paused');
           given = false;
+          devMode = null;
           cartridge.load(launchPath(game));
           close();
         }, 350);
@@ -461,6 +468,7 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
   // Opens the menu with no cartridge: on the Poketo page at boot, on the Library when a game exits.
   function openMenu(on = 'home') {
     given = false;
+    devMode = null;
     paused = false;
     dev.device.classList.remove('paused');
     dev.device.classList.add('in-system');
@@ -468,5 +476,9 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
     show(on, on === 'library' ? libraryIndex : 0);
   }
 
-  return { handle, actionFor, intercept, openMenu, giveSystemButtons, get paused() { return paused; } };
+  function setDevMode(on) {
+    devMode = on;
+    if (!panel.hidden && page === 'home') show('home', selected);
+  }
+  return { handle, actionFor, intercept, openMenu, giveSystemButtons, setDevMode, get paused() { return paused; } };
 }

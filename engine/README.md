@@ -7,8 +7,10 @@ and at any time **Dev Mode** (SYSTEM → Dev Mode, not built yet) pauses the gam
 anyone edit everything with the controller, mouse or touch, as if the developer were
 playing.
 
-This folder is the **pre-slice**: the clock, the rules, the drawing, the project file and
-the save, with one empty world to walk in (`games/adventure/`). The editor comes next.
+This folder holds the **pre-slice** (the clock, the rules, the drawing, the project file
+and the save, with one world to walk in: `games/adventure/`) and a **first, provisional
+Dev Mode** that only puts and takes off grass. The real editor is still to be designed
+with the user.
 
 ## Decisions (from the user, 2026-12-20)
 
@@ -46,6 +48,9 @@ the save, with one empty world to walk in (`games/adventure/`). The editor comes
 | `render.js` | Paints the world. Reads, never writes. |
 | `project.js` | Reads `project.json` (format, scenes, layers, start). Constants: `TILE`, `VIEW`. |
 | `save.js` | `makeSave` / `applySave`: a save by ids, tolerant of a project that changed. |
+| `tiles.js` | The terrain tiles as pixel art in code (one letter per pixel, a palette), with weighted variants picked per cell from a hash (stable across loads). Only `grass` yet. |
+| `edit.js` | What Dev Mode does to a project: `paint`, `erase`. Pure. |
+| `editor.js` | Dev Mode's page side: the header, the cursor, mouse, touch and console buttons. Provisional. |
 | `tests/run.mjs` | `node engine/tests/run.mjs`. No dependencies. |
 
 A data cartridge is listed in `games/list.json` like any other, with `"engine": 1` in its
@@ -93,6 +98,23 @@ the console's menu, Dev Mode and a hidden page stop the steps; the picture stays
   a tree or a house (which turns see-through).
 - Names are readable on purpose (`"grass"`, `"chest-12"`): the file is open data.
 
+## Dev Mode (provisional)
+
+SYSTEM → **Dev Mode** (the console shows the item for a game that calls
+`Handheld.offerDevMode()`; it then says **Leave Dev Mode**). The steps stop and a
+header drops: the scenes drop-down, the tile palette (grass), the eraser, and ▶ Play to
+leave. Editing the terrain:
+
+- mouse: left button paints, right button erases, drag to keep going;
+- touch: a finger paints (or erases, with the eraser chosen);
+- console buttons: the analog or D-pad moves the cursor a cell at a time (held, it
+  repeats); A paints, B erases (hold them while moving); L and R change scene.
+
+Leaving returns to wherever the player is. Edits go to the player's own copy of the
+project, `localStorage['poketo-project-v1:games/<id>/']`, played from then on; the
+cartridge's `project.json` stays the copy the game came with (restoring it: to come).
+Still missing: the right stick as a mouse, panning with touch, undo.
+
 ## Save
 
 `localStorage['poketo-save-v1:games/<id>/']`, written when the game pauses or the page
@@ -121,10 +143,11 @@ hides:
 
 - **Pre-slice (done):** loop, step phases, project format, save by ids, an empty
   Adventure with 3 scenes, walking on the grid, tests.
-- **Slice 1:** SYSTEM → Dev Mode: the game pauses, a header drops with the scenes
-  drop-down; paint terrain with a tile palette (click to place, right click to remove;
-  touch and gamepad to be designed, with the right stick as a mouse); leave Dev Mode and
-  keep playing.
+- **Slice 1 (a provisional first cut is in):** SYSTEM → Dev Mode: the game pauses, a header
+  drops with the scenes drop-down; paint terrain with a tile palette (click to place,
+  right click to remove; touch and gamepad, with the right stick as a mouse); leave Dev
+  Mode and keep playing. The user has their own plan for the editor: agree on it before
+  growing this one.
 - Then, each to be discussed with the user first: autotile recipes and variants,
   background layers, the house tool, actors and a catalog of behaviors, logic (keys,
   doors, triggers), the sprite maker, restoring the original copy, exporting a project.

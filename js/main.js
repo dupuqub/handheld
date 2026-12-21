@@ -115,6 +115,8 @@ const cartridge = createCartridge(dev.screen, null, {
   onExit: exitGame,
   // The game wants PAUSE and SYSTEM for itself (Handheld.takeSystemButtons).
   onSystemButtons: (take) => system.giveSystemButtons(take),
+  // The game has a Dev Mode (Handheld.offerDevMode): the SYSTEM menu shows it.
+  onDevMode: (on) => system.setDevMode(on),
 });
 
 // Leaving a game (Handheld.exit(), or holding PAUSE + SYSTEM): take the cartridge out and

@@ -1,13 +1,16 @@
 // main.js: the engine's page. Loads the project, keeps the world and its save, and runs
 // the loop: each step reads the console's input (Handheld.state), advances the world
-// (sim.js) and paints it (render.js). Pause, the console's menu and a hidden page stop
-// the steps. See engine/README.md.
+// (sim.js) and paints it (render.js). Pause, the console's menu, Dev Mode (editor.js)
+// and a hidden page stop the steps. See engine/README.md.
+// The project played is the player's own copy (localStorage) once they edit it; the file
+// in the cartridge stays the copy the game came with.
 
 import { readProject, VIEW } from './project.js';
 import { createWorld, readInput, step } from './sim.js';
 import { makeSave, applySave } from './save.js';
 import { createLoop, STEPS_PER_SECOND } from './loop.js';
 import { draw } from './render.js';
+import { createEditor } from './editor.js';
 
 const canvas = document.querySelector('canvas');
 const context = canvas.getContext('2d');
@@ -17,14 +20,17 @@ const Handheld = window.Handheld;
 const path = new URLSearchParams(location.search).get('project') || '';
 if (!/^games\/[\w-]+\/$/.test(path)) fail('No project.');
 const saveKey = 'poketo-save-v1:' + path;
+const copyKey = 'poketo-project-v1:' + path;   // the player's edited copy of the project
 
-let project;
-try {
-  const response = await fetch('../' + path + 'project.json', { cache: 'no-cache' });
-  if (!response.ok) throw new Error('project.json: ' + response.status);
-  project = readProject(await response.json());
-} catch (error) {
-  fail(String(error.message || error));
+let project = readCopy();
+if (!project) {
+  try {
+    const response = await fetch('../' + path + 'project.json', { cache: 'no-cache' });
+    if (!response.ok) throw new Error('project.json: ' + response.status);
+    project = readProject(await response.json());
+  } catch (error) {
+    fail(String(error.message || error));
+  }
 }
 
 const world = createWorld(project);
@@ -54,6 +60,7 @@ const loop = createLoop({
 });
 
 function paint() {
+  if (editor.isOpen) return editor.render();
   const scene = project.scenes.find(s => s.id === world.player.scene);
   const rate = loop?.meter.stepsPerSecond || STEPS_PER_SECOND;
   draw(context, world, project, { debug: `${scene?.name ?? '?'} · ${world.player.x},${world.player.y} · ${rate}/s` });
@@ -61,20 +68,57 @@ function paint() {
 
 // Runs only while the console lets it: the console says 'pause' and 'resume'.
 let paused = false;
+let devMode = false;
 function update() {
-  if (paused || document.hidden) {
+  if (paused || devMode || document.hidden) {
     if (loop.running) {
       loop.stop();
       writeSave();
     }
   } else loop.start();
 }
+// Dev Mode: the console's SYSTEM menu turns it on and off (Handheld.offerDevMode), and so
+// does the editor's Play button.
+const editor = createEditor({
+  canvas, context, world, project, Handheld,
+  onChange: saveCopySoon,
+  onLeave: () => setDevMode(false),
+});
+function setDevMode(on) {
+  devMode = on;
+  if (on) editor.open();
+  else editor.close();
+  Handheld.offerDevMode(on);
+  update();
+  paint();
+}
+Handheld.on('dev', setDevMode);
+Handheld.offerDevMode(false);
 Handheld.on('pause', () => { paused = true; update(); });
 Handheld.on('resume', () => { paused = false; update(); });
 document.addEventListener('visibilitychange', update);
 addEventListener('pagehide', writeSave);
 paint();
 update();
+
+function readCopy() {
+  try {
+    const copy = JSON.parse(localStorage.getItem(copyKey));
+    return copy ? readProject(copy) : null;
+  } catch {
+    return null;   // unreadable: play the cartridge's own file
+  }
+}
+let copyTimer = null;
+function saveCopySoon() {
+  clearTimeout(copyTimer);
+  copyTimer = setTimeout(saveCopy, 300);
+}
+function saveCopy() {
+  clearTimeout(copyTimer);
+  try { localStorage.setItem(copyKey, JSON.stringify(project)); } catch { /* storage full or off */ }
+}
+addEventListener('pagehide', saveCopy);
 
 function readSave() {
   try { return JSON.parse(localStorage.getItem(saveKey)); } catch { return null; }
