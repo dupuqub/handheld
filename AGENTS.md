@@ -92,6 +92,14 @@ at phone sizes.
 - Not built yet: organizing the Library (sorting, groups), saves for cartridges,
   sandboxing third-party cartridges.
 
+## Sizes on the screen
+Everything shown on the console's screen scales with the screen, like the art does: the
+console looks identical at any size. Console UI uses `cqmin` (the screen is the
+container); cartridges use `vmin` (their page is the screen); the engine uses game pixels
+(`--gp`, the screen's short side is 180 of them). No `px`, no `clamp()` minimums or
+maximums: small phones get small text, by the user's decision (2026-12-21). A special
+option for tiny phones may come one day; not now.
+
 ## Engine
 The Poketo is becoming the engine: cartridges become data (`games/<id>/project.json`) that
 `engine/` runs at 30 steps a second, and Dev Mode (SYSTEM → Dev Mode; a provisional terrain editor so far) edits them while playing.
