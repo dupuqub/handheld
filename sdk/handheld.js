@@ -9,8 +9,9 @@
 //                                              the same on touch, keyboard and gamepad
 //   Handheld.on('pause' | 'resume', () => ...) the console opened or closed its own panel
 //   Handheld.on('theme', (colors) => ...)      current colours of the plastic and buttons
-//   Handheld.on('aim', (x, y, click) => ...)   the gamepad's right stick (x, y as the analog) and its
-//                                              click (R3): for a pointer of the game's own (Dev Mode)
+//   Handheld.on('aim', (x, y, click, right) => ...)  the gamepad's right stick (x, y as the analog)
+//                                              and two mouse buttons: click = L2 or L3 (left),
+//                                              right = R2 or R3: for a pointer of the game's own (Dev Mode)
 //   Handheld.state                             everything that is held right now
 //   Handheld.on('language', (code) => ...)     the player switched the console's language
 //   Handheld.language                          current language code ('pt', 'en', ...)
@@ -49,7 +50,7 @@
   const state = {
     a: false, b: false, c: false, d: false, l: false, r: false, select: false, start: false,
     up: false, down: false, left: false, right: false, x: 0, y: 0,
-    aimX: 0, aimY: 0, aimClick: false,
+    aimX: 0, aimY: 0, aimClick: false, aimRight: false,
   };
 
   function emit(type, ...args) {
@@ -84,7 +85,8 @@
       state.aimX = Number(message.x) || 0;
       state.aimY = Number(message.y) || 0;
       state.aimClick = Boolean(message.click);
-      emit('aim', state.aimX, state.aimY, state.aimClick);
+      state.aimRight = Boolean(message.right);
+      emit('aim', state.aimX, state.aimY, state.aimClick, state.aimRight);
     } else if (message.type === 'theme') {
       emit('theme', message.colors || {});
     } else if (message.type === 'pause' || message.type === 'resume') {

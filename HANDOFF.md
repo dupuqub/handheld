@@ -41,7 +41,8 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
     pinta; só se anda em chão pintado e não bloqueado; a câmera do jogo para na borda do pintado;
     no Dev Mode o cursor vai no máximo 8 células além do pintado, para ninguém se perder no vazio;
   - **cursor de UI**: uma seta nossa substitui a do sistema no Dev Mode; o mouse e o **analógico
-    direito do gamepad** a movem; o clique do analógico (R3) é o clique esquerdo, e o **A também
+    direito do gamepad** a movem; **L2/L3 são o clique esquerdo e R2/R3 o direito** (pedido do
+    usuário: lado esquerdo esquerdo, lado direito direito), e o **A também
     clica quando a seta está sobre um controle** (lista, opção, ferramenta, aba de zoom; pedido
     do usuário); na grade o A continua pintando;
   - **botão do meio do mouse** arrasta o cenário, com uma mãozinha no lugar da seta.
@@ -55,12 +56,12 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
   - Ligações atuais do Dev Mode: direções movem o cursor de célula; A pinta, B apaga, D balde
     (segurar A/B enquanto anda continua pintando); L/R zoom; **segurar L e R juntos (0,4 s)
     volta ao zoom normal e põe o cursor no personagem** (pedido do usuário); com uma lista aberta, cima/baixo
-    escolhem, A confirma, B fecha; analógico direito move a seta, R3 clica (e A clica quando a seta
-    está sobre um controle).
+    escolhem, A confirma, B fecha; analógico direito move a seta, L2/L3 clique esquerdo,
+    R2/R3 clique direito (apaga na grade, nada num controle); A clica quando a seta está sobre
+    um controle.
   - Mouse: esquerdo usa a ferramenta escolhida, direito apaga, roda dá zoom, botão do meio
     arrasta o cenário (mãozinha).
-  - **R3 foi escolha minha** (o usuário pediu a seta no analógico direito, não disse o clique).
-    Confirmar com ele.
+  - O usuário achou o R3 sozinho esquisito e escolheu L2/L3 = esquerdo, R2/R3 = direito.
 - Nada além do pedido. Se o usuário diz "faz um mock", faça o mock e espere a aprovação.
 - Arte do aparelho nunca desenhada por código (só os scripts aprovados listados em AGENTS.md).
   Ícones de interface (lápis, borracha, balde, lupa, seta) são SVG simples no código e podem.
@@ -78,8 +79,7 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
 
 ## Coisas que não foram verificadas
 
-- Último pedido atendido nesta sessão: A clicando sob a seta do analógico direito (o usuário
-  testou num controle real e não conseguia clicar com A; antes só o R3 clicava).
+- L2/L3 e R2/R3 como cliques (21/12): testado só simulando as mensagens; falta o controle real.
 
 - Eu (agente) não testei nada em celular ou controle físico. O usuário usou um controle real
   no fim e a seta do analógico direito andou; foi assim que apareceu o problema do A. O R3 e o

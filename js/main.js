@@ -138,7 +138,7 @@ addEventListener('poketo-pointer', (e) => cartridge.send({ type: 'pointer', hidd
 onLanguage((code) => cartridge.send({ type: 'language', language: code }));
 const input = createInput(dev, system, (type, a, b) => {
   if (system.handle(type, a, input.state)) return;
-  if (type === 'aim') cartridge.send({ type, x: a.x, y: a.y, click: a.click });
+  if (type === 'aim') cartridge.send({ type, x: a.x, y: a.y, click: a.click, right: a.right });
   else cartridge.send(type === 'analog' ? { type, x: a, y: b } : { type, button: a, position: b });
 });
 

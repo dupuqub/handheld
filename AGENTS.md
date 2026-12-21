@@ -77,7 +77,7 @@ at phone sizes.
   runs `engine/?project=games/<id>/` instead of a page. `games/adventure/` is that: the
   test bed for the engine and Dev Mode, not the first real game (still to be discussed).
 - Console → cartridge: `{type:'press'|'release', button}`, `{type:'analog', x, y}`,
-  `{type:'aim', x, y, click}` (gamepad right stick and R3), `{type:'pause'}`, `{type:'resume'}`,
+  `{type:'aim', x, y, click, right}` (gamepad right stick; click = L2/L3, right = R2/R3), `{type:'pause'}`, `{type:'resume'}`,
   `{type:'theme', colors}`, `{type:'language', language}`, `{type:'dev', on}` (SYSTEM → Dev
   Mode / Play Mode picked), `{type:'hint', button}` (a hint was tapped).
   Cartridge → console: `{type:'ready'}`, `{type:'exit'}` (back to the Library), `{type:'key', key, down}` (keys typed while the
@@ -133,8 +133,9 @@ cartridge (`"engine": 1` in its info.json). Tests: `node engine/tests/run.mjs`.
 - Keyboard (defaults, remappable in SYSTEM → Settings → Keyboard, saved in
   `poketo-controls-v1`): WASD = analog; K L I J = A B C D; left / right Shift = L / R;
   Space = PAUSE; Enter = SYSTEM.
-- Gamepad: the left stick and D-pad are the analog; the right stick and R3 are sent as
-  `aim` (Dev Mode uses it as a mouse).
+- Gamepad: the left stick and D-pad are the analog; the right stick is sent as `aim`
+  with two mouse buttons, L2/L3 = left click and R2/R3 = right click (the user's choice,
+  2026-12-21; Dev Mode uses it as a mouse).
 - Analog: touch, keys, gamepad stick and D-pad all go through `shapeAnalog` (input.js),
   so games see the same values on every platform: round dead zone 0.2 (rescaled, no
   jump), full tilt from 0.95, length capped at 1 (diagonals never faster), steps of 0.01.

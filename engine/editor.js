@@ -15,8 +15,9 @@
 // - mouse: left button uses the tool picked in the footer (the pencil at first), right
 //   erases, the wheel zooms, the middle button drags the scene around (a hand);
 // - the gamepad's right stick is a mouse too (Handheld.on('aim')): it moves the pointer,
-//   its click (R3) is the left button, and so is A while the pointer is on a button of the
-//   header or footer (on the grid A paints, as ever). The pointer is ours, an arrow drawn here, for the
+//   L2 or L3 is the left button and R2 or R3 the right one (left side left, right side
+//   right: the user's choice), and A is the left button too while the pointer is on a button
+//   of the header or footer (on the grid A paints, as ever). The pointer is ours, an arrow drawn here, for the
 //   mouse as well (the system's is hidden in Dev Mode);
 // - touch: a finger uses the tool picked in the footer.
 // Only the buttons above are used: every other binding is the user's to decide.
@@ -144,8 +145,8 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   pointer.innerHTML = ARROW;
   document.body.append(pointer);
   let point = { x: innerWidth / 2, y: innerHeight / 2 };
-  let aim = { x: 0, y: 0, click: false };
-  let aimStroke = null;      // the right stick's click held on the grid: { last }
+  let aim = { x: 0, y: 0, click: false, right: false };
+  let aimStroke = null;      // a gamepad click held on the grid: { button, tool, last }
   let hovered = null;        // what the right stick points at
   let aimPointed = false;    // the right stick moved the pointer last (not the mouse, not the D-pad)
   let lastTick = null;
@@ -177,8 +178,8 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     if (target === canvas) {
       const before = cursor.x + ',' + cursor.y;
       pointAt({ clientX: point.x, clientY: point.y });
-      if (aimStroke && before !== cursor.x + ',' + cursor.y && tool !== 'bucket') {
-        for (const cell of line(aimStroke.last ?? cursor, cursor)) apply(tool, cell.x, cell.y);
+      if (aimStroke && before !== cursor.x + ',' + cursor.y && aimStroke.tool !== 'bucket') {
+        for (const cell of line(aimStroke.last ?? cursor, cursor)) apply(aimStroke.tool, cell.x, cell.y);
         aimStroke.last = { ...cursor };
       }
       render();
@@ -188,29 +189,35 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     if (option && option !== hovered) option.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
     hovered = option;
   }
-  Handheld.on('aim', (x, y, click) => {
+  // As with the mouse: the left click uses the tool picked in the footer (and clicks
+  // controls), the right one erases on the grid and does nothing on a control.
+  Handheld.on('aim', (x, y, click, right) => {
     if (!open) return;
-    const wasClick = aim.click;
-    aim = { x, y, click };
+    const was = aim;
+    aim = { x, y, click, right };
     if (x || y) {
       use('mouse');
       aimPointed = true;
     }
-    if (click && !wasClick) {
+    // The stroke ends when the click that began it lets go.
+    if (aimStroke && !(aimStroke.button === 'left' ? click : right)) aimStroke = null;
+    const pressed = (click && !was.click) ? 'left' : (right && !was.right) ? 'right' : null;
+    if (pressed) {
       use('mouse');
       pointer.hidden = false;
       const target = document.elementFromPoint(point.x, point.y);
       if (target === canvas) {
-        if (!WORKING.has(part)) return;
+        if (!WORKING.has(part) || aimStroke) return;
+        const using = pressed === 'right' ? 'eraser' : tool;
         pointAt({ clientX: point.x, clientY: point.y });
-        apply(tool, cursor.x, cursor.y);
-        aimStroke = { last: { ...cursor } };
+        apply(using, cursor.x, cursor.y);
+        aimStroke = { button: pressed, tool: using, last: { ...cursor } };
         render();
-      } else if (target) {
+      } else if (target && pressed === 'left') {
         target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));   // closes an open list elsewhere
         (target.closest('button, .dd-option') ?? target).click();
       }
-    } else if (!click) aimStroke = null;
+    }
   });
 
   // The drop-downs: one open list at a time; console buttons choose in it (up, down, A, B).
@@ -540,7 +547,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     close() {
       menus.forEach((menu) => menu.close());
       pointer.hidden = true;
-      aim = { x: 0, y: 0, click: false };
+      aim = { x: 0, y: 0, click: false, right: false };
       aimStroke = null;
       lastTick = null;
       zoom = 1;

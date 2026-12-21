@@ -55,9 +55,10 @@ export function createInput(dev, system, emit) {
   let padX = 0;
   let padY = 0;
   let padShaped = '0,0';
-  // The right stick and its click (R3): a pointer a game may offer (Dev Mode does), sent
-  // as 'aim' with the same shaping as the left one.
-  let aimSent = '0,0,false';   // the pad's tilt after shaping: only a change there counts
+  // The right stick: a pointer a game may offer (Dev Mode does), sent as 'aim' with the
+  // same shaping as the left one, with two mouse buttons: L2 or L3 is the left click,
+  // R2 or R3 the right one (the user's choice, 2026-12-21: left side left, right side right).
+  let aimSent = '0,0,false,false';   // tilt after shaping and both clicks: only a change counts
   const analog = dev.controls.analog;
   let analogFinger = null;
   let analogCenter = { x: 0, y: 0 };
@@ -224,10 +225,12 @@ export function createInput(dev, system, emit) {
     const x = Number(pressed(15)) - Number(pressed(14)) || axis(0);
     const y = Number(pressed(13)) - Number(pressed(12)) || axis(1);
     const [aimX, aimY] = shapeAnalog(axis(2), axis(3));
-    const aim = `${aimX},${aimY},${pressed(11)}`;
+    const click = pressed(6) || pressed(10);   // L2, L3
+    const right = pressed(7) || pressed(11);   // R2, R3
+    const aim = `${aimX},${aimY},${click},${right}`;
     if (aim !== aimSent) {
       aimSent = aim;
-      emit('aim', { x: aimX, y: aimY, click: pressed(11) });
+      emit('aim', { x: aimX, y: aimY, click, right });
     }
     const shaped = shapeAnalog(x, y);
     if (String(shaped) !== padShaped) {
@@ -259,9 +262,9 @@ export function createInput(dev, system, emit) {
     padButtons.clear();
     padX = padY = 0;
     padShaped = '0,0';
-    if (aimSent !== '0,0,false') {
-      aimSent = '0,0,false';
-      emit('aim', { x: 0, y: 0, click: false });
+    if (aimSent !== '0,0,false,false') {
+      aimSent = '0,0,false,false';
+      emit('aim', { x: 0, y: 0, click: false, right: false });
     }
     moveKeys.clear();
     if (analogFinger !== null) releaseAnalog();

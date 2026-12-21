@@ -148,7 +148,8 @@ half, a quarter).
   wheel zooms, the **middle button drags the scene** (the pointer becomes a hand; the view
   can't be dragged off the reachable area).
 - gamepad right stick: a mouse (`Handheld.on('aim')`, sent by the console): it moves the
-  pointer, faster the further it leans; its click (R3) is the left button, and so is **A
+  pointer, faster the further it leans; **L2 or L3 is the left button, R2 or R3 the right
+  one** (erases on the grid, nothing on a control; the user's choice), and **A is the left one
   while the pointer is on a control** (drop-down, option, tool, zoom tab); on the grid A
   paints as ever. The pointer is
   an arrow of ours, for the mouse too (the system's is hidden in Dev Mode).
