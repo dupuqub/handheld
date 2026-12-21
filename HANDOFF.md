@@ -41,7 +41,8 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
     pinta; só se anda em chão pintado e não bloqueado; a câmera do jogo para na borda do pintado;
     no Dev Mode o cursor vai no máximo 8 células além do pintado, para ninguém se perder no vazio;
   - **cursor de UI**: uma seta nossa substitui a do sistema no Dev Mode; o mouse e o **analógico
-    direito do gamepad** a movem; o clique do analógico (R3) é o clique esquerdo.
+    direito do gamepad** a movem; o clique do analógico (R3) é o clique esquerdo;
+  - **botão do meio do mouse** arrasta o cenário, com uma mãozinha no lugar da seta.
 - O console desenha a arte real dos botões dentro dos cartuchos: `Handheld.hints()` (barra de
   dicas embaixo) e `Handheld.badges()` (botões soltos em posições dadas). O Dev Mode usa badges.
 

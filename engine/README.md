@@ -145,7 +145,8 @@ half, a quarter).
   **L and R held together (0.4 s): back to the normal zoom, the cursor on the player**;
   in an open list up / down choose, A picks, B closes.
 - mouse: the left button uses the tool picked in the footer, the right one erases, the
-  wheel zooms.
+  wheel zooms, the **middle button drags the scene** (the pointer becomes a hand; the view
+  can't be dragged off the reachable area).
 - gamepad right stick: a mouse (`Handheld.on('aim')`, sent by the console): it moves the
   pointer, faster the further it leans; its click (R3) is the left button. The pointer is
   an arrow of ours, for the mouse too (the system's is hidden in Dev Mode).

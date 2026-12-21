@@ -13,7 +13,7 @@
 //   bucket; L / R zoom out / in, both held go back to the normal zoom and to the player;
 //   in an open list up / down choose, A picks, B closes;
 // - mouse: left button uses the tool picked in the footer (the pencil at first), right
-//   erases, the wheel zooms;
+//   erases, the wheel zooms, the middle button drags the scene around (a hand);
 // - the gamepad's right stick is a mouse too (Handheld.on('aim')): it moves the pointer,
 //   its click (R3) is the left button. The pointer is ours, an arrow drawn here, for the
 //   mouse as well (the system's is hidden in Dev Mode);
@@ -137,7 +137,10 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   const pointer = document.createElement('div');
   pointer.className = 'ui-pointer';
   pointer.hidden = true;
-  pointer.innerHTML = '<svg viewBox="0 0 16 20" aria-hidden="true"><path d="M1.5 1.5v14.5l4-3.8 2.9 6.3 2.8-1.3-2.9-6.2h5.6z" fill="#fff5dd" stroke="#14232b" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  const ARROW = '<svg viewBox="0 0 16 20" aria-hidden="true"><path d="M1.5 1.5v14.5l4-3.8 2.9 6.3 2.8-1.3-2.9-6.2h5.6z" fill="#fff5dd" stroke="#14232b" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  // The hand, while the middle button drags the scene: centred on the point, not at a tip.
+  const HAND = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.2 9.5V5a1.3 1.3 0 0 1 2.6 0v3.5V3.4a1.3 1.3 0 0 1 2.6 0v5.1V4.2a1.3 1.3 0 0 1 2.6 0v4.9V6.4a1.3 1.3 0 0 1 2.6 0v6.4c0 3.3-2.3 5.7-5.5 5.7h-1c-1.9 0-3.3-.8-4.4-2.4L3.4 12.6a1.3 1.3 0 0 1 2.1-1.5l.7 1z" fill="#fff5dd" stroke="#14232b" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+  pointer.innerHTML = ARROW;
   document.body.append(pointer);
   let point = { x: innerWidth / 2, y: innerHeight / 2 };
   let aim = { x: 0, y: 0, click: false };
@@ -383,8 +386,45 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     if (pointAt(e)) render();
     setZoom(zoom + (e.deltaY > 0 ? 1 : -1));
   }, { passive: false });
+  // The middle button drags the scene (classic panning), with a hand for a pointer. The view
+  // keeps some of the reachable area on screen, so it can't be dragged off into the void.
+  let pan = null;            // { id, x, y }: where the drag was last, in page pixels
+  canvas.addEventListener('mousedown', (e) => { if (open && e.button === 1) e.preventDefault(); });   // no autoscroll
   canvas.addEventListener('pointerdown', (e) => {
-    if (!open || stroke || !WORKING.has(part)) return;
+    if (!open || e.button !== 1 || pan || stroke) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    use('mouse');
+    pan = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* a pointer already gone */ }
+    pointer.innerHTML = HAND;
+    pointer.classList.add('hand');
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!pan || e.pointerId !== pan.id) return;
+    e.stopImmediatePropagation();
+    const perCss = canvas.height / (canvas.clientHeight || canvas.height);
+    camera.x -= (e.clientX - pan.x) * perCss;
+    camera.y -= (e.clientY - pan.y) * perCss;
+    pan.x = e.clientX;
+    pan.y = e.clientY;
+    const r = reach();
+    const v = view();
+    camera.x = Math.min(Math.max(camera.x, (r.left + 1) * TILE - v.width), r.right * TILE);
+    camera.y = Math.min(Math.max(camera.y, (r.top + 1) * TILE - v.height), r.bottom * TILE);
+    clampEdit();
+    render();
+  });
+  const endPan = (e) => {
+    if (!pan || e.pointerId !== pan.id) return;
+    pan = null;
+    pointer.innerHTML = ARROW;
+    pointer.classList.remove('hand');
+  };
+  canvas.addEventListener('pointerup', endPan);
+  canvas.addEventListener('pointercancel', endPan);
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!open || stroke || pan || e.button === 1 || !WORKING.has(part)) return;
     e.preventDefault();
     const mouse = e.pointerType === 'mouse';
     use(mouse ? 'mouse' : 'touch');
