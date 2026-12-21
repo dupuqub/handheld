@@ -261,7 +261,6 @@ img { -webkit-user-drag: none; }
   font: inherit;
   font-size: 4cqmin;
 }
-.system-menu footer button.side { padding-inline: 1.5cqmin; }
 .system-menu .key-art, .cart-hints .key-art, .cart-corner .key-art {
   position: relative;
   width: 8cqmin;

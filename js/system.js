@@ -360,16 +360,7 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
         play.replaceChildren(lock(), t('wip'));
         footer.firstElementChild.remove();   // A has nothing to do here
       }
-      if (library.length > 1) {
-        // Just the L and R caps, at the two ends of the footer: four labels don't fit standing.
-        const previous = shortcut('l', '', () => switchGame(-1));
-        const next = shortcut('r', '', () => switchGame(1));
-        previous.setAttribute('aria-label', 'L · ' + t('previous'));
-        next.setAttribute('aria-label', 'R · ' + t('next'));
-        previous.classList.add('side');
-        next.classList.add('side');
-        footer.prepend(previous);
-      }
+      // L/R and the analog switch cartridge here (handle), with no caps in the footer.
     } else if (page === 'settings') {
       title.textContent = t('settings');
       item(t('gamepad'), () => show('pad'));

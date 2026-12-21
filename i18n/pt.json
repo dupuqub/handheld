@@ -27,8 +27,6 @@
   "down": "Baixo",
   "left": "Esquerda",
   "right": "Direita",
-  "previous": "Anterior",
-  "next": "Próximo",
   "wip": "Em construção",
   "devMode": "Dev Mode",
   "leaveDevMode": "Play Mode"
