@@ -1,12 +1,12 @@
 // editor.js: Dev Mode. The game is stopped (no steps) while it is open.
-// A header drops from the top: the scenes drop-down, the ground drop-down (the terrain
-// tile to paint) and Play (leave Dev Mode). A footer rises from the bottom and says how
+// A header drops from the top: the scenes drop-down and the ground drop-down (the terrain
+// tile to paint). Leaving is the console's: SYSTEM → Play Mode. A footer rises from the bottom and says how
 // to paint with what the player is using right now:
 // - console buttons: the analog or D-pad moves the cursor a cell at a time (held, it
 //   repeats); A applies, B erases (hold them while moving to keep going);
 // - mouse: left button applies, right button erases (drag to keep going);
-// - touch: a finger paints with the tool chosen in the footer, brush or eraser (touch is
-//   the only way with no second button, so only touch gets an eraser).
+// - touch: a finger paints with the tool chosen in the footer, pencil or eraser, shown as
+//   icons only (touch is the only way with no second button, so only touch gets an eraser).
 // Only the buttons above are used: every other binding is the user's to decide.
 // A first, provisional editor: its design is still to be agreed with the user.
 
@@ -18,15 +18,15 @@ import { draw, followCamera, clampCamera } from './render.js';
 const REPEAT_DELAY = 250;   // ms before a held direction repeats...
 const REPEAT_EVERY = 90;    // ...and between repeats
 
-export function createEditor({ canvas, context, world, project, Handheld, onChange, onLeave }) {
+export function createEditor({ canvas, context, world, project, Handheld, onChange }) {
   const t = Handheld.texts({
     pt: {
-      scene: 'Cena', ground: 'Chão', play: 'Jogar', apply: 'Aplicar', erase: 'Apagar',
-      brush: 'Pincel', eraser: 'Borracha', mouse: 'Clique esquerdo aplica · direito apaga',
+      scene: 'Cena', ground: 'Chão', apply: 'Aplicar', erase: 'Apagar',
+      brush: 'Lápis', eraser: 'Borracha', mouse: 'Clique esquerdo aplica · direito apaga',
     },
     en: {
-      scene: 'Scene', ground: 'Ground', play: 'Play', apply: 'Apply', erase: 'Erase',
-      brush: 'Brush', eraser: 'Eraser', mouse: 'Left click applies · right click erases',
+      scene: 'Scene', ground: 'Ground', apply: 'Apply', erase: 'Erase',
+      brush: 'Pencil', eraser: 'Eraser', mouse: 'Left click applies · right click erases',
     },
   });
   let open = false;
@@ -42,15 +42,13 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   const header = document.createElement('header');
   header.className = 'dev';
   header.innerHTML = `<select class="scene"></select>
-    <label class="ground"><canvas width="${TILE}" height="${TILE}"></canvas><select></select></label>
-    <button type="button" class="leave">▶ <span></span></button>`;
+    <label class="ground"><canvas width="${TILE}" height="${TILE}"></canvas><select></select></label>`;
   const footer = document.createElement('footer');
   footer.className = 'dev';
   document.body.append(header, footer);
   const sceneSelect = header.querySelector('.scene');
   const groundSelect = header.querySelector('.ground select');
   const swatch = header.querySelector('.ground canvas');
-  const leaveButton = header.querySelector('.leave');
 
   function texts() {
     sceneSelect.setAttribute('aria-label', t('scene'));
@@ -59,7 +57,6 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     groundSelect.replaceChildren(...Object.entries(TILES).map(([name, { label }]) =>
       new Option(label[Handheld.language] || label.en, name, false, name === tile)));
     paintSwatch(swatch, TILES[tile].variants[0].art);
-    leaveButton.querySelector('span').textContent = t('play');
     help();
   }
 
@@ -74,10 +71,10 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
       footer.innerHTML = '<span><i></i></span>';
       footer.querySelector('i').textContent = t('mouse');
     } else {
-      footer.innerHTML = '<button type="button" data-tool="paint">✎ <i></i></button><button type="button" data-tool="erase">⌫ <i></i></button>';
+      footer.innerHTML = '<button type="button" data-tool="paint"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M11.3 1.3a1 1 0 0 1 1.4 0l2 2a1 1 0 0 1 0 1.4l-8.5 8.5-3.6 1.2a.5.5 0 0 1-.6-.6l1.2-3.6zM10 4.6l-6.6 6.6-.7 2.1 2.1-.7L11.4 6z"/></svg></button><button type="button" data-tool="erase"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M9.2 1.8a1.5 1.5 0 0 1 2.1 0l3 3a1.5 1.5 0 0 1 0 2.1L8.6 12.6H14v1.6H5.6l-3.9-3.9a1.5 1.5 0 0 1 0-2.1zM6 6.1l-3.2 3.2 3.4 3.3h.1L9.5 9.6z"/></svg></button>';
       for (const button of footer.querySelectorAll('button')) {
         const tool = button.dataset.tool;
-        button.querySelector('i').textContent = t(tool === 'paint' ? 'brush' : 'eraser');
+        button.setAttribute('aria-label', t(tool === 'paint' ? 'brush' : 'eraser'));
         button.setAttribute('aria-pressed', String(tool === touchTool));
         button.onclick = () => { touchTool = tool; help(); render(); };
       }
@@ -92,9 +89,8 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
 
   sceneSelect.onchange = () => goToScene(sceneSelect.value);
   groundSelect.onchange = () => { tile = groundSelect.value; texts(); };
-  leaveButton.onclick = () => onLeave();
   // The console's keys are for the canvas, not for the focused drop-down.
-  for (const element of [sceneSelect, groundSelect, leaveButton]) element.addEventListener('keydown', (e) => e.preventDefault());
+  for (const element of [sceneSelect, groundSelect]) element.addEventListener('keydown', (e) => e.preventDefault());
 
   function scene() {
     return project.scenes.find(s => s.id === sceneId);

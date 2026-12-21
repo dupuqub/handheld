@@ -61,6 +61,9 @@ localStorage under `handheld-settings-v1` (checked on load: bad values fall back
 See `art/README.md`: generator (MOCK, BODY and PARTS per model, same canvas) →
 `art/source/` → `python3 tools/cut_layers.py` → `art/layers/` + `layout.json` → test
 at phone sizes.
+- `tools/match_h_logo_plate.py` (one-off, 2026-12-21, asked by the user): the horizontal body's
+  logo plate is the vertical one, cut from body-v-plastic.png; the logo has the same size in art
+  pixels on both models (layout.json `logo`, and the `.logo` padding per orientation in console.css).
 
 ## Cartridges
 - A cartridge is a page in `games/<id>/`, listed in `games/list.json`, with

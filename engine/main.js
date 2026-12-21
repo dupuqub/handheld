@@ -77,12 +77,11 @@ function update() {
     }
   } else loop.start();
 }
-// Dev Mode: the console's SYSTEM menu turns it on and off (Handheld.offerDevMode), and so
-// does the editor's Play button.
+// Dev Mode: the console's SYSTEM menu turns it on and off (Handheld.offerDevMode):
+// "Dev Mode" while playing, "Play Mode" while editing.
 const editor = createEditor({
   canvas, context, world, project, Handheld,
   onChange: saveCopySoon,
-  onLeave: () => setDevMode(false),
 });
 function setDevMode(on) {
   devMode = on;

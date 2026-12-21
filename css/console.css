@@ -35,6 +35,8 @@ img { -webkit-user-drag: none; }
 
 /* The logo fills its plate with some breathing room, keeping its own proportions. */
 .logo { position: absolute; box-sizing: border-box; padding: 1.2% 2.2%; pointer-events: none; }
+/* Same breathing room in pixels of art on both models (padding % is of the device's width). */
+.device[data-orientation="h"] .logo { padding: .54% .99%; }
 .logo:not([hidden]) { display: grid; place-items: center; }
 .wordmark, .brand-buttons { grid-area: 1 / 1; width: 100%; }
 .wordmark { clip-path: inset(0 0 0 18%); }
