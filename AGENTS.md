@@ -68,6 +68,11 @@ at phone sizes.
   system menu (Poketo page); games are picked in the Library (SYSTEM → Library, `page 'library'`/`'game'` in js/system.js); Play swaps the
   iframe (`cartridge.load`), with no reload. It runs in an iframe on the screen and talks to the console only through
   messages; `sdk/handheld.js` wraps them for the game.
+- On a game's page L and R go to the previous / next cartridge of the Library (wrapping).
+  `"wip": true` in info.json lists a cartridge that can't be played yet (padlock, locked
+  Play button, no index.html needed): `games/adventure/` is one, a placeholder for the
+  first game on the Poketo engine (to come: cartridges become data the console runs and
+  edits in Dev Mode).
 - Console → cartridge: `{type:'press'|'release', button}`, `{type:'analog', x, y}`,
   `{type:'pause'}`, `{type:'resume'}`, `{type:'theme', colors}`, `{type:'language', language}`.
   Cartridge → console: `{type:'ready'}`, `{type:'exit'}` (back to the Library), `{type:'key', key, down}` (keys typed while the

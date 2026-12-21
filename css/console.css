@@ -255,6 +255,7 @@ img { -webkit-user-drag: none; }
   font: inherit;
   font-size: clamp(12px, 4cqmin, 18px);
 }
+.system-menu footer button.side { padding-inline: 1.5cqmin; }
 .system-menu .key-art {
   position: relative;
   width: clamp(23px, 8cqmin, 38px);
@@ -414,6 +415,15 @@ html.no-mouse, html.no-mouse * { cursor: none !important; }
 }
 .cart .glyph { width: 10cqmin; height: 10cqmin; border-radius: 2cqmin; background: var(--game); color: #fff; display: grid; place-items: center; font-size: 1.6em; }
 .cart.inserting { transform: translateY(-80cqmin); opacity: 0; }
+/* Cartridges that can't be played yet: a padlock in the list, a locked Play button. */
+.lock { display: inline-flex; vertical-align: -.12em; }
+.lock svg { width: 1em; height: 1em; }
+.menu-list button.play:disabled { background: #30454d; color: #fff5dd99; display: flex; align-items: center; justify-content: center; gap: 2cqmin; }
+.system-menu .menu-list button.play.chosen:disabled { box-shadow: inset 0 0 0 .6cqmin #ffdb7966; }
+.game-info .tags .wip { background: #ffdb79; color: #14232b; }
+/* L / R on a game's page: the next cartridge comes from the side it was asked for. */
+.cart.from-right { animation-name: cart-in-right; }
+@keyframes cart-in-right { from { transform: translateX(60cqmin) rotate(8deg); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes cart-in { from { transform: translateX(-60cqmin) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
 .game-info h3 { margin: 0 0 1.5cqmin; font-size: 1em; }
 .game-info p { margin: 0; font-weight: 500; font-size: .78em; line-height: 1.35; color: #fff5ddcc; }

@@ -25,5 +25,8 @@
   "up": "Cima",
   "down": "Baixo",
   "left": "Esquerda",
-  "right": "Direita"
+  "right": "Direita",
+  "previous": "Anterior",
+  "next": "Próximo",
+  "wip": "Em construção"
 }

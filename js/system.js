@@ -30,6 +30,7 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
   // the Library opens, instead of staying bare for the rest of the session.
   let library = null;
   let libraryIndex = 0;
+  let enterFrom = 0;   // the side the next game page's cartridge slides in from: -1 left, 1 right
   let libraryComplete = false;
   function loadLibrary() {
     return Promise.all(games.map((game, i) => (library?.[i]?.loaded ? library[i] : fetch(game.path + 'info.json', { cache: 'no-cache' })
@@ -130,6 +131,7 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
     badge.setAttribute('aria-hidden', 'true');
     button.append(badge, text);
     footer.append(button);
+    return button;
   }
 
   let paused = false;
@@ -197,6 +199,7 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
           year.className = 'year';
           year.textContent = (game.updated || '').slice(0, 4);
           row.replaceChildren(swatch, name, year);
+          if (game.wip) year.replaceChildren(lock());
           // The dot marks the cartridge that is in the console now.
           row.setAttribute('aria-pressed', String(game.path === cartridge.path));
         });
@@ -209,6 +212,8 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
       card.style.setProperty('--game', game.color);
       const cart = document.createElement('div');
       cart.className = 'cart';
+      if (enterFrom) cart.classList.add(enterFrom > 0 ? 'from-right' : 'from-left');
+      enterFrom = 0;
       const label = document.createElement('div');
       label.className = 'label';
       const glyph = document.createElement('span');
@@ -227,10 +232,11 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
       const tags = document.createElement('div');
       tags.className = 'tags';
       const date = game.updated ? new Date(game.updated + 'T12:00').toLocaleDateString(t('@html')) : '';
-      for (const text of [date && t('updated', { date }), game.build && '#' + game.build, own(game.genre)]) {
+      for (const text of [game.wip && t('wip'), date && t('updated', { date }), game.build && '#' + game.build, own(game.genre)]) {
         if (!text) continue;
         const tag = document.createElement('span');
         tag.textContent = text;
+        if (game.wip && text === t('wip')) tag.className = 'wip';
         tags.append(tag);
       }
       about.append(heading, synopsis, tags);
@@ -253,6 +259,23 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
       });
       play.classList.add('play');
       about.append(play);
+      // Not playable yet: the button stays, locked, so the page looks like any other.
+      if (game.wip) {
+        play.disabled = true;
+        play.onclick = null;
+        play.replaceChildren(lock(), t('wip'));
+        footer.firstElementChild.remove();   // A has nothing to do here
+      }
+      if (library.length > 1) {
+        // Just the L and R caps, at the two ends of the footer: four labels don't fit standing.
+        const previous = shortcut('l', '', () => switchGame(-1));
+        const next = shortcut('r', '', () => switchGame(1));
+        previous.setAttribute('aria-label', 'L · ' + t('previous'));
+        next.setAttribute('aria-label', 'R · ' + t('next'));
+        previous.classList.add('side');
+        next.classList.add('side');
+        footer.prepend(previous);
+      }
     } else if (page === 'settings') {
       title.textContent = t('settings');
       item(t('gamepad'), () => show('pad'));
@@ -314,6 +337,14 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
     dev.device.classList.remove('in-system');
     if (!paused) cartridge.send({ type: 'resume' });
   }
+  // L and R on a game's page: the previous or next cartridge of the Library, wrapping around.
+  function switchGame(step) {
+    if (library.length < 2) return;
+    libraryIndex = (libraryIndex + step + library.length) % library.length;
+    enterFrom = step;
+    show('game');
+  }
+
   function back() {
     if (capture) show('keys', Object.keys(keys).indexOf(capture));
     else if (page === 'home') close();   // does nothing while there is no cartridge
@@ -401,6 +432,7 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
     if (type === 'press') {
       if (button === 'b') back();
       else if (page === 'qr') return true;
+      else if (page === 'game' && (button === 'l' || button === 'r')) switchGame(button === 'r' ? 1 : -1);
       else if (!capture && button === 'a') rows[selected].click();
       else if (page === 'pad' && (button === 'left' || button === 'right') &&
                rows[selected].parentElement.classList.contains('keyboard-row')) {
@@ -413,6 +445,13 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
       }
     }
     return true;
+  }
+  // A small padlock for cartridges that can't be played yet (wip in info.json).
+  function lock() {
+    const icon = document.createElement('span');
+    icon.className = 'lock';
+    icon.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7zm2 0h4V5a2 2 0 0 0-4 0z" fill="currentColor"/></svg>';
+    return icon;
   }
   // Opens the menu with no cartridge: on the Poketo page at boot, on the Library when a game exits.
   function openMenu(on = 'home') {

@@ -25,5 +25,8 @@
   "up": "Up",
   "down": "Down",
   "left": "Left",
-  "right": "Right"
+  "right": "Right",
+  "previous": "Previous",
+  "next": "Next",
+  "wip": "Work in progress"
 }

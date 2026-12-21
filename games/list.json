@@ -1,3 +1,4 @@
 [
-  { "id": "input-test", "path": "games/input-test/" }
+  { "id": "input-test", "path": "games/input-test/" },
+  { "id": "adventure", "path": "games/adventure/" }
 ]
