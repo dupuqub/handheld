@@ -81,10 +81,11 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
 - Último pedido atendido nesta sessão: A clicando sob a seta do analógico direito (o usuário
   testou num controle real e não conseguia clicar com A; antes só o R3 clicava).
 
-- Nada desta sessão foi testado em celular ou controle físico. Em especial: o console
-  repassando o analógico direito e o R3 (`aim` em js/input.js) só foi testado simulando as
-  mensagens direto na engine, porque o navegador automático não tem foco e o console ignora o
-  gamepad sem foco (`document.hasFocus()` em `pollGamepad`).
+- Eu (agente) não testei nada em celular ou controle físico. O usuário usou um controle real
+  no fim e a seta do analógico direito andou; foi assim que apareceu o problema do A. O R3 e o
+  A sobre controles foram testados por mim só simulando as mensagens direto na engine, porque
+  o navegador automático não tem foco e o console ignora o gamepad sem foco
+  (`document.hasFocus()` em `pollGamepad`). Peça ao usuário para confirmar no controle.
 - Projetos salvos no aparelho do usuário estão no formato 1; a engine os converte ao abrir
   (células vazias do retângulo antigo viram grama). Testado em teste unitário e no navegador.
 
