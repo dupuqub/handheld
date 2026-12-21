@@ -24,7 +24,7 @@ const artwork = {
 };
 const storage = 'poketo-controls-v1';
 
-export function createSystem(dev, cartridge, games = [], { exit } = {}) {
+export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {}) {
   // The library: games/list.json plus each cartridge's games/<id>/info.json (title, colour,
   // glyph, genre and synopsis per language, last update date and build id).
   // A card whose info.json didn't load (offline, mid-deploy) is fetched again the next time
@@ -270,6 +270,7 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
         cartridge.send({ type: 'dev', on: !devMode });
         close();
       });
+      item(t('turnOff'), () => turnOff?.());
     } else if (page === 'library') {
       title.textContent = t('library');
       if (!library) {

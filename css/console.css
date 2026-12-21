@@ -459,6 +459,8 @@ html.no-mouse, html.no-mouse * { cursor: none !important; }
   pointer-events: none;
 }
 .curtain.open { opacity: 0; transition: opacity 1.2s ease-in-out; }
+/* Turned off (js/power.js): fades back to black and takes the taps that turn it on. */
+.curtain.off { opacity: 1; pointer-events: auto; transition: opacity 1.2s ease-in-out; }
 
 /* Boot screen (js/splash.js): black screen; the script fades the logo in and out. */
 .splash {

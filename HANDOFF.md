@@ -134,6 +134,8 @@ Em js/device.js, fitDevice mostra o canvas inteiro da arte em proporção fixa (
 
 ### Retomada dos controles · 20/12/2026
 
+SYSTEM → Desligar (último item da página Poketo) escurece tudo e fecha a janela onde o navegador deixa (app instalado no PC). Onde não deixa (aba, celular), fica preto e qualquer tecla, toque ou botão do controle liga de novo, com boot e chime.
+
 PAUSE (Espaço ou botão 8 do gamepad) pausa e retoma sem abrir o menu. SYSTEM (Enter ou botão 9) preserva uma pausa manual ao fechar. Os IDs internos select e start preservam as preferências salvas. SYSTEM ou Enter pausa o cartucho e abre o menu do sistema. Em Configurações, Teclado permite remapear teclas e Gamepad muda a arte e, no Switch, a ligação de A/B antes de qualquer consumidor. O perfil padrão é POKETO. Xbox, PlayStation e Switch usam a prancha art/layers/gamepads.png. A escolha fica em poketo-controls-v1.
 
 O rodapé fixo do menu usa a arte do perfil ativo. A seleciona e B volta (× e ○ no PlayStation). Os atalhos aceitam clique e toque. Ao remapear uma tecla, só Cancelar permanece. O ponto indica o perfil ativo. O amarelo indica o foco, que acompanha o ponteiro do mouse.

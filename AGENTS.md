@@ -89,6 +89,9 @@ at phone sizes.
   and fades open (1.2 s, ease-in-out) once the device is painted and the fonts and logo are
   loaded, after at least 0.5 s of black (a quicker fade was barely seen). Both models' art
   loads under it, so turning the phone repaints at once; turning has no curtain (user's choice).
+- Turn off (`js/power.js`, last item of the Poketo page): the curtain fades back to black,
+  then `window.close()` (works in an installed app on a computer). Where the window can't
+  close (browser tab, phone), it stays black and any key, tap or new gamepad press reloads it.
 - Sounds (`js/sound.js`, Web Audio, no files): the boot chime ("Gota, 4 ecos": a drop and three
   quieter echoes, one per button colour) plays as the logo shows. Browsers allow it at once only in the
   installed app; elsewhere it stays silent until a tap. Every button press plays "Glorp"

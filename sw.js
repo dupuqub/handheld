@@ -15,7 +15,7 @@ const files = [
   ...['pt', 'en'].map(code => 'i18n/' + code + '.json'),
   'games/list.json', 'games/input-test/', 'games/input-test/index.html', 'games/input-test/info.json', 'games/adventure/info.json', 'games/adventure/project.json',
   'engine/', 'engine/index.html', ...['main', 'loop', 'project', 'sim', 'save', 'render', 'tiles', 'edit', 'editor', 'dropdown'].map(name => 'engine/' + name + '.js'), 'sdk/handheld.js',
-  ...['art', 'cartridge', 'curtain', 'custom', 'device', 'i18n', 'input', 'main', 'sound', 'splash', 'system'].map(name => 'js/' + name + '.js'),
+  ...['art', 'cartridge', 'curtain', 'custom', 'device', 'i18n', 'input', 'main', 'power', 'sound', 'splash', 'system'].map(name => 'js/' + name + '.js'),
   ...['192', '512', 'maskable'].map(name => 'art/icons/poketo-' + name + '.png'),
   ...layers.map(file => 'art/layers/' + file),
 ];

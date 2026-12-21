@@ -11,6 +11,7 @@ import { loadImage, tint, placeWells } from './art.js';
 import { createInput } from './input.js';
 import { loadSettings, saveSettings, createCustomizer } from './custom.js';
 import { createCartridge } from './cartridge.js';
+import { turnOff } from './power.js';
 import { showSplash } from './splash.js';
 import { openCurtain } from './curtain.js';
 import { bootChime } from './sound.js';
@@ -134,7 +135,12 @@ function exitGame() {
   cartridgeReady = false;
   system.openMenu('library');
 }
-const system = createSystem(dev, cartridge, games, { exit: exitGame });
+// Turn off (Poketo page): no more input, the game stays paused under the black.
+function powerOff() {
+  input.setEnabled(false);
+  turnOff();
+}
+const system = createSystem(dev, cartridge, games, { exit: exitGame, turnOff: powerOff });
 // The pointer hides while the keyboard or a gamepad is in use (js/input.js); the cartridge
 // hides it on its own page too, and tells us when the mouse moves over it.
 addEventListener('poketo-pointer', (e) => cartridge.send({ type: 'pointer', hidden: e.detail }));
