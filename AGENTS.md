@@ -64,6 +64,9 @@ at phone sizes.
 - `tools/match_h_logo_plate.py` (one-off, 2026-12-21, asked by the user): the horizontal body's
   logo plate is the vertical one, cut from body-v-plastic.png; the logo has the same size in art
   pixels on both models (layout.json `logo`, and the `.logo` padding per orientation in console.css).
+- `tools/shrink_logo_plate.py` (one-off, 2026-12-21, asked by the user): the plate and the logo
+  are 30% smaller on both bodies; the old plate is wiped with the plastic around it and the
+  plate goes back at 70%, same centre (layout.json `logo` and the `.logo` padding scaled too).
 
 ## Cartridges
 - A cartridge is a page in `games/<id>/`, listed in `games/list.json`, with

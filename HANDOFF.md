@@ -27,6 +27,7 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
 - Grama, terra e água em pixel art escrita em código (engine/tiles.js), com variantes.
 - UI da tela toda proporcional (sem mínimos nem máximos; regra em AGENTS.md).
 - Logo: placa horizontal igual à vertical e ajuste óptico (tools/match_h_logo_plate.py, aprovado).
+- Logo e placa 30% menores nos dois corpos (tools/shrink_logo_plate.py, 21/12/2026).
 - **Dev Mode**, desenho aprovado pelo usuário como "absolutamente perfeito":
   - topo = **o que** se edita: cena | parte (fundo, terreno, bloqueio, construções, atores, lógica;
     só terreno e bloqueio funcionam, os outros aparecem apagados);
