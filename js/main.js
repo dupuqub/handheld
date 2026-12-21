@@ -120,7 +120,7 @@ const cartridge = createCartridge(dev.screen, null, {
   onDevMode: (on) => system.setDevMode(on),
   // The game's button hints (Handheld.hints / Handheld.corner): the console draws them.
   onHints: (items) => system.setHints(items),
-  onCorner: (button) => system.setCorner(button),
+  onCorner: (button, at) => system.setCorner(button, at),
 });
 
 // Leaving a game (Handheld.exit(), or holding PAUSE + SYSTEM): take the cartridge out and

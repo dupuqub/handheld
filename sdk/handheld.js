@@ -23,7 +23,10 @@
 //                                              a bar of hints at the bottom of the screen, drawn by
 //                                              the console with the real buttons (colour, profile);
 //                                              Handheld.hints([]) hides it
-//   Handheld.corner('c' | null)                one button picture in the screen's top right corner
+//                                              { ..., on: true } marks one as chosen; a tap or click
+//                                              on a hint comes back as Handheld.on('hint', (button) => ...)
+//   Handheld.corner('c' | null, { x, y }?)     one button picture, in the top right corner or centred
+//                                              at x, y (% of the screen's short side, from top left)
 //   Handheld.offerDevMode(on)                  the game has a Dev Mode: the console's SYSTEM menu
 //                                              shows "Dev Mode" (or "Leave Dev Mode" while on is true)
 //   Handheld.on('dev', (on) => ...)            the player picked it in the SYSTEM menu
@@ -75,6 +78,8 @@
       emit('theme', message.colors || {});
     } else if (message.type === 'pause' || message.type === 'resume') {
       emit(message.type);
+    } else if (message.type === 'hint') {
+      emit('hint', message.button);
     } else if (message.type === 'dev') {
       emit('dev', Boolean(message.on));
     } else if (message.type === 'language' && typeof message.language === 'string') {
@@ -127,8 +132,8 @@
     hints(items = []) {
       window.parent.postMessage({ type: 'hints', items: Array.isArray(items) ? items : [] }, '*');
     },
-    corner(button = null) {
-      window.parent.postMessage({ type: 'corner', button }, '*');
+    corner(button = null, at = null) {
+      window.parent.postMessage({ type: 'corner', button, at }, '*');
     },
     offerDevMode(on = false) {
       window.parent.postMessage({ type: 'dev-mode', on: Boolean(on) }, '*');

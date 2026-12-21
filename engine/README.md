@@ -105,26 +105,24 @@ SYSTEM → **Dev Mode** (the console shows the item for a game that calls
 stop and a header drops, in two rows:
 
 1. the scene | the part of the game being edited (background, terrain, buildings,
-   actors, logic: only terrain works yet, the others are listed greyed out), half and
-   half | room for the C the console draws in the corner (with buttons only);
-2. the part's tools. Terrain: the ground to paint with (the brush's material) and the
-   tools brush, eraser, bucket (icons only).
+   actors, logic: only terrain works yet, the others are greyed out), half and half;
+2. the part's material (terrain: the ground to paint with) | the C, drawn there by the
+   console (with buttons only): it is how the buttons reach the header.
 
-The hints at the bottom are drawn by the console with the real buttons (the player's
-colours and gamepad profile), through `Handheld.hints()` and `Handheld.corner()`; they
-change with the input in use and the chosen tool.
+The tools are the buttons, and the hints at the bottom (drawn by the console with the
+real buttons, the player's colours and gamepad profile: `Handheld.hints()`,
+`Handheld.corner()`) are the whole toolbar: **A Paint · B Erase · D Bucket**.
 
 - console buttons, on the grid: the analog or D-pad moves the cursor a cell at a time
-  (held, it repeats); A uses the tool (hold it while moving to keep going); with the
-  brush, B erases; C takes the focus up to the header (to the scene).
-- console buttons, on the header: the directions move between its items (right from
-  the scene is the part, down is the second row), A opens a drop-down or picks a tool;
-  in an open list up / down choose, A picks, B closes; C goes back to the grid.
-- mouse: left button uses the tool, right button erases, drag to keep going.
-- touch: a finger uses the tool.
+  (held, it repeats); A paints, B erases (hold them while moving to keep going), D fills;
+  C takes the focus up to the header (to the scene).
+- console buttons, on the header: left / right move between the drop-downs, A opens
+  one; in an open list up / down choose, A picks, B closes; C goes back to the grid.
+- mouse and touch: tap or click a hint to pick its tool (it lights up); the finger or
+  the left button uses it; the right button always erases.
 
 The bucket fills the cell and every cell joined to it with the same terrain (`fill` in
-`edit.js`). **Buttons are scarce**: Dev Mode uses only the directions, A, B and C. Any
+`edit.js`). **Buttons are scarce**: Dev Mode uses only the directions, A, B, C and D. Any
 other binding is the user's decision (L/R switching scenes was tried and removed).
 
 Leaving returns to wherever the player is. Edits go to the player's own copy of the

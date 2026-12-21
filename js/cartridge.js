@@ -19,7 +19,10 @@ export function createCartridge(screen, path, { onReady, onKey, onExit, onSystem
     else if (message.type === 'pointer-moved') dispatchEvent(new Event('poketo-pointer-moved'));
     else if (message.type === 'dev-mode') onDevMode?.(Boolean(message.on));
     else if (message.type === 'hints') onHints?.(Array.isArray(message.items) ? message.items : []);
-    else if (message.type === 'corner') onCorner?.(typeof message.button === 'string' ? message.button : null);
+    else if (message.type === 'corner') {
+      const at = message.at && Number.isFinite(message.at.x) && Number.isFinite(message.at.y) ? { x: message.at.x, y: message.at.y } : null;
+      onCorner?.(typeof message.button === 'string' ? message.button : null, at);
+    }
     else if (message.type === 'system-buttons') onSystemButtons?.(Boolean(message.take));
     else if (message.type === 'key') onKey(String(message.key), Boolean(message.down), message.code, message.location);
   });

@@ -271,7 +271,9 @@ img { -webkit-user-drag: none; }
   background: #0e1b22e8; border-top: .3cqmin solid #ffffff21;
   color: #fff5dd; font: 600 4cqmin/1.2 system-ui; pointer-events: none;
 }
-.cart-hints span { display: flex; align-items: center; gap: 1.6cqmin; white-space: nowrap; }
+.cart-hints button { display: flex; align-items: center; gap: 1.6cqmin; white-space: nowrap; pointer-events: auto;
+  padding: 1cqmin 1.6cqmin; border: 0; border-radius: 2cqmin; background: none; color: inherit; font: inherit; }
+.cart-hints button.on { background: #30454d; color: #ffdb79; }
 .cart-corner { position: absolute; top: 1.8cqmin; right: 1.8cqmin; pointer-events: none; }
 .cart-hints[hidden], .cart-corner[hidden], .system-menu:not([hidden]) ~ :is(.cart-hints, .cart-corner) { display: none; }
 .system-menu footer button:active .key-art { transform: scale(.92); }

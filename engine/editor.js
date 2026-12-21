@@ -1,20 +1,19 @@
 // editor.js: Dev Mode. The game is stopped (no steps) while it is open.
 // A header drops from the top, in two rows:
 //   1. the scene being edited | the part of the game being edited (background, terrain,
-//      buildings, actors, logic: only terrain works yet) | room for the console's C
-//   2. the part's tools: for terrain, the ground to paint with (the brush's material)
-//      and the tools: brush, eraser, bucket (icons only)
+//      buildings, actors, logic: only terrain works yet), half and half;
+//   2. the part's material (for terrain: the ground to paint with) | the C the console
+//      draws there (Handheld.corner), which is how the buttons reach the header.
 // The drop-downs are our own (dropdown.js). Leaving is the console's: SYSTEM → Play Mode.
-// The console draws the hints at the bottom and the C in the corner with the real buttons
-// (Handheld.hints / Handheld.corner), for what is in use and the chosen tool.
+// The tools are the buttons, shown by the hints the console draws at the bottom with the
+// real buttons (Handheld.hints): A paint, B erase, D bucket.
 // - console buttons, on the grid: the analog or D-pad moves the cursor a cell at a time
-//   (held, it repeats); A uses the tool (hold it while moving to keep going); with the
-//   brush, B erases; C takes the focus up to the header;
-// - console buttons, on the header: the directions move between its items, A opens a
-//   drop-down or picks a tool; in an open list up/down choose, A picks, B closes; C goes
-//   back to the grid;
-// - mouse: left button uses the tool, right button erases (drag to keep going);
-// - touch: a finger uses the tool.
+//   (held, it repeats); A paints, B erases (hold them while moving to keep going), D fills
+//   with the bucket; C takes the focus up to the header;
+// - console buttons, on the header: left and right move between the drop-downs, A opens
+//   one; in an open list up/down choose, A picks, B closes; C goes back to the grid;
+// - mouse: left button uses the tool picked in the hints (paint at first), right erases;
+// - touch: a finger uses the tool picked in the hints (tap a hint to pick it).
 // Only the buttons above are used: every other binding is the user's to decide.
 // A first, provisional editor: its design is still to be agreed with the user.
 
@@ -29,27 +28,20 @@ const REPEAT_EVERY = 90;    // ...and between repeats
 const PARTS = ['background', 'terrain', 'buildings', 'actors', 'logic'];
 const WORKING = new Set(['terrain']);   // the parts that can be edited yet
 
-const ICONS = {
-  brush: '<path fill="currentColor" d="M11.3 1.3a1 1 0 0 1 1.4 0l2 2a1 1 0 0 1 0 1.4l-8.5 8.5-3.6 1.2a.5.5 0 0 1-.6-.6l1.2-3.6zM10 4.6l-6.6 6.6-.7 2.1 2.1-.7L11.4 6z"/>',
-  eraser: '<path fill="currentColor" d="M9.2 1.8a1.5 1.5 0 0 1 2.1 0l3 3a1.5 1.5 0 0 1 0 2.1L8.6 12.6H14v1.6H5.6l-3.9-3.9a1.5 1.5 0 0 1 0-2.1zM6 6.1l-3.2 3.2 3.4 3.3h.1L9.5 9.6z"/>',
-  bucket: '<path fill="currentColor" d="M6.6 1.2 13 7.6a1 1 0 0 1 0 1.4l-4.6 4.6a1 1 0 0 1-1.4 0L2 8.6a1 1 0 0 1 0-1.4l3.3-3.3-1-1zm-.2 4L3.6 8h7.9L6.4 2.9zM13.8 10.4s1.7 1.9 1.7 3a1.7 1.7 0 0 1-3.4 0c0-1.1 1.7-3 1.7-3z"/>',
-};
+// The tools are buttons: A paints, B erases, D fills (the bucket).
+const TOOL_OF = { a: 'brush', b: 'eraser', d: 'bucket' };
 
 export function createEditor({ canvas, context, world, project, Handheld, onChange }) {
   const t = Handheld.texts({
     pt: {
       scene: 'Cena', part: 'Parte', ground: 'Chão',
       background: 'Fundo', terrain: 'Terreno', buildings: 'Construções', actors: 'Atores', logic: 'Lógica',
-      brush: 'Pincel', eraser: 'Borracha', bucket: 'Balde',
-      paint: 'Pintar', erase: 'Apagar', fill: 'Preencher', open: 'Abrir', choose: 'Escolher', close: 'Fechar',
-      mouseBrush: 'Esquerdo pinta · direito apaga', mouseEraser: 'Clique apaga', mouseBucket: 'Esquerdo preenche · direito apaga',
+      paint: 'Pintar', erase: 'Apagar', fill: 'Balde', open: 'Abrir', choose: 'Escolher', close: 'Fechar',
     },
     en: {
       scene: 'Scene', part: 'Part', ground: 'Ground',
       background: 'Background', terrain: 'Terrain', buildings: 'Buildings', actors: 'Actors', logic: 'Logic',
-      brush: 'Brush', eraser: 'Eraser', bucket: 'Bucket',
-      paint: 'Paint', erase: 'Erase', fill: 'Fill', open: 'Open', choose: 'Choose', close: 'Close',
-      mouseBrush: 'Left paints · right erases', mouseEraser: 'Click erases', mouseBucket: 'Left fills · right erases',
+      paint: 'Paint', erase: 'Erase', fill: 'Bucket', open: 'Open', choose: 'Choose', close: 'Close',
     },
   });
   let open = false;
@@ -58,12 +50,12 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   let cursor = { x: 0, y: 0 };
   let camera = { x: 0, y: 0 };
   let tile = 'grass';
-  let tool = 'brush';        // 'brush', 'eraser' or 'bucket'
+  let tool = 'brush';        // mouse and touch: 'brush', 'eraser' or 'bucket' (buttons pick directly)
   let using = matchMedia('(any-pointer: coarse)').matches ? 'touch' : 'mouse';   // 'pad', 'mouse' or 'touch'
   let stroke = null;         // the mouse or finger painting now: { id, tool, last }
   let held = null;           // the direction held on the console: { name, next }
   let focus = 'grid';        // console buttons drive the 'grid' or the 'header'
-  let at = { row: 0, col: 0 };   // the header item the focus is on
+  let at = 0;                // the header drop-down the focus is on
 
   // The header.
   const header = document.createElement('header');
@@ -73,33 +65,20 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   const tools = document.createElement('div');
   tools.className = 'row';
   header.append(top, tools);
+  // The console draws the C in the slot (Handheld.corner at the slot's centre).
   document.body.append(header);
 
   const sceneMenu = createDropdown({ className: 'scene', label: () => t('scene'), onPick: (id) => goToScene(id) });
   const partMenu = createDropdown({ className: 'part', label: () => t('part'), onPick: (name) => { part = name; texts(); } });
-  const groundMenu = createDropdown({ className: 'ground', label: () => t('ground'), onPick: (name) => { tile = name; tool = tool === 'eraser' ? 'brush' : tool; texts(); render(); } });
-  const slot = document.createElement('span');   // where the console draws the C
+  const groundMenu = createDropdown({ className: 'ground', label: () => t('ground'), onPick: (name) => { tile = name; if (tool === 'eraser') tool = 'brush'; texts(); render(); } });
+  const slot = document.createElement('span');
   slot.className = 'corner-slot';
-  top.append(sceneMenu.root, partMenu.root, slot);
-  const toolButtons = Object.keys(ICONS).map((name) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'tool';
-    button.dataset.tool = name;
-    button.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${ICONS[name]}</svg>`;
-    button.onclick = () => { tool = name; texts(); render(); };
-    button.addEventListener('keydown', (e) => e.preventDefault());   // Enter and Space are the console's
-    return button;
-  });
-  tools.append(groundMenu.root, ...toolButtons);
+  top.append(sceneMenu.root, partMenu.root);
+  tools.append(groundMenu.root, slot);
 
-  // The header's items, as the console's directions see them.
-  const grid = [
-    [{ menu: sceneMenu }, { menu: partMenu }],
-    [{ menu: groundMenu }, ...toolButtons.map((button) => ({ button }))],
-  ];
-  const item = () => grid[at.row][at.col];
-  const openMenu = () => grid.flat().find((i) => i.menu?.isOpen)?.menu ?? null;
+  // The header's drop-downs, left to right as the console's directions see them.
+  const menus = [sceneMenu, partMenu, groundMenu];
+  const openMenu = () => menus.find((menu) => menu.isOpen) ?? null;
 
   function texts() {
     sceneMenu.set(project.scenes.map((scene) => ({ value: scene.id, label: scene.name })), sceneId);
@@ -109,36 +88,39 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
       label: label[Handheld.language] || label.en,
       swatch: (c) => paintSwatch(c, variants[0].art),
     })), tile);
-    for (const button of toolButtons) {
-      button.setAttribute('aria-label', t(button.dataset.tool));
-      button.setAttribute('aria-pressed', String(button.dataset.tool === tool));
-    }
-    tools.hidden = part !== 'terrain';
+    groundMenu.root.hidden = part !== 'terrain';
     header.classList.toggle('pad', using === 'pad');
     showFocus();
     hints();
   }
   Handheld.on('language', texts);
 
-  // The hints at the bottom and the C in the corner, drawn by the console.
+  // The hints at the bottom and the C, drawn by the console with the real buttons.
   function hints() {
     if (!open) return;
-    Handheld.corner(using === 'pad' ? 'c' : null);
+    // The C's slot, centred, in % of the screen's short side (this page is the screen).
+    const short = Math.min(innerWidth, innerHeight) / 100;
+    if (using === 'pad') Handheld.corner('c', { x: (slot.offsetLeft + slot.offsetWidth / 2) / short, y: (slot.offsetTop + slot.offsetHeight / 2) / short });
+    else Handheld.corner(null);
     if (using === 'pad' && focus === 'header') {
-      const menu = openMenu();
-      if (menu) return Handheld.hints([{ button: 'a', text: t('choose') }, { button: 'b', text: t('close') }]);
-      return Handheld.hints([{ button: 'a', text: item().menu ? t('open') : t('choose') }]);
+      if (openMenu()) return Handheld.hints([{ button: 'a', text: t('choose') }, { button: 'b', text: t('close') }]);
+      return Handheld.hints([{ button: 'a', text: t('open') }]);
     }
-    if (using === 'pad') {
-      if (tool === 'brush') return Handheld.hints([{ button: 'a', text: t('paint') }, { button: 'b', text: t('erase') }]);
-      return Handheld.hints([{ button: 'a', text: t(tool === 'eraser' ? 'erase' : 'fill') }]);
-    }
-    if (using === 'mouse') {
-      const text = { brush: 'mouseBrush', eraser: 'mouseEraser', bucket: 'mouseBucket' }[tool];
-      return Handheld.hints([{ text: t(text) }]);
-    }
-    Handheld.hints([]);   // touch: the tool's icon says it
+    // The tools. Buttons use them directly; mouse and touch pick one by tapping its hint.
+    const picked = (name) => using !== 'pad' && tool === name;
+    Handheld.hints([
+      { button: 'a', text: t('paint'), on: picked('brush') },
+      { button: 'b', text: t('erase'), on: picked('eraser') },
+      { button: 'd', text: t('fill'), on: picked('bucket') },
+    ]);
   }
+  Handheld.on('hint', (button) => {
+    if (!open || !TOOL_OF[button]) return;
+    tool = TOOL_OF[button];
+    use(matchMedia('(any-pointer: coarse)').matches ? 'touch' : 'mouse');   // a hint was tapped or clicked
+    hints();
+    render();
+  });
   function use(kind) {
     if (kind === using) return;
     using = kind;
@@ -148,17 +130,12 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
 
   // The header focus (console buttons only).
   function showFocus() {
-    for (const [r, row] of grid.entries()) {
-      for (const [c, entry] of row.entries()) {
-        const on = focus === 'header' && r === at.row && c === at.col;
-        entry.menu ? entry.menu.focus(on) : entry.button.classList.toggle('focus', on);
-      }
-    }
+    menus.forEach((menu, i) => menu.focus(focus === 'header' && i === at));
   }
   function setFocus(next) {
     focus = next;
-    if (next === 'grid') grid.flat().forEach((entry) => entry.menu?.close());
-    if (next === 'header') at = { row: 0, col: 0 };
+    if (next === 'grid') menus.forEach((menu) => menu.close());
+    if (next === 'header') at = 0;
     showFocus();
     hints();
   }
@@ -171,15 +148,11 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     } else if (button === 'c') {
       return setFocus('grid');
     } else if (button === 'left' || button === 'right') {
-      at.col = Math.min(grid[at.row].length - 1, Math.max(0, at.col + (button === 'right' ? 1 : -1)));
-    } else if (button === 'up' || button === 'down') {
-      const row = Math.min(grid.length - 1, Math.max(0, at.row + (button === 'down' ? 1 : -1)));
-      if (row === 1 && tools.hidden) return;
-      at = { row, col: Math.min(grid[row].length - 1, at.col) };
+      const usable = menus.filter((menu) => !menu.root.hidden);
+      const i = usable.indexOf(menus[at]) + (button === 'right' ? 1 : -1);
+      at = menus.indexOf(usable[Math.min(usable.length - 1, Math.max(0, i))]);
     } else if (button === 'a') {
-      const entry = item();
-      if (entry.menu) entry.menu.open();
-      else entry.button.click();
+      menus[at].open();
     }
     showFocus();
     hints();
@@ -226,7 +199,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   // Red cursor when what happens now (or next) erases.
   function erasing() {
     if (stroke) return stroke.tool === 'eraser';
-    if (using === 'pad' && tool === 'brush' && Handheld.state.b) return true;
+    if (using === 'pad') return Boolean(Handheld.state.b);
     return tool === 'eraser';
   }
   function render() {
@@ -294,8 +267,8 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     const s = scene();
     const [dx, dy] = STEP[name];
     cursor = { x: Math.min(s.width - 1, Math.max(0, cursor.x + dx)), y: Math.min(s.height - 1, Math.max(0, cursor.y + dy)) };
-    if (Handheld.state.a && tool !== 'bucket') apply(tool, cursor.x, cursor.y);
-    else if (Handheld.state.b && tool === 'brush') apply('eraser', cursor.x, cursor.y);
+    if (Handheld.state.a) apply('brush', cursor.x, cursor.y);
+    else if (Handheld.state.b) apply('eraser', cursor.x, cursor.y);
     showCursor();
     render();
   }
@@ -307,11 +280,8 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     if (STEP[button]) {
       moveCursor(button);
       held = { name: button, next: performance.now() + REPEAT_DELAY };
-    } else if (button === 'a' && part === 'terrain') {
-      apply(tool, cursor.x, cursor.y);
-      render();
-    } else if (button === 'b' && part === 'terrain' && tool === 'brush') {
-      apply('eraser', cursor.x, cursor.y);
+    } else if (TOOL_OF[button] && part === 'terrain') {
+      apply(TOOL_OF[button], cursor.x, cursor.y);
       render();
     }
   });

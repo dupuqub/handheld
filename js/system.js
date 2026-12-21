@@ -59,15 +59,24 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
   let hints = [];
   let corner = null;
   function renderHints() {
-    hintBar.replaceChildren(...hints.map(({ button, buttons, text }) => {
-      const span = document.createElement('span');
-      for (const action of [].concat(buttons ?? button ?? [])) if (dev.controls[action]) span.append(keyArt(action));
-      if (text) span.append(String(text));
-      return span;
+    hintBar.replaceChildren(...hints.map(({ button, buttons, text, on }) => {
+      // A tap or click on a hint tells the game (Handheld.on('hint')): touch and mouse
+      // can pick what the button would do.
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.classList.toggle('on', Boolean(on));
+      const actions = [].concat(buttons ?? button ?? []);
+      for (const action of actions) if (dev.controls[action]) item.append(keyArt(action));
+      if (text) item.append(String(text));
+      item.onclick = () => cartridge.send({ type: 'hint', button: actions[0] ?? null });
+      return item;
     }));
     hintBar.hidden = !hints.length;
-    hintCorner.replaceChildren(...(corner && dev.controls[corner] ? [keyArt(corner)] : []));
+    hintCorner.replaceChildren(...(corner && dev.controls[corner.button] ? [keyArt(corner.button)] : []));
     hintCorner.hidden = !hintCorner.childElementCount;
+    // Where the game wants it: the centre, in % of the screen's short side, from the top left.
+    if (corner?.at) Object.assign(hintCorner.style, { left: `calc(${corner.at.x}cqmin - 4cqmin)`, top: `calc(${corner.at.y}cqmin - 4cqmin)`, right: 'auto' });
+    else Object.assign(hintCorner.style, { left: '', top: '', right: '' });
   }
   addEventListener('poketo-caps-painted', renderHints);
   renderHints();
@@ -518,8 +527,8 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
     hints = items.slice(0, 6);
     renderHints();
   }
-  function setCorner(button) {
-    corner = button;
+  function setCorner(button, at) {
+    corner = button ? { button, at } : null;
     renderHints();
   }
   return { handle, actionFor, intercept, openMenu, giveSystemButtons, setDevMode, setHints, setCorner, get paused() { return paused; } };
