@@ -108,11 +108,11 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   const zoomIn = zoomSlot(-1, lens + '<path d="M4.3 6.5h4.4M6.5 4.3v4.4" stroke="currentColor" stroke-width="1.6"/>', 'right');
   const zoomTabs = [zoomOut, zoomIn].map((key) => key.closest('.zoom'));
 
-  const sceneMenu = createDropdown({ className: 'scene', label: () => t('scene'), onPick: (id) => goToScene(id) });
-  const partMenu = createDropdown({ className: 'part', label: () => t('part'), onPick: (name) => { part = name; texts(); } });
-  const groundMenu = createDropdown({ className: 'ground', label: () => t('ground'), onPick: (name) => { tile = name; if (tool === 'eraser') tool = 'brush'; texts(); render(); } });
+  const sceneMenu = createDropdown({ className: 'scene', label: () => t('scene'), onToggle: () => hints(), onPick: (id) => goToScene(id) });
+  const partMenu = createDropdown({ className: 'part', label: () => t('part'), onToggle: () => hints(), onPick: (name) => { part = name; texts(); } });
+  const groundMenu = createDropdown({ className: 'ground', label: () => t('ground'), onToggle: () => hints(), onPick: (name) => { tile = name; if (tool === 'eraser') tool = 'brush'; texts(); render(); } });
   // Blockade has one material for now (later maybe: swim only, a ledge you jump down).
-  const blockMenu = createDropdown({ className: 'ground', label: () => t('blockade'), onPick: () => {} });
+  const blockMenu = createDropdown({ className: 'ground', label: () => t('blockade'), onToggle: () => hints(), onPick: () => {} });
   top.append(sceneMenu.root, partMenu.root);
   groundTab.append(groundMenu.root, blockMenu.root);
   // The tools: a light face each, room for its button (the console draws it) and an icon.
@@ -239,6 +239,9 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     hints();
   }
   Handheld.on('language', texts);
+  // Turning the phone moves the zoom tabs and the tools: put the badges back on them,
+  // once the new layout is in.
+  addEventListener('resize', () => requestAnimationFrame(hints));
 
   // The buttons on the zoom and the tools (L, R, A, B, D), drawn by the console with the
   // real buttons, and the console's hints while a list is open.
@@ -256,11 +259,19 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
       face.classList.toggle('on', using !== 'pad' && tool === name);
       face.setAttribute('aria-label', t({ brush: blockade ? 'block' : 'paint', eraser: blockade ? 'free' : 'erase', bucket: 'fill' }[name]));
     }
+    // The console draws the badges over this page, so an open list can't cover them:
+    // leave out the ones under it (the zoom tab's L or R, next to the list).
+    const list = openMenu()?.list.getBoundingClientRect();
+    const under = (key) => {
+      if (!list) return false;
+      const box = key.getBoundingClientRect();
+      return box.right > list.left && box.left < list.right && box.bottom > list.top && box.top < list.bottom;
+    };
     Handheld.badges([
-      { button: 'l', at: centre(zoomOut), size: 5.5 },
-      { button: 'r', at: centre(zoomIn), size: 5.5 },
-      ...toolFaces.map(({ button, key }) => ({ button, at: centre(key), size: 5.5 })),
-    ]);
+      { key: zoomOut, button: 'l' },
+      { key: zoomIn, button: 'r' },
+      ...toolFaces,
+    ].filter(({ key }) => !under(key)).map(({ key, button }) => ({ button, at: centre(key), size: 5.5 })));
     Handheld.hints(using === 'pad' && openMenu() ? [{ button: 'a', text: t('choose') }, { button: 'b', text: t('close') }] : []);
   }
   function use(kind) {

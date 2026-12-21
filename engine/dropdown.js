@@ -6,7 +6,8 @@
 const CHEVRON = '<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3.3 5.6 8 10.3l4.7-4.7 1.1 1.1L8 12.5 2.2 6.7z"/></svg>';
 
 // items: [{ value, label, swatch? (a function that paints a canvas), disabled? }]
-export function createDropdown({ className, label, onPick }) {
+// onToggle: called after the list opens or closes.
+export function createDropdown({ className, label, onPick, onToggle }) {
   const root = document.createElement('div');
   root.className = 'dd ' + className;
   const button = document.createElement('button');
@@ -66,10 +67,13 @@ export function createDropdown({ className, label, onPick }) {
     list.hidden = false;
     root.classList.add('open');
     highlight();
+    onToggle?.();
   }
   function close() {
+    if (list.hidden) return;
     list.hidden = true;
     root.classList.remove('open');
+    onToggle?.();
   }
   function pick() {
     const item = items[active];
@@ -90,6 +94,7 @@ export function createDropdown({ className, label, onPick }) {
   return {
     root,
     get isOpen() { return !list.hidden; },
+    list,
     set(nextItems, nextValue) {
       items = nextItems;
       value = nextValue;
