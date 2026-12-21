@@ -37,13 +37,18 @@ const world = createWorld(project);
 const ignored = applySave(world, project, readSave());
 if (ignored.length) console.info('engine: save entries with no thing in the project, ignored:', ignored);
 
-// Standing or lying: the project may force one; "any" follows the screen.
-function fitView() {
+// Standing or lying: the project may force one; "any" follows the screen. `scale` is
+// Dev Mode's zoom: more canvas pixels on the same screen.
+let viewScale = 1;
+function fitView(scale = viewScale) {
+  viewScale = scale;
   const lying = project.orientation === 'lying' || (project.orientation === 'any' && innerWidth > innerHeight);
   const view = VIEW[lying ? 'lying' : 'standing'];
-  if (canvas.width !== view.width || canvas.height !== view.height) {
-    canvas.width = view.width;
-    canvas.height = view.height;
+  const width = Math.round(view.width * scale);
+  const height = Math.round(view.height * scale);
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
   }
 }
 addEventListener('resize', () => { fitView(); paint(); });
@@ -82,6 +87,7 @@ function update() {
 const editor = createEditor({
   canvas, context, world, project, Handheld,
   onChange: saveCopySoon,
+  resizeView: (scale) => fitView(scale),
 });
 function setDevMode(on) {
   devMode = on;

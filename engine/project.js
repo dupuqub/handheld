@@ -1,6 +1,6 @@
 // project.js: the project file (games/<id>/project.json), the cartridge as data.
 // A project holds everything that was built: scenes, and in each scene its layers in
-// the order they are built (background, terrain, buildings, actors, logic). The engine
+// the order they are built (background, terrain, blockade, buildings, actors, logic). The engine
 // knows how to run all of it; the project only remembers what exists.
 // Rules:
 // - `format` is the version of this shape. Every file carries it; a newer engine
@@ -33,6 +33,9 @@ function scene(data, index) {
     // tools and its drawing as the editor grows (see engine/README.md, roadmap).
     background: Array.isArray(data.background) ? data.background : [],   // layers: colour, image or tiles, with parallax
     terrain: data.terrain && typeof data.terrain === 'object' ? data.terrain : {},   // "x,y" -> tile name
+    // Where nobody may walk, whatever the art: "x,y" -> true. Its own layer, so a wall can
+    // be invisible and a bridge can cross water.
+    blockade: data.blockade && typeof data.blockade === 'object' ? data.blockade : {},
     buildings: Array.isArray(data.buildings) ? data.buildings : [],
     actors: Array.isArray(data.actors) ? data.actors : [],
     logic: Array.isArray(data.logic) ? data.logic : [],

@@ -104,10 +104,20 @@ SYSTEM → **Dev Mode** (the console shows the item for a game that calls
 `Handheld.offerDevMode()`; while editing it says **Play Mode**, which leaves). The steps
 stop and a header drops, in two rows:
 
-1. the scene | the part of the game being edited (background, terrain, buildings,
-   actors, logic: only terrain works yet, the others are greyed out), half and half;
-2. the part's material (terrain: the ground to paint with) | the C, drawn there by the
-   console (with buttons only): it is how the buttons reach the header.
+1. the scene | the part of the game being edited (background, terrain, blockade,
+   buildings, actors, logic: terrain and blockade work yet, the others are greyed out),
+   half and half;
+2. the part's material (terrain: the ground to paint with; blockade: "blocked") | the C,
+   drawn there by the console (with buttons only): it is how the buttons reach the header.
+
+**Blockade** is its own layer (`scene.blockade`, "x,y" -> true): where nobody may walk,
+whatever the art, so a wall can be invisible and a bridge can cross water. Editing it
+dims the terrain and marks blocked cells with a red cross; A blocks, B frees, D blocks a
+whole joined area of the same ground (a lake in one tap).
+
+**Zoom**: L out, R in (the mouse wheel too), 4 steps (the canvas gets 2× more pixels,
+the same, half, a quarter). **The camera may go past the scene's edges** by what the
+header and the hints cover, so no cell stays hidden under them.
 
 The tools are the buttons, and the hints at the bottom (drawn by the console with the
 real buttons, the player's colours and gamepad profile: `Handheld.hints()`,
@@ -115,14 +125,14 @@ real buttons, the player's colours and gamepad profile: `Handheld.hints()`,
 
 - console buttons, on the grid: the analog or D-pad moves the cursor a cell at a time
   (held, it repeats); A paints, B erases (hold them while moving to keep going), D fills;
-  C takes the focus up to the header (to the scene).
+  L / R zoom; C takes the focus up to the header (to the scene).
 - console buttons, on the header: left / right move between the drop-downs, A opens
   one; in an open list up / down choose, A picks, B closes; C goes back to the grid.
 - mouse and touch: tap or click a hint to pick its tool (it lights up); the finger or
   the left button uses it; the right button always erases.
 
 The bucket fills the cell and every cell joined to it with the same terrain (`fill` in
-`edit.js`). **Buttons are scarce**: Dev Mode uses only the directions, A, B, C and D. Any
+`edit.js`). **Buttons are scarce**: Dev Mode uses only the directions, A, B, C, D, L and R. Any
 other binding is the user's decision (L/R switching scenes was tried and removed).
 
 Leaving returns to wherever the player is. Edits go to the player's own copy of the

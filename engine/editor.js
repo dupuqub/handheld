@@ -19,29 +19,34 @@
 
 import { TILE } from './project.js';
 import { TILES, PALETTE } from './tiles.js';
-import { paint, erase, fill, line } from './edit.js';
-import { draw, followCamera, clampCamera } from './render.js';
+import { paint, erase, fill, line, block, fillBlock } from './edit.js';
+import { draw } from './render.js';
 import { createDropdown } from './dropdown.js';
 
 const REPEAT_DELAY = 250;   // ms before a held direction repeats...
 const REPEAT_EVERY = 90;    // ...and between repeats
-const PARTS = ['background', 'terrain', 'buildings', 'actors', 'logic'];
-const WORKING = new Set(['terrain']);   // the parts that can be edited yet
+const PARTS = ['background', 'terrain', 'blockade', 'buildings', 'actors', 'logic'];
+const WORKING = new Set(['terrain', 'blockade']);   // the parts that can be edited yet
+// Zoom (L out, R in; the mouse wheel): how many screens of the game fit on the screen.
+// The canvas just gets more (or fewer) pixels; the CSS keeps it the screen's size.
+const ZOOMS = [0.5, 1, 2, 4];
 
 // The tools are buttons: A paints, B erases, D fills (the bucket).
 const TOOL_OF = { a: 'brush', b: 'eraser', d: 'bucket' };
 
-export function createEditor({ canvas, context, world, project, Handheld, onChange }) {
+export function createEditor({ canvas, context, world, project, Handheld, onChange, resizeView }) {
   const t = Handheld.texts({
     pt: {
       scene: 'Cena', part: 'Parte', ground: 'Chão',
-      background: 'Fundo', terrain: 'Terreno', buildings: 'Construções', actors: 'Atores', logic: 'Lógica',
+      background: 'Fundo', terrain: 'Terreno', blockade: 'Bloqueio', buildings: 'Construções', actors: 'Atores', logic: 'Lógica',
       paint: 'Pintar', erase: 'Apagar', fill: 'Balde', open: 'Abrir', choose: 'Escolher', close: 'Fechar',
+      blocked: 'Bloqueado', block: 'Bloquear', free: 'Liberar', zoom: 'Zoom',
     },
     en: {
       scene: 'Scene', part: 'Part', ground: 'Ground',
-      background: 'Background', terrain: 'Terrain', buildings: 'Buildings', actors: 'Actors', logic: 'Logic',
+      background: 'Background', terrain: 'Terrain', blockade: 'Blockade', buildings: 'Buildings', actors: 'Actors', logic: 'Logic',
       paint: 'Paint', erase: 'Erase', fill: 'Bucket', open: 'Open', choose: 'Choose', close: 'Close',
+      blocked: 'Blocked', block: 'Block', free: 'Free', zoom: 'Zoom',
     },
   });
   let open = false;
@@ -56,6 +61,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   let held = null;           // the direction held on the console: { name, next }
   let focus = 'grid';        // console buttons drive the 'grid' or the 'header'
   let at = 0;                // the header drop-down the focus is on
+  let zoom = 1;              // index in ZOOMS
 
   // The header.
   const header = document.createElement('header');
@@ -71,13 +77,16 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   const sceneMenu = createDropdown({ className: 'scene', label: () => t('scene'), onPick: (id) => goToScene(id) });
   const partMenu = createDropdown({ className: 'part', label: () => t('part'), onPick: (name) => { part = name; texts(); } });
   const groundMenu = createDropdown({ className: 'ground', label: () => t('ground'), onPick: (name) => { tile = name; if (tool === 'eraser') tool = 'brush'; texts(); render(); } });
+  // Blockade has one material for now (later maybe: swim only, a ledge you jump down).
+  const blockMenu = createDropdown({ className: 'ground', label: () => t('blockade'), onPick: () => {} });
   const slot = document.createElement('span');
   slot.className = 'corner-slot';
   top.append(sceneMenu.root, partMenu.root);
-  tools.append(groundMenu.root, slot);
+  tools.append(groundMenu.root, blockMenu.root, slot);
 
-  // The header's drop-downs, left to right as the console's directions see them.
-  const menus = [sceneMenu, partMenu, groundMenu];
+  // The header's drop-downs, left to right as the console's directions see them (the
+  // hidden material is skipped).
+  const menus = [sceneMenu, partMenu, groundMenu, blockMenu];
   const openMenu = () => menus.find((menu) => menu.isOpen) ?? null;
 
   function texts() {
@@ -88,7 +97,9 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
       label: label[Handheld.language] || label.en,
       swatch: (c) => paintSwatch(c, variants[0].art),
     })), tile);
+    blockMenu.set([{ value: 'block', label: t('blocked'), swatch: paintCross }], 'block');
     groundMenu.root.hidden = part !== 'terrain';
+    blockMenu.root.hidden = part !== 'blockade';
     header.classList.toggle('pad', using === 'pad');
     showFocus();
     hints();
@@ -108,10 +119,12 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     }
     // The tools. Buttons use them directly; mouse and touch pick one by tapping its hint.
     const picked = (name) => using !== 'pad' && tool === name;
+    const blockade = part === 'blockade';
     Handheld.hints([
-      { button: 'a', text: t('paint'), on: picked('brush') },
-      { button: 'b', text: t('erase'), on: picked('eraser') },
+      { button: 'a', text: t(blockade ? 'block' : 'paint'), on: picked('brush') },
+      { button: 'b', text: t(blockade ? 'free' : 'erase'), on: picked('eraser') },
       { button: 'd', text: t('fill'), on: picked('bucket') },
+      ...(using === 'pad' ? [{ buttons: ['l', 'r'], text: t('zoom') }] : []),
     ]);
   }
   Handheld.on('hint', (button) => {
@@ -170,28 +183,69 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     sceneId = id;
     const s = scene();
     cursor = place ?? { x: Math.floor(s.width / 2), y: Math.floor(s.height / 2) };
-    camera = followCamera(s, { x: cursor.x * TILE + TILE / 2, y: cursor.y * TILE + TILE / 2 }, view());
+    centre();
     texts();
     render();
+  }
+
+  // What the header and the console's hints cover, in canvas pixels: the camera may go
+  // that far past the scene's edges, so no cell stays hidden under them.
+  function covered() {
+    const perCss = canvas.height / (canvas.clientHeight || canvas.height);
+    const short = Math.min(innerWidth, innerHeight);
+    return { top: Math.ceil(header.offsetHeight * perCss), bottom: Math.ceil(short * 0.12 * perCss), side: TILE / 2 };
+  }
+  function clampEdit() {
+    const v = view();
+    const s = scene();
+    const c = covered();
+    const axis = (value, viewSize, size, before, after) => {
+      const min = -before;
+      const max = size - viewSize + after;
+      return Math.round(min > max ? (size - viewSize) / 2 : Math.min(Math.max(value, min), max));
+    };
+    camera = {
+      x: axis(camera.x, v.width, s.width * TILE, c.side, c.side),
+      y: axis(camera.y, v.height, s.height * TILE, c.top, c.bottom),
+    };
+  }
+  function centre() {
+    const v = view();
+    const c = covered();
+    camera = { x: cursor.x * TILE + TILE / 2 - v.width / 2, y: cursor.y * TILE + TILE / 2 - (v.height + c.top - c.bottom) / 2 };
+    clampEdit();
   }
 
   // Keeps the cursor on screen, clear of the header (top) and the hints (bottom).
   function showCursor() {
     const v = view();
-    const margin = { left: TILE, right: TILE, top: TILE * 4, bottom: TILE * 3 };
+    const c = covered();
+    const margin = { left: TILE, right: TILE, top: c.top + TILE / 2, bottom: c.bottom + TILE / 2 };
     const px = cursor.x * TILE;
     const py = cursor.y * TILE;
     if (px - camera.x < margin.left) camera.x = px - margin.left;
     if (px + TILE - camera.x > v.width - margin.right) camera.x = px + TILE - v.width + margin.right;
     if (py - camera.y < margin.top) camera.y = py - margin.top;
     if (py + TILE - camera.y > v.height - margin.bottom) camera.y = py + TILE - v.height + margin.bottom;
-    camera = clampCamera(scene(), camera, v);
+    clampEdit();
   }
 
-  // What a tool does to one cell. Returns true if anything changed.
+  // Zoom: the canvas gets more or fewer pixels; the cursor stays in the middle.
+  function setZoom(next) {
+    next = Math.min(ZOOMS.length - 1, Math.max(0, next));
+    if (next === zoom) return;
+    zoom = next;
+    resizeView(ZOOMS[zoom]);
+    centre();
+    render();
+  }
+
+  // What a tool does to one cell, in the part being edited. Returns true if anything changed.
   function apply(using, x, y) {
     const s = scene();
-    const changed = using === 'eraser' ? erase(s, x, y) : using === 'bucket' ? fill(s, x, y, tile) > 0 : paint(s, x, y, tile);
+    let changed;
+    if (part === 'blockade') changed = using === 'eraser' ? block(s, x, y, false) : using === 'bucket' ? fillBlock(s, x, y) > 0 : block(s, x, y);
+    else changed = using === 'eraser' ? erase(s, x, y) : using === 'bucket' ? fill(s, x, y, tile) > 0 : paint(s, x, y, tile);
     if (changed) onChange();
     return changed;
   }
@@ -204,7 +258,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   }
   function render() {
     if (!open) return;
-    draw(context, world, project, { sceneId, camera, grid: true, cursor: { ...cursor, erase: erasing() } });
+    draw(context, world, project, { sceneId, camera, grid: true, blockade: part === 'blockade', cursor: { ...cursor, erase: erasing() } });
   }
 
   // Mouse and touch on the canvas.
@@ -226,8 +280,14 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     return true;
   }
   canvas.addEventListener('contextmenu', (e) => { if (open) e.preventDefault(); });
+  canvas.addEventListener('wheel', (e) => {
+    if (!open) return;
+    e.preventDefault();
+    if (pointAt(e)) render();
+    setZoom(zoom + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: false });
   canvas.addEventListener('pointerdown', (e) => {
-    if (!open || stroke || part !== 'terrain') return;
+    if (!open || stroke || !WORKING.has(part)) return;
     e.preventDefault();
     const mouse = e.pointerType === 'mouse';
     use(mouse ? 'mouse' : 'touch');
@@ -280,9 +340,11 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     if (STEP[button]) {
       moveCursor(button);
       held = { name: button, next: performance.now() + REPEAT_DELAY };
-    } else if (TOOL_OF[button] && part === 'terrain') {
+    } else if (TOOL_OF[button] && WORKING.has(part)) {
       apply(TOOL_OF[button], cursor.x, cursor.y);
       render();
+    } else if (button === 'l' || button === 'r') {
+      setZoom(zoom + (button === 'l' ? 1 : -1));
     }
   });
   Handheld.on('release', (button) => {
@@ -309,6 +371,8 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     },
     close() {
       setFocus('grid');
+      zoom = 1;
+      resizeView(1);
       open = false;
       stroke = null;
       held = null;
@@ -318,6 +382,18 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     },
     render,
   };
+}
+
+// The blockade's swatch: the red cross the blocked cells show.
+function paintCross(canvas) {
+  const context = canvas.getContext('2d');
+  context.strokeStyle = '#ff6b5e';
+  context.lineWidth = 2;
+  context.strokeRect(2, 2, 12, 12);
+  context.beginPath();
+  context.moveTo(4, 4); context.lineTo(12, 12);
+  context.moveTo(12, 4); context.lineTo(4, 12);
+  context.stroke();
 }
 
 function paintSwatch(canvas, art) {

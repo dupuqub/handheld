@@ -49,7 +49,8 @@ export function clampCamera(scene, camera, view) {
 }
 
 // options: sceneId (default: the player's), camera (default: follows the player),
-// cursor { x, y, erase } and grid (Dev Mode), debug (a line of text on top).
+// cursor { x, y, erase }, grid and blockade (Dev Mode: shows the blocked cells, over a
+// dimmed terrain), debug (a line of text on top).
 // Returns the camera it used.
 export function draw(context, world, project, options = {}) {
   const { width, height } = context.canvas;
@@ -76,6 +77,26 @@ export function draw(context, world, project, options = {}) {
       else {
         context.fillStyle = name ? COLORS.missing : COLORS.cell[(x + y) % 2];
         context.fillRect(sx, sy, TILE, TILE);
+      }
+    }
+  }
+
+  // Dev Mode, blockade: the terrain dimmed, a red cross on every blocked cell.
+  if (options.blockade) {
+    context.fillStyle = '#0e1b2299';
+    context.fillRect((first.x * TILE) - camera.x, (first.y * TILE) - camera.y, (last.x - first.x + 1) * TILE, (last.y - first.y + 1) * TILE);
+    context.strokeStyle = '#ff6b5e';
+    context.lineWidth = 1;
+    for (let y = first.y; y <= last.y; y++) {
+      for (let x = first.x; x <= last.x; x++) {
+        if (!scene.blockade[x + ',' + y]) continue;
+        const sx = x * TILE - camera.x;
+        const sy = y * TILE - camera.y;
+        context.strokeRect(sx + 1.5, sy + 1.5, TILE - 3, TILE - 3);
+        context.beginPath();
+        context.moveTo(sx + 4, sy + 4); context.lineTo(sx + 12, sy + 12);
+        context.moveTo(sx + 12, sy + 4); context.lineTo(sx + 4, sy + 12);
+        context.stroke();
       }
     }
   }

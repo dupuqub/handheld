@@ -61,3 +61,33 @@ export function fill(scene, x, y, tile) {
   }
   return changed;
 }
+
+// Blockade: block or free one cell. Returns true if it changed.
+export function block(scene, x, y, on = true) {
+  const key = cellKey(x, y);
+  if (!inside(scene, x, y) || Boolean(scene.blockade[key]) === on) return false;
+  if (on) scene.blockade[key] = true;
+  else delete scene.blockade[key];
+  return true;
+}
+
+// Blockade bucket: blocks (or frees) the cell and every cell joined to it with the same
+// terrain and the same blockade, so one tap blocks a whole lake. Returns how many changed.
+export function fillBlock(scene, x, y, on = true) {
+  if (!inside(scene, x, y)) return 0;
+  const key = cellKey(x, y);
+  const ground = scene.terrain[key];
+  const was = Boolean(scene.blockade[key]);
+  if (was === on) return 0;
+  const todo = [[x, y]];
+  let changed = 0;
+  while (todo.length) {
+    const [cx, cy] = todo.pop();
+    const k = cellKey(cx, cy);
+    if (!inside(scene, cx, cy) || scene.terrain[k] !== ground || Boolean(scene.blockade[k]) !== was) continue;
+    block(scene, cx, cy, on);
+    changed += 1;
+    todo.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
+  }
+  return changed;
+}

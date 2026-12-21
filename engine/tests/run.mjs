@@ -8,7 +8,7 @@ import { readProject, FORMAT } from '../project.js';
 import { createWorld, readInput, step, WALK_STEPS } from '../sim.js';
 import { makeSave, applySave } from '../save.js';
 import { TILES, PALETTE, variantOf } from '../tiles.js';
-import { paint, erase, line, fill } from '../edit.js';
+import { paint, erase, line, fill, block, fillBlock } from '../edit.js';
 
 let failed = 0;
 function test(name, run) {
@@ -181,6 +181,31 @@ test('edit: the bucket fills the joined region of the same terrain, and nothing 
   equal([s.terrain['0,0'], s.terrain['1,2'], s.terrain['3,0'], s.terrain['2,1']], ['grass', 'grass', undefined, 'water']);
   equal(fill(s, 0, 0, 'grass'), 0);                              // already grass
   equal(fill(s, 2, 0, 'dirt'), 3);                               // the water wall
+});
+
+test('blockade: a blocked cell stops the walk (the player only turns)', () => {
+  const p = readProject(adventure);
+  const world = createWorld(p);
+  const s = p.scenes.find(sc => sc.id === world.player.scene);
+  block(s, world.player.x + 1, world.player.y);
+  step(world, p, readInput(hold('right')));
+  equal([world.player.walking, world.player.facing], [null, 'right']);
+  block(s, world.player.x + 1, world.player.y, false);
+  step(world, p, readInput(hold('right')));
+  equal(world.player.walking?.dx, 1);
+});
+test('blockade: the bucket blocks a whole lake and nothing around it', () => {
+  const p = readProject({ format: 1, scenes: [{ id: 's', width: 6, height: 4 }] });
+  const s = p.scenes[0];
+  for (const [x, y] of [[1, 1], [2, 1], [2, 2]]) paint(s, x, y, 'water');
+  paint(s, 4, 1, 'water');   // another lake, not joined
+  equal(fillBlock(s, 1, 1), 3);
+  equal([s.blockade['2,2'], s.blockade['4,1'], s.blockade['0,0']], [true, undefined, undefined]);
+  equal(fillBlock(s, 1, 1, false), 3);
+  equal(Object.keys(s.blockade).length, 0);
+});
+test('blockade: a file without it reads as nothing blocked', () => {
+  equal(readProject(adventure).scenes[0].blockade, {});
 });
 
 console.log(failed ? `\n${failed} failed` : '\nall passed');
