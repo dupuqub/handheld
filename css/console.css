@@ -217,6 +217,10 @@ img { -webkit-user-drag: none; }
   font: inherit;
 }
 .system-menu .chosen { background: #ffdb79; color: #14232b; }
+/* A slider row (SYSTEM → Settings → Vibration): name and value on top, the bar below. */
+.menu-list .slider { display: grid; grid-template-columns: 1fr auto; gap: 1.5cqmin 2cqmin; text-align: left; padding: 2cqmin 3cqmin; touch-action: none; }
+.menu-list .slider .bar { grid-column: 1 / -1; height: 2cqmin; border-radius: 1cqmin; background: #14232b66; overflow: hidden; }
+.menu-list .slider .bar span { display: block; height: 100%; background: currentColor; }
 
 /* The profile artwork has its own light and ink. Keep the original cap for its shadow. */
 .device:not(.customizing) .profile-art .control-label {

@@ -37,10 +37,29 @@ export function shapeAnalog(x, y) {
   return [round(x), round(y)];
 }
 
-// A short haptic tick on phones that have one. Browsers refuse it (and log an
-// error) until the page has had its first finished tap, so only ask after that.
-export function buzz(ms) {
-  if (navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(ms);
+// Vibration strength, 0 to 100 % in steps of 5 (SYSTEM → Settings), saved in
+// poketo-vibration-v1. A page can't set how hard the phone shakes, only for how long, so
+// the strength is a length: 100 % is 80 ms. The default, 45 %, is 36 ms: Android scales
+// touch vibration by the phone's own setting, and on a low one 8 ms could not be felt.
+const VIBRATION_KEY = 'poketo-vibration-v1';
+const FULL_BUZZ_MS = 80;
+let vibration = 45;
+try {
+  const saved = localStorage.getItem(VIBRATION_KEY);
+  if (saved !== null && Number(saved) >= 0 && Number(saved) <= 100) vibration = Math.round(Number(saved) / 5) * 5;
+} catch { /* no storage: the default */ }
+export const getVibration = () => vibration;
+export function setVibration(percent) {
+  vibration = Math.min(100, Math.max(0, Math.round(percent / 5) * 5));
+  try { localStorage.setItem(VIBRATION_KEY, String(vibration)); } catch { /* this session only */ }
+}
+
+// A short haptic tick on phones that have one, as long as the strength says (times
+// `scale`). Browsers refuse it (and log an error) until the page has had its first
+// finished tap, so only ask after that.
+export function buzz(scale = 1) {
+  const ms = Math.round(FULL_BUZZ_MS * vibration / 100 * scale);
+  if (ms && navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(ms);
 }
 
 export function createInput(dev, system, emit) {
@@ -73,7 +92,7 @@ export function createInput(dev, system, emit) {
     if (pressed === state[button]) return;
     state[button] = pressed;
     dev.controls[button].el.classList.toggle('pressed', pressed);
-    if (pressed) buzz(35);   // "média" in mocks/sons.html: 8 ms could not be felt on a low touch-vibration setting
+    if (pressed) buzz();
     // Release the action bound on press, even if the profile changed meanwhile.
     if (pressed) bindings.set(button, wire(dev.device.dataset.profile, button));
     const action = bindings.get(button);

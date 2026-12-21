@@ -1,4 +1,4 @@
-import { GAMEPAD_FACE, positions, wire } from './input.js';
+import { GAMEPAD_FACE, positions, wire, buzz, getVibration, setVibration } from './input.js';
 import { t, nextLanguage, language } from './i18n.js';
 
 const defaults = {
@@ -221,6 +221,44 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
       rows.push(button);
       return button;
     }
+    // A value from 0 to 100 % in steps of 5: left / right move it a step, a tap or a drag
+    // on the bar sets it, A does nothing more.
+    function slider(label, get, set) {
+      const row = item('', () => {});
+      row.classList.add('slider');
+      const name = document.createElement('span');
+      name.textContent = label;
+      const value = document.createElement('span');
+      const bar = document.createElement('span');
+      bar.className = 'bar';
+      const fill = document.createElement('span');
+      bar.append(fill);
+      row.append(name, value, bar);
+      const paint = () => {
+        value.textContent = get() + '%';
+        fill.style.width = get() + '%';
+      };
+      row.step = (direction) => {
+        const next = Math.min(100, Math.max(0, get() + direction * 5));
+        if (next !== get()) set(next);
+        paint();
+      };
+      const fromPointer = (e) => {
+        const box = bar.getBoundingClientRect();
+        const percent = Math.round(Math.min(1, Math.max(0, (e.clientX - box.left) / box.width)) * 20) * 5;
+        if (percent !== get()) set(percent);
+        paint();
+      };
+      row.onpointerdown = (e) => {
+        selected = rows.indexOf(row);
+        highlight(false);
+        row.setPointerCapture(e.pointerId);
+        fromPointer(e);
+      };
+      row.addEventListener('pointermove', (e) => { if (row.hasPointerCapture(e.pointerId)) fromPointer(e); });
+      paint();
+      return row;
+    }
     if (page === 'home') {
       title.textContent = 'Poketo';
       item(t('library'), () => show('library', libraryIndex));
@@ -340,6 +378,10 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
         nextLanguage();
         applyProfile();   // key labels on the device follow the language too
         show('settings', 2);
+      });
+      slider(t('vibration'), getVibration, (percent) => {
+        setVibration(percent);
+        buzz();   // feel the new strength
       });
     } else if (page === 'pad') {
       title.textContent = t('gamepad');
@@ -489,6 +531,7 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
       else if (page === 'qr') return true;
       else if (page === 'game' && (button === 'l' || button === 'r')) switchGame(button === 'r' ? 1 : -1);
       else if (!capture && button === 'a') rows[selected].click();
+      else if ((button === 'left' || button === 'right') && rows[selected].step) rows[selected].step(button === 'right' ? 1 : -1);
       else if (page === 'pad' && (button === 'left' || button === 'right') &&
                rows[selected].parentElement.classList.contains('keyboard-row')) {
         selected = rows.length - (button === 'left' ? 2 : 1);

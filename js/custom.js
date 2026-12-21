@@ -143,7 +143,7 @@ export function createCustomizer({ dev, settings, analogCaps, onOpen, onClose, o
     open = true;
     panel.hidden = false;
     dev.device.classList.add('customizing');
-    buzz(15);
+    buzz(1.5);   // a little longer than a button press
     choose('plastic');
     onOpen();
   }
