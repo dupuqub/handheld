@@ -104,13 +104,17 @@ SYSTEM → **Dev Mode** (the console shows the item for a game that calls
 `Handheld.offerDevMode()`; while editing it says **Play Mode**, which leaves). The steps
 stop. A header drops: the scenes drop-down and the ground drop-down (grass, dirt, water). A footer rises and tells how to paint with what is in use right now:
 
-- console buttons: the analog or D-pad moves the cursor a cell at a time (held, it
-  repeats); A applies, B erases (hold them while moving). Footer: "A Apply · B Erase".
+- console buttons, on the grid: the analog or D-pad moves the cursor a cell at a time
+  (held, it repeats); A applies, B erases (hold them while moving); C takes the focus up
+  to the header. Footer: "A Apply · B Erase · C Top".
+- console buttons, on the header: L / R go to the drop-down on the left / right, A opens
+  it, up / down choose, A picks, B closes; B or C goes back to the grid. The drop-downs
+  are our own (`dropdown.js`), in the menu's colours, with tile swatches.
 - mouse: left button applies, right button erases, drag to keep going. Footer says so.
 - touch: a finger paints with the tool picked in the footer, a pencil or an eraser icon,
   no words (only touch has no second button, so only touch gets an eraser).
 
-**Buttons are scarce**: Dev Mode uses only the directions, A and B. Any other binding is
+**Buttons are scarce**: Dev Mode uses only the directions, A, B, C, and L / R on the header. Any other binding is
 the user's decision (L/R switching scenes was tried and removed).
 
 Leaving returns to wherever the player is. Edits go to the player's own copy of the

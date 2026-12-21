@@ -1,9 +1,12 @@
 // editor.js: Dev Mode. The game is stopped (no steps) while it is open.
 // A header drops from the top: the scenes drop-down and the ground drop-down (the terrain
-// tile to paint). Leaving is the console's: SYSTEM → Play Mode. A footer rises from the bottom and says how
-// to paint with what the player is using right now:
-// - console buttons: the analog or D-pad moves the cursor a cell at a time (held, it
-//   repeats); A applies, B erases (hold them while moving to keep going);
+// tile to paint), our own (dropdown.js). Leaving is the console's: SYSTEM → Play Mode.
+// A footer rises from the bottom and says which buttons do what right now:
+// - console buttons, on the grid: the analog or D-pad moves the cursor a cell at a time
+//   (held, it repeats); A applies, B erases (hold them while moving to keep going);
+//   C takes the focus up to the header;
+// - console buttons, on the header: L and R go to the drop-down on the left or right,
+//   A opens it, up and down choose, A picks, B closes it; B (or C) goes back to the grid;
 // - mouse: left button applies, right button erases (drag to keep going);
 // - touch: a finger paints with the tool chosen in the footer, pencil or eraser, shown as
 //   icons only (touch is the only way with no second button, so only touch gets an eraser).
@@ -14,6 +17,7 @@ import { TILE } from './project.js';
 import { TILES, PALETTE } from './tiles.js';
 import { paint, erase, line } from './edit.js';
 import { draw, followCamera, clampCamera } from './render.js';
+import { createDropdown } from './dropdown.js';
 
 const REPEAT_DELAY = 250;   // ms before a held direction repeats...
 const REPEAT_EVERY = 90;    // ...and between repeats
@@ -21,11 +25,13 @@ const REPEAT_EVERY = 90;    // ...and between repeats
 export function createEditor({ canvas, context, world, project, Handheld, onChange }) {
   const t = Handheld.texts({
     pt: {
-      scene: 'Cena', ground: 'Chão', apply: 'Aplicar', erase: 'Apagar',
+      scene: 'Cena', ground: 'Chão', apply: 'Aplicar', erase: 'Apagar', top: 'Topo',
+      switch: 'Trocar', open: 'Abrir', back: 'Voltar', choose: 'Escolher', close: 'Fechar',
       brush: 'Lápis', eraser: 'Borracha', mouse: 'Clique esquerdo aplica · direito apaga',
     },
     en: {
-      scene: 'Scene', ground: 'Ground', apply: 'Apply', erase: 'Erase',
+      scene: 'Scene', ground: 'Ground', apply: 'Apply', erase: 'Erase', top: 'Top',
+      switch: 'Switch', open: 'Open', back: 'Back', choose: 'Choose', close: 'Close',
       brush: 'Pencil', eraser: 'Eraser', mouse: 'Left click applies · right click erases',
     },
   });
@@ -38,35 +44,51 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   let using = matchMedia('(any-pointer: coarse)').matches ? 'touch' : 'mouse';   // 'pad', 'mouse' or 'touch'
   let stroke = null;         // the mouse or finger painting now: { id, tool, last }
   let held = null;           // the direction held on the console: { name, next }
+  let focus = 'grid';        // console buttons drive the 'grid' or the 'header'
+  let headerIndex = 0;       // the drop-down the header focus is on
 
   const header = document.createElement('header');
   header.className = 'dev';
-  header.innerHTML = `<select class="scene"></select>
-    <label class="ground"><canvas width="${TILE}" height="${TILE}"></canvas><select></select></label>`;
   const footer = document.createElement('footer');
   footer.className = 'dev';
+  const dropdowns = [
+    createDropdown({ className: 'scene', label: () => t('scene'), onPick: (id) => goToScene(id) }),
+    createDropdown({ className: 'ground', label: () => t('ground'), onPick: (name) => { tile = name; texts(); } }),
+  ];
+  header.append(...dropdowns.map(d => d.root));
   document.body.append(header, footer);
-  const sceneSelect = header.querySelector('.scene');
-  const groundSelect = header.querySelector('.ground select');
-  const swatch = header.querySelector('.ground canvas');
 
   function texts() {
-    sceneSelect.setAttribute('aria-label', t('scene'));
-    sceneSelect.replaceChildren(...project.scenes.map((scene) => new Option(scene.name, scene.id, false, scene.id === sceneId)));
-    groundSelect.setAttribute('aria-label', t('ground'));
-    groundSelect.replaceChildren(...Object.entries(TILES).map(([name, { label }]) =>
-      new Option(label[Handheld.language] || label.en, name, false, name === tile)));
-    paintSwatch(swatch, TILES[tile].variants[0].art);
+    dropdowns[0].set(project.scenes.map((scene) => ({ value: scene.id, label: scene.name })), sceneId);
+    dropdowns[1].set(Object.entries(TILES).map(([name, { label, variants }]) => ({
+      value: name,
+      label: label[Handheld.language] || label.en,
+      swatch: (canvas) => paintSwatch(canvas, variants[0].art),
+    })), tile);
     help();
   }
 
-  // The footer: how to paint with what is in use.
+  // The footer: which buttons do what, for what is in use right now.
+  function keys(pairs) {
+    footer.replaceChildren(...pairs.map(([names, text]) => {
+      const span = document.createElement('span');
+      for (const name of names) {
+        const key = document.createElement('b');
+        key.className = 'key' + (name === 'L' || name === 'R' ? ' wide' : '');
+        key.textContent = name;
+        span.append(key);
+      }
+      const label = document.createElement('i');
+      label.textContent = text;
+      span.append(label);
+      return span;
+    }));
+  }
   function help() {
     if (using === 'pad') {
-      footer.innerHTML = '<span><b class="key">A</b> <i></i></span><span><b class="key">B</b> <i></i></span>';
-      const [apply, remove] = footer.querySelectorAll('i');
-      apply.textContent = t('apply');
-      remove.textContent = t('erase');
+      if (focus === 'header' && dropdowns[headerIndex].isOpen) keys([[['A'], t('choose')], [['B'], t('close')]]);
+      else if (focus === 'header') keys([[['L', 'R'], t('switch')], [['A'], t('open')], [['B'], t('back')]]);
+      else keys([[['A'], t('apply')], [['B'], t('erase')], [['C'], t('top')]]);
     } else if (using === 'mouse') {
       footer.innerHTML = '<span><i></i></span>';
       footer.querySelector('i').textContent = t('mouse');
@@ -83,14 +105,31 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   function use(kind) {
     if (kind === using) return;
     using = kind;
+    if (kind !== 'pad' && focus === 'header') setFocus('grid');
     help();
   }
   Handheld.on('language', texts);
 
-  sceneSelect.onchange = () => goToScene(sceneSelect.value);
-  groundSelect.onchange = () => { tile = groundSelect.value; texts(); };
-  // The console's keys are for the canvas, not for the focused drop-down.
-  for (const element of [sceneSelect, groundSelect]) element.addEventListener('keydown', (e) => e.preventDefault());
+  // The header focus (console buttons only).
+  function setFocus(next) {
+    focus = next;
+    if (next === 'grid') dropdowns.forEach(d => d.close());
+    dropdowns.forEach((d, i) => d.focus(next === 'header' && i === headerIndex));
+    help();
+  }
+  function headerPress(button) {
+    const dropdown = dropdowns[headerIndex];
+    if (dropdown.isOpen) {
+      if (button === 'up' || button === 'down') dropdown.move(button === 'down' ? 1 : -1);
+      else if (button === 'a') dropdown.pick();
+      else if (button === 'b') dropdown.close();
+    } else if (button === 'l' || button === 'r') {
+      headerIndex = Math.min(dropdowns.length - 1, Math.max(0, headerIndex + (button === 'r' ? 1 : -1)));
+      setFocus('header');
+    } else if (button === 'a') dropdown.open();
+    else if (button === 'b' || button === 'c') setFocus('grid');
+    help();
+  }
 
   function scene() {
     return project.scenes.find(s => s.id === sceneId);
@@ -207,7 +246,15 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   }
   Handheld.on('press', (button) => {
     if (!open) return;
-    if (STEP[button]) {
+    if (focus === 'header') {
+      use('pad');
+      headerPress(button);
+      return;
+    }
+    if (button === 'c') {
+      use('pad');
+      setFocus('header');
+    } else if (STEP[button]) {
       use('pad');
       moveCursor(button);
       held = { name: button, next: performance.now() + REPEAT_DELAY };
@@ -224,7 +271,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   function tick(now) {
     if (!open) return;
     requestAnimationFrame(tick);
-    if (held && Handheld.state[held.name] && now >= held.next) {
+    if (held && focus === 'grid' && Handheld.state[held.name] && now >= held.next) {
       held.next = now + REPEAT_EVERY;
       moveCursor(held.name);
     }
@@ -243,6 +290,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
       open = false;
       stroke = null;
       held = null;
+      setFocus('grid');
       document.body.classList.remove('dev-mode');
     },
     render,

@@ -1,0 +1,106 @@
+// dropdown.js: Dev Mode's drop-down, drawn by us (the browser's own list is unreadable
+// on the dark theme and can't be driven by the console's buttons). Mouse and touch: tap
+// the button to open, tap an option to pick, tap elsewhere to close. Console buttons are
+// handled by editor.js through open(), move(), pick() and close().
+
+const CHEVRON = '<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3.3 5.6 8 10.3l4.7-4.7 1.1 1.1L8 12.5 2.2 6.7z"/></svg>';
+
+// items: [{ value, label, swatch? (a function that paints a canvas) }]
+export function createDropdown({ className, label, onPick }) {
+  const root = document.createElement('div');
+  root.className = 'dd ' + className;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'dd-button';
+  button.setAttribute('aria-haspopup', 'listbox');
+  const list = document.createElement('div');
+  list.className = 'dd-list';
+  list.setAttribute('role', 'listbox');
+  list.hidden = true;
+  root.append(button, list);
+
+  let items = [];
+  let value = null;
+  let active = 0;   // the highlighted option while open
+
+  function row(item, inButton) {
+    const parts = [];
+    if (item.swatch) {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 16;
+      item.swatch(canvas);
+      parts.push(canvas);
+    }
+    const text = document.createElement('span');
+    text.textContent = item.label;
+    parts.push(text);
+    if (inButton) parts.push(document.createRange().createContextualFragment(CHEVRON));
+    return parts;
+  }
+
+  function paint() {
+    const current = items.find(item => item.value === value) ?? items[0];
+    button.replaceChildren(...(current ? row(current, true) : []));
+    button.setAttribute('aria-label', label() + ': ' + (current?.label ?? ''));
+    list.replaceChildren(...items.map((item, i) => {
+      const option = document.createElement('div');
+      option.className = 'dd-option';
+      option.setAttribute('role', 'option');
+      option.setAttribute('aria-selected', String(item.value === value));
+      option.classList.toggle('active', i === active);
+      option.append(...row(item, false));
+      option.onpointerenter = (e) => { if (e.pointerType === 'mouse') { active = i; highlight(); } };
+      option.onclick = () => { active = i; pick(); };
+      return option;
+    }));
+  }
+  function highlight() {
+    [...list.children].forEach((option, i) => option.classList.toggle('active', i === active));
+    list.children[active]?.scrollIntoView({ block: 'nearest' });
+  }
+
+  function open() {
+    active = Math.max(0, items.findIndex(item => item.value === value));
+    paint();
+    list.hidden = false;
+    root.classList.add('open');
+    highlight();
+  }
+  function close() {
+    list.hidden = true;
+    root.classList.remove('open');
+  }
+  function pick() {
+    const item = items[active];
+    close();
+    if (item && item.value !== value) {
+      value = item.value;
+      paint();
+      onPick(value);
+    }
+  }
+
+  button.onclick = () => (list.hidden ? open() : close());
+  // Enter and Space belong to the console (SYSTEM, PAUSE), not to a focused button.
+  button.addEventListener('keydown', (e) => e.preventDefault());
+  document.addEventListener('pointerdown', (e) => { if (!root.contains(e.target)) close(); });
+
+  return {
+    root,
+    get isOpen() { return !list.hidden; },
+    set(nextItems, nextValue) {
+      items = nextItems;
+      value = nextValue;
+      paint();
+    },
+    open,
+    close,
+    pick,
+    move(step) {
+      if (list.hidden || !items.length) return;
+      active = (active + step + items.length) % items.length;
+      highlight();
+    },
+    focus(on) { root.classList.toggle('focus', on); },
+  };
+}

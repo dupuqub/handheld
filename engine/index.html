@@ -18,10 +18,26 @@
     footer.dev { bottom: 0; border-top: calc(var(--gp) * 0.5) solid #ffffff21; transform: translateY(110%);
       justify-content: center; gap: calc(var(--gp) * 8); min-height: calc(var(--gp) * 15); }
     body.dev-mode .dev { transform: none; }
-    .dev select, .dev button, .dev label { height: calc(var(--gp) * 15); border: 0; border-radius: calc(var(--gp) * 3); background: #30454d;
+    .dev button { height: calc(var(--gp) * 15); border: 0; border-radius: calc(var(--gp) * 3); background: #30454d;
       color: inherit; font: inherit; padding: 0 calc(var(--gp) * 4); display: flex; align-items: center; gap: calc(var(--gp) * 2.5); }
-    .dev label select { background: none; padding: 0; height: auto; }
-    header.dev .scene { flex: 1; min-width: 0; }
+    /* Our drop-down (dropdown.js), in the colours of the console's menu. */
+    .dd { position: relative; }
+    header.dev .dd.scene { flex: 1; min-width: 0; }
+    .dd-button { width: 100%; cursor: pointer; }
+    .dd-button span { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dd .chevron { width: calc(var(--gp) * 6); height: calc(var(--gp) * 6); flex: none; transition: transform .15s; }
+    .dd.open .chevron { transform: rotate(180deg); }
+    .dd.focus .dd-button { box-shadow: inset 0 0 0 calc(var(--gp) * 1) #ffdb79; }
+    .dd-list { position: absolute; left: 0; top: calc(100% + var(--gp) * 2); min-width: 100%; box-sizing: border-box;
+      max-height: calc(var(--gp) * 90); overflow-y: auto; padding: calc(var(--gp) * 2); border-radius: calc(var(--gp) * 3);
+      background: #14232b; box-shadow: 0 calc(var(--gp) * 3) calc(var(--gp) * 8) #000a; border: calc(var(--gp) * .5) solid #ffffff21; }
+    .dd-list[hidden] { display: none; }
+    header.dev .dd:last-child .dd-list { left: auto; right: 0; }   /* the rightmost opens inward */
+    .dd-option { display: flex; align-items: center; gap: calc(var(--gp) * 3); height: calc(var(--gp) * 14);
+      padding: 0 calc(var(--gp) * 4); border-radius: calc(var(--gp) * 2); white-space: nowrap; cursor: pointer; }
+    .dd-option + .dd-option { margin-top: calc(var(--gp) * 1); }
+    .dd-option[aria-selected="true"] { background: #30454d; }
+    .dd-option.active { background: #ffdb79; color: #14232b; }
     .dev button[aria-pressed="true"] { background: #ffdb79; color: #14232b; }
     footer.dev button { width: calc(var(--gp) * 18); justify-content: center; padding: 0; }
     .dev svg { width: calc(var(--gp) * 8); height: calc(var(--gp) * 8); }
@@ -29,6 +45,8 @@
     .dev i { font-style: normal; }
     .dev .key { display: inline-grid; place-items: center; width: calc(var(--gp) * 10); height: calc(var(--gp) * 10); border-radius: 50%;
       background: #fff5dd; color: #14232b; font-size: calc(var(--gp) * 5.5); }
+    .dev .key.wide { width: calc(var(--gp) * 12); border-radius: calc(var(--gp) * 3); }
+    .dev .key + .key { margin-left: calc(var(--gp) * -1); }
     footer.dev span { display: flex; align-items: center; gap: calc(var(--gp) * 3); }
     body.dev-mode > canvas { cursor: crosshair; touch-action: none; }
     p { position: absolute; inset: 0; margin: auto; height: fit-content; padding: 1em;
