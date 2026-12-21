@@ -96,7 +96,7 @@ function update() {
     dev.device.dataset.orientation = o;
     if (turned) closeCurtain();
     const painted = paint(true).finally(firstPaintDone);
-    if (turned) openCurtain(painted);
+    if (turned) openCurtain(painted, 'turn');
   }
   fitDevice(dev, stage, layout[o]);
 }

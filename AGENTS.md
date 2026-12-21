@@ -86,8 +86,9 @@ at phone sizes.
   draws the real buttons: a hint bar at the bottom, or single buttons where the game says).
   `sdk/handheld.js` documents each one at its top.
 - Black curtain (`js/curtain.js`, in index.html): the page is black from the first moment
-  and fades open (0.7 s) once the device is painted and the fonts and logo are loaded;
-  turning the phone shuts it at once and fades it open when the other model is painted.
+  and fades open (1.2 s, ease-in-out) once the device is painted and the fonts and logo are
+  loaded, after at least 0.5 s of black; turning the phone shuts it at once and fades it
+  open when the other model is painted, after at least 0.3 s. A quicker fade was barely seen.
 - Boot screen (`js/splash.js`): on every start the logo fades in and out on the screen
   for 3 s (fade kept even with reduced motion; it starts once the curtain is open). The cartridge loads behind it and gets `pause` on ready, then `resume` when
   it ends; input is off meanwhile. With no cartridge, the system menu opens when it ends.
