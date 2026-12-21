@@ -24,15 +24,21 @@
        same dark margin (3 gp) and edge line as they have. It reaches into the bar so the
        space between its face and the bar's controls is one margin, not two. */
     .zoom { position: absolute; bottom: calc(var(--ground-height, 11vmin) - var(--gp) * 3.5); display: none;
-      padding: calc(var(--gp) * 3); border: calc(var(--gp) * .5) solid #ffffff21; border-bottom: 0;
-      background: #0e1b22; background-clip: padding-box; color: #fff5dd; cursor: pointer; }
-    .zoom-face { display: flex; align-items: center; gap: calc(var(--gp) * 1); padding: calc(var(--gp) * 1.5);
+      padding: calc(var(--gp) * 3); border: 0; background: #0e1b22; color: #fff5dd; cursor: pointer; }
+    /* The tab's edge line, only where it stands out of the bar: it stops at the bar's own
+       line (which the tab covers) and turns into it, so no line runs inside the bar. */
+    .zoom::after { content: ''; position: absolute; left: 0; right: 0; top: 0; bottom: calc(var(--gp) * 3);
+      border: calc(var(--gp) * .5) solid #ffffff21; border-bottom: 0; border-radius: inherit; pointer-events: none; }
+    .zoom.left::after { border-left: 0; }
+    .zoom.right::after { border-right: 0; }
+    .zoom-face { position: relative; display: flex; align-items: center; gap: calc(var(--gp) * 1); padding: calc(var(--gp) * 1.5);
       border-radius: calc(var(--gp) * 3); background: #4a6670; }
     body.dev-mode .zoom { display: block; }
-    .zoom.left { left: 0; border-left: 0; border-top-right-radius: calc(var(--gp) * 6); }
-    .zoom.right { right: 0; border-right: 0; border-top-left-radius: calc(var(--gp) * 6); }
+    .zoom.left { left: 0; border-top-right-radius: calc(var(--gp) * 6); }
+    .zoom.right { right: 0; border-top-left-radius: calc(var(--gp) * 6); }
     @media (orientation: landscape) {
-      .zoom { bottom: auto; top: calc(var(--header-height, 0px) - var(--gp) * 3.5); border-top: 0; border-bottom: calc(var(--gp) * .5) solid #ffffff21; }
+      .zoom { bottom: auto; top: calc(var(--header-height, 0px) - var(--gp) * 3.5); }
+      .zoom::after { top: calc(var(--gp) * 3); bottom: 0; border-top: 0; border-bottom: calc(var(--gp) * .5) solid #ffffff21; }
       .zoom.left { border-radius: 0 0 calc(var(--gp) * 6) 0; }
       .zoom.right { border-radius: 0 0 0 calc(var(--gp) * 6); }
     }
