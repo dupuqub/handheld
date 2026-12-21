@@ -106,6 +106,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   const lens = '<circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 10l4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>';
   const zoomOut = zoomSlot(1, lens + '<path d="M4.3 6.5h4.4" stroke="currentColor" stroke-width="1.6"/>', 'left');
   const zoomIn = zoomSlot(-1, lens + '<path d="M4.3 6.5h4.4M6.5 4.3v4.4" stroke="currentColor" stroke-width="1.6"/>', 'right');
+  const zoomTabs = [zoomOut, zoomIn].map((key) => key.closest('.zoom'));
 
   const sceneMenu = createDropdown({ className: 'scene', label: () => t('scene'), onPick: (id) => goToScene(id) });
   const partMenu = createDropdown({ className: 'part', label: () => t('part'), onPick: (name) => { part = name; texts(); } });
@@ -320,6 +321,20 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     const py = cursor.y * TILE;
     if (px - camera.x < margin.left) camera.x = px - margin.left;
     if (px + TILE - camera.x > v.width - margin.right) camera.x = px + TILE - v.width + margin.right;
+    // The zoom tabs reach into the grid from the corners: a cursor in a tab's columns
+    // keeps clear of it too, not only of the bar it hangs from.
+    const box = canvas.getBoundingClientRect();
+    const perCss = canvas.height / (box.height || canvas.height);
+    const x0 = px - camera.x;
+    for (const tab of zoomTabs) {
+      const r = tab.getBoundingClientRect();
+      if (!r.width) continue;
+      if (x0 + TILE <= (r.left - box.left) * perCss || x0 >= (r.right - box.left) * perCss) continue;
+      const tabTop = (r.top - box.top) * perCss;
+      const tabBottom = (r.bottom - box.top) * perCss;
+      if (tabTop + tabBottom < v.height) margin.top = Math.max(margin.top, tabBottom + TILE / 2);   // hangs from the top
+      else margin.bottom = Math.max(margin.bottom, v.height - tabTop + TILE / 2);
+    }
     if (py - camera.y < margin.top) camera.y = py - margin.top;
     if (py + TILE - camera.y > v.height - margin.bottom) camera.y = py + TILE - v.height + margin.bottom;
     clampEdit();
