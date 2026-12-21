@@ -48,7 +48,29 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
   const panel = document.createElement('section');
   panel.className = 'system-menu';
   panel.hidden = true;
-  dev.screen.append(panel);
+  // A cartridge's button hints, drawn here so they show the real buttons (Handheld.hints):
+  // a bar at the bottom of the screen and one button in the top right corner. Hidden while
+  // the menu is open.
+  const hintBar = document.createElement('div');
+  hintBar.className = 'cart-hints';
+  const hintCorner = document.createElement('div');
+  hintCorner.className = 'cart-corner';
+  dev.screen.append(panel, hintBar, hintCorner);
+  let hints = [];
+  let corner = null;
+  function renderHints() {
+    hintBar.replaceChildren(...hints.map(({ button, buttons, text }) => {
+      const span = document.createElement('span');
+      for (const action of [].concat(buttons ?? button ?? [])) if (dev.controls[action]) span.append(keyArt(action));
+      if (text) span.append(String(text));
+      return span;
+    }));
+    hintBar.hidden = !hints.length;
+    hintCorner.replaceChildren(...(corner && dev.controls[corner] ? [keyArt(corner)] : []));
+    hintCorner.hidden = !hintCorner.childElementCount;
+  }
+  addEventListener('poketo-caps-painted', renderHints);
+  renderHints();
   let keys = { ...defaults };
   let profile = 'POKETO';
   try {
@@ -104,6 +126,7 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
   }
   function save() {
     applyProfile();
+    renderHints();
     try { localStorage.setItem(storage, JSON.stringify({ keys, profile })); }
     catch { /* Keep playing with session settings. */ }
   }
@@ -113,14 +136,10 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
   const footer = document.createElement('footer');
   panel.append(list, footer);
 
-  function shortcut(action, text, run) {
+  // The picture of the button that does `action` now: the device's own layers, with the
+  // user's colour and the profile's sprite (menu footer, and the cartridges' hints).
+  function keyArt(action) {
     const { el, cap } = dev.controls[wire(profile, action)];
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.onclick = run;
-    const symbol = el.dataset.symbol || action.toUpperCase();
-    button.setAttribute('aria-label', symbol + ' · ' + text);
-    // Clone the actual layers, including the user's colour and the profile's sprite position.
     const badge = el.cloneNode(true);
     badge.classList.remove('control', 'pressed', 'selected');
     badge.classList.add('key-art');
@@ -130,7 +149,16 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
     badge.querySelector('.hit').remove();
     badge.querySelector('.cap').getContext('2d').drawImage(cap, 0, 0);
     badge.setAttribute('aria-hidden', 'true');
-    button.append(badge, text);
+    return badge;
+  }
+  function shortcut(action, text, run) {
+    const { el } = dev.controls[wire(profile, action)];
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.onclick = run;
+    const symbol = el.dataset.symbol || action.toUpperCase();
+    button.setAttribute('aria-label', symbol + ' · ' + text);
+    button.append(keyArt(action), text);
     footer.append(button);
     return button;
   }
@@ -260,6 +288,9 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
           dev.device.classList.remove('paused');
           given = false;
           devMode = null;
+          hints = [];
+          corner = null;
+          renderHints();
           cartridge.load(launchPath(game));
           close();
         }, 350);
@@ -469,6 +500,9 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
   function openMenu(on = 'home') {
     given = false;
     devMode = null;
+    hints = [];
+    corner = null;
+    renderHints();
     paused = false;
     dev.device.classList.remove('paused');
     dev.device.classList.add('in-system');
@@ -480,5 +514,13 @@ export function createSystem(dev, cartridge, games = [], { exit } = {}) {
     devMode = on;
     if (!panel.hidden && page === 'home') show('home', selected);
   }
-  return { handle, actionFor, intercept, openMenu, giveSystemButtons, setDevMode, get paused() { return paused; } };
+  function setHints(items) {
+    hints = items.slice(0, 6);
+    renderHints();
+  }
+  function setCorner(button) {
+    corner = button;
+    renderHints();
+  }
+  return { handle, actionFor, intercept, openMenu, giveSystemButtons, setDevMode, setHints, setCorner, get paused() { return paused; } };
 }

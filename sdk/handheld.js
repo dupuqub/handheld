@@ -19,6 +19,11 @@
 //                                              ('select', 'start') instead of the console pausing
 //                                              or opening its menu. Holding both still leaves the
 //                                              game. Reset when another cartridge loads.
+//   Handheld.hints([{ button: 'a', text: 'Paint' }, { buttons: ['l', 'r'], text: '...' }, { text: '...' }])
+//                                              a bar of hints at the bottom of the screen, drawn by
+//                                              the console with the real buttons (colour, profile);
+//                                              Handheld.hints([]) hides it
+//   Handheld.corner('c' | null)                one button picture in the screen's top right corner
 //   Handheld.offerDevMode(on)                  the game has a Dev Mode: the console's SYSTEM menu
 //                                              shows "Dev Mode" (or "Leave Dev Mode" while on is true)
 //   Handheld.on('dev', (on) => ...)            the player picked it in the SYSTEM menu
@@ -118,6 +123,12 @@
     },
     exit() {
       window.parent.postMessage({ type: 'exit' }, '*');
+    },
+    hints(items = []) {
+      window.parent.postMessage({ type: 'hints', items: Array.isArray(items) ? items : [] }, '*');
+    },
+    corner(button = null) {
+      window.parent.postMessage({ type: 'corner', button }, '*');
     },
     offerDevMode(on = false) {
       window.parent.postMessage({ type: 'dev-mode', on: Boolean(on) }, '*');

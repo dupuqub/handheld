@@ -75,6 +75,7 @@ async function paint(withBody) {
     if (gloss) dev.controls[name].gloss.src = gloss.src;
   }
   tint(dev.controls.analog.cap, analogCaps[settings.analog], settings.colors[settings.analog]);
+  dispatchEvent(new Event('poketo-caps-painted'));   // pictures of the buttons (hints) follow
 }
 
 // Resolves once the device is painted the first time (or found to have no art): the boot
@@ -117,6 +118,9 @@ const cartridge = createCartridge(dev.screen, null, {
   onSystemButtons: (take) => system.giveSystemButtons(take),
   // The game has a Dev Mode (Handheld.offerDevMode): the SYSTEM menu shows it.
   onDevMode: (on) => system.setDevMode(on),
+  // The game's button hints (Handheld.hints / Handheld.corner): the console draws them.
+  onHints: (items) => system.setHints(items),
+  onCorner: (button) => system.setCorner(button),
 });
 
 // Leaving a game (Handheld.exit(), or holding PAUSE + SYSTEM): take the cartridge out and

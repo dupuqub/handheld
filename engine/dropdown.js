@@ -5,7 +5,7 @@
 
 const CHEVRON = '<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3.3 5.6 8 10.3l4.7-4.7 1.1 1.1L8 12.5 2.2 6.7z"/></svg>';
 
-// items: [{ value, label, swatch? (a function that paints a canvas) }]
+// items: [{ value, label, swatch? (a function that paints a canvas), disabled? }]
 export function createDropdown({ className, label, onPick }) {
   const root = document.createElement('div');
   root.className = 'dd ' + className;
@@ -47,9 +47,10 @@ export function createDropdown({ className, label, onPick }) {
       option.className = 'dd-option';
       option.setAttribute('role', 'option');
       option.setAttribute('aria-selected', String(item.value === value));
+      if (item.disabled) option.setAttribute('aria-disabled', 'true');
       option.classList.toggle('active', i === active);
       option.append(...row(item, false));
-      option.onpointerenter = (e) => { if (e.pointerType === 'mouse') { active = i; highlight(); } };
+      option.onpointerenter = (e) => { if (e.pointerType === 'mouse' && !item.disabled) { active = i; highlight(); } };
       option.onclick = () => { active = i; pick(); };
       return option;
     }));
@@ -72,6 +73,7 @@ export function createDropdown({ className, label, onPick }) {
   }
   function pick() {
     const item = items[active];
+    if (item?.disabled) return;
     close();
     if (item && item.value !== value) {
       value = item.value;
@@ -98,7 +100,10 @@ export function createDropdown({ className, label, onPick }) {
     pick,
     move(step) {
       if (list.hidden || !items.length) return;
-      active = (active + step + items.length) % items.length;
+      for (let tries = 0; tries < items.length; tries++) {
+        active = (active + step + items.length) % items.length;
+        if (!items[active].disabled) break;
+      }
       highlight();
     },
     focus(on) { root.classList.toggle('focus', on); },

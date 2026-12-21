@@ -10,19 +10,28 @@
     :root { --gp: calc(100vmin / 180); }
     html, body { margin: 0; height: 100%; background: #0e1b22; overflow: hidden; }
     canvas { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
-    /* Dev Mode (editor.js): a header drops from the top, a footer rises from the bottom. */
+    /* Dev Mode (editor.js): a header drops from the top; the hints at the bottom are the console's. */
     .dev { position: absolute; left: 0; right: 0; display: flex; gap: calc(var(--gp) * 3); align-items: center;
       padding: calc(var(--gp) * 3); background: #0e1b22e8; color: #fff5dd; font: 600 calc(var(--gp) * 6.5) system-ui;
       transition: transform .25s ease; }
-    header.dev { top: 0; border-bottom: calc(var(--gp) * 0.5) solid #ffffff21; transform: translateY(-110%); }
-    footer.dev { bottom: 0; border-top: calc(var(--gp) * 0.5) solid #ffffff21; transform: translateY(110%);
-      justify-content: center; gap: calc(var(--gp) * 8); min-height: calc(var(--gp) * 15); }
+    header.dev { top: 0; flex-direction: column; align-items: stretch; border-bottom: calc(var(--gp) * 0.5) solid #ffffff21;
+      transform: translateY(-110%); }
+    header.dev .row { display: flex; gap: calc(var(--gp) * 3); align-items: center; }
+    header.dev .row[hidden] { display: none; }
+    /* Room for the C the console draws in the corner (Handheld.corner), only with buttons. */
+    header.dev .corner-slot { display: none; }
+    header.dev.pad .corner-slot { display: block; flex: none; width: calc(var(--gp) * 14.4); }
     body.dev-mode .dev { transform: none; }
     .dev button { height: calc(var(--gp) * 15); border: 0; border-radius: calc(var(--gp) * 3); background: #30454d;
       color: inherit; font: inherit; padding: 0 calc(var(--gp) * 4); display: flex; align-items: center; gap: calc(var(--gp) * 2.5); }
     /* Our drop-down (dropdown.js), in the colours of the console's menu. */
     .dd { position: relative; }
-    header.dev .dd.scene { flex: 1; min-width: 0; }
+    header.dev .dd.scene, header.dev .dd.part { flex: 1; min-width: 0; }   /* half and half */
+    header.dev .dd.ground { flex: 1; min-width: 0; }
+    .dev .tool { flex: none; width: calc(var(--gp) * 18); justify-content: center; padding: 0; cursor: pointer; }
+    .dev .tool.focus { box-shadow: inset 0 0 0 calc(var(--gp) * 1) #ffdb79; }
+    .dev .tool[aria-pressed="true"].focus { box-shadow: inset 0 0 0 calc(var(--gp) * 1) #14232b; }
+    .dd-option[aria-disabled="true"] { opacity: .4; cursor: default; }
     .dd-button { width: 100%; cursor: pointer; }
     .dd-button span { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .dd .chevron { width: calc(var(--gp) * 6); height: calc(var(--gp) * 6); flex: none; transition: transform .15s; }
@@ -39,15 +48,9 @@
     .dd-option[aria-selected="true"] { background: #30454d; }
     .dd-option.active { background: #ffdb79; color: #14232b; }
     .dev button[aria-pressed="true"] { background: #ffdb79; color: #14232b; }
-    footer.dev button { width: calc(var(--gp) * 18); justify-content: center; padding: 0; }
     .dev svg { width: calc(var(--gp) * 8); height: calc(var(--gp) * 8); }
     .dev canvas { width: calc(var(--gp) * 8); height: calc(var(--gp) * 8); image-rendering: pixelated; }
     .dev i { font-style: normal; }
-    .dev .key { display: inline-grid; place-items: center; width: calc(var(--gp) * 10); height: calc(var(--gp) * 10); border-radius: 50%;
-      background: #fff5dd; color: #14232b; font-size: calc(var(--gp) * 5.5); }
-    .dev .key.wide { width: calc(var(--gp) * 12); border-radius: calc(var(--gp) * 3); }
-    .dev .key + .key { margin-left: calc(var(--gp) * -1); }
-    footer.dev span { display: flex; align-items: center; gap: calc(var(--gp) * 3); }
     body.dev-mode > canvas { cursor: crosshair; touch-action: none; }
     p { position: absolute; inset: 0; margin: auto; height: fit-content; padding: 1em;
         color: #fff5dd; font: calc(var(--gp) * 7) system-ui; text-align: center; white-space: pre-line; }

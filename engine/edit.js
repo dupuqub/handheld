@@ -43,3 +43,21 @@ export function line(a, b) {
     if (e2 <= dx) { error += dx; y += sy; }
   }
 }
+
+// Bucket: fills the cell and every cell joined to it (up, down, left, right) that has the
+// same terrain (or is empty like it) with `tile`. Returns how many cells changed.
+export function fill(scene, x, y, tile) {
+  if (!inside(scene, x, y) || !TILES[tile]) return 0;
+  const from = scene.terrain[cellKey(x, y)];
+  if (from === tile) return 0;
+  const todo = [[x, y]];
+  let changed = 0;
+  while (todo.length) {
+    const [cx, cy] = todo.pop();
+    if (!inside(scene, cx, cy) || scene.terrain[cellKey(cx, cy)] !== from) continue;
+    scene.terrain[cellKey(cx, cy)] = tile;
+    changed += 1;
+    todo.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
+  }
+  return changed;
+}

@@ -8,7 +8,7 @@ import { readProject, FORMAT } from '../project.js';
 import { createWorld, readInput, step, WALK_STEPS } from '../sim.js';
 import { makeSave, applySave } from '../save.js';
 import { TILES, PALETTE, variantOf } from '../tiles.js';
-import { paint, erase, line } from '../edit.js';
+import { paint, erase, line, fill } from '../edit.js';
 
 let failed = 0;
 function test(name, run) {
@@ -171,6 +171,16 @@ test('edit: a stroke fills the cells between two pointer events', () => {
   equal(line({ x: 0, y: 0 }, { x: 4, y: 0 }).length, 5);
   equal(line({ x: 2, y: 5 }, { x: 2, y: 1 }).map(c => c.y), [5, 4, 3, 2, 1]);
   equal(line({ x: 0, y: 0 }, { x: 3, y: 3 }).at(-1), { x: 3, y: 3 });
+});
+
+test('edit: the bucket fills the joined region of the same terrain, and nothing else', () => {
+  const p = readProject({ format: 1, scenes: [{ id: 's', width: 5, height: 3 }] });
+  const s = p.scenes[0];
+  for (let y = 0; y < 3; y++) paint(s, 2, y, 'water');          // a wall of water down the middle
+  equal(fill(s, 0, 0, 'grass'), 6);                              // the left side only: 2 × 3
+  equal([s.terrain['0,0'], s.terrain['1,2'], s.terrain['3,0'], s.terrain['2,1']], ['grass', 'grass', undefined, 'water']);
+  equal(fill(s, 0, 0, 'grass'), 0);                              // already grass
+  equal(fill(s, 2, 0, 'dirt'), 3);                               // the water wall
 });
 
 console.log(failed ? `\n${failed} failed` : '\nall passed');

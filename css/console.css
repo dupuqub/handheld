@@ -258,11 +258,22 @@ img { -webkit-user-drag: none; }
   font-size: 4cqmin;
 }
 .system-menu footer button.side { padding-inline: 1.5cqmin; }
-.system-menu .key-art {
+.system-menu .key-art, .cart-hints .key-art, .cart-corner .key-art {
   position: relative;
   width: 8cqmin;
   pointer-events: none;
 }
+/* A cartridge's button hints (Handheld.hints / Handheld.corner, js/system.js). */
+.cart-hints {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: flex; justify-content: center; align-items: center; gap: 4cqmin;
+  min-height: 11cqmin; padding: 0 3cqmin; box-sizing: border-box;
+  background: #0e1b22e8; border-top: .3cqmin solid #ffffff21;
+  color: #fff5dd; font: 600 4cqmin/1.2 system-ui; pointer-events: none;
+}
+.cart-hints span { display: flex; align-items: center; gap: 1.6cqmin; white-space: nowrap; }
+.cart-corner { position: absolute; top: 1.8cqmin; right: 1.8cqmin; pointer-events: none; }
+.cart-hints[hidden], .cart-corner[hidden], .system-menu:not([hidden]) ~ :is(.cart-hints, .cart-corner) { display: none; }
 .system-menu footer button:active .key-art { transform: scale(.92); }
 .hit, .screen button, .custom input { cursor: pointer; }
 /* Hover only while the mouse is in use: keyboard or gamepad input adds .no-mouse
