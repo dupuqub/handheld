@@ -266,11 +266,12 @@ export const PIECES = {
 };
 
 // What a piece on a cell looks like: its art and a key for caching the picture (the same
-// key, the same art). pieceAt(dx, dy) gives the piece next to it.
+// key, the same art), and what it was chosen from (the pieces around, its variant), for
+// the sheets' art (art.js). pieceAt(dx, dy) gives the piece next to it.
 export function pieceLook(sceneId, x, y, name, pieceAt) {
   const piece = PIECES[name];
   const around = piece.join ? { up: pieceAt(0, -1), down: pieceAt(0, 1), left: pieceAt(-1, 0), right: pieceAt(1, 0) } : {};
   const variant = piece.variants ? cellHash(sceneId, x, y) % piece.variants : 0;
   const key = [name, variant, around.up, around.down, around.left, around.right].join('|');
-  return { key, art: () => piece.art(around, name, variant) };
+  return { key, art: () => piece.art(around, name, variant), around, variant };
 }

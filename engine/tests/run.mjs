@@ -10,6 +10,7 @@ import { makeSave, applySave } from '../save.js';
 import { TILES, PALETTE, variantOf } from '../tiles.js';
 import { paint, erase, line, fill, block, fillBlock, place, unplace, fillPieces } from '../edit.js';
 import { PIECES, PIECE_PALETTE, pieceLook } from '../pieces.js';
+import { groundOps, pieceOps, heroOps, refsUsed, moving } from '../art.js';
 
 let failed = 0;
 function test(name, run) {
@@ -22,6 +23,7 @@ function equal(actual, expected, what = '') {
 }
 
 const adventure = JSON.parse(readFileSync(new URL('../../games/adventure/project.json', import.meta.url)));
+const sheets = JSON.parse(readFileSync(new URL('../art/sheets.json', import.meta.url)));
 const project = readProject(adventure);
 const hold = (name) => ({ [name]: true, x: name === 'left' ? -1 : name === 'right' ? 1 : 0, y: name === 'up' ? -1 : name === 'down' ? 1 : 0 });
 
@@ -285,6 +287,59 @@ test('adventure: every piece\'s cell has the piece\'s blockade, water blocks, an
   equal([s.blockade[at], s.buildings[at]], [undefined, undefined]);
   for (const [key, name] of Object.entries(s.buildings)) equal(s.blockade[key] ?? null, PIECES[name].blockade ?? null, key);
   for (const [key, ground] of Object.entries(s.terrain)) if (ground === 'water') equal(s.blockade[key], 'block', key);
+});
+
+// ---- art.js: the sheets' art ----
+// A part as [box, sx, sy, dx, dy] (enough to tell which quarter of which sample).
+const parts = (ops) => ops.map((o) => [o.ref, o.sx, o.sy, o.dx, o.dy]);
+test('art: every box the tables use is in sheets.json, and animations replace real boxes', () => {
+  const boxes = new Set(Object.entries(sheets.sheets).flatMap(([sheet, info]) => Object.keys(info.pieces).map((id) => sheet + '/' + id)));
+  for (const ref of refsUsed()) equal(boxes.has(ref), true, ref);
+  const moves = moving(sheets.animations);
+  equal(moves['terrain/12'].frames, ['animations/1', 'animations/2', 'animations/3', 'animations/4']);
+  for (const [ref, { frames }] of Object.entries(moves)) for (const f of [ref, ...frames]) equal(boxes.has(f), true, f);
+});
+test('art: ground edges come by quarters: a lone patch, a path one cell wide, an inner corner', () => {
+  const g = 'grass';
+  // Dirt alone in grass: the island's four outer corners.
+  equal(parts(groundOps('dirt', { up: g, down: g, left: g, right: g }, 0)).slice(1), [
+    ['terrain/17', 0, 0, 0, 0], ['terrain/17', 40, 0, 8, 0], ['terrain/17', 0, 40, 0, 8], ['terrain/17', 40, 40, 8, 8],
+  ]);
+  // A path going left to right: the island's top edge above, its bottom edge below.
+  equal(parts(groundOps('dirt', { up: g, down: g, left: 'dirt', right: 'dirt' }, 0)).slice(1), [
+    ['terrain/17', 16, 0, 0, 0], ['terrain/17', 24, 0, 8, 0], ['terrain/17', 16, 40, 0, 8], ['terrain/17', 24, 40, 8, 8],
+  ]);
+  // Grass only on the diagonal, up-left: the hole's inner corner, in that quarter only.
+  equal(parts(groundOps('water', { upLeft: g }, 0)).slice(1), [['terrain/22', 32, 32, 0, 0]]);
+  // Grass and stone around plain dirt: no edge (only grass spills).
+  equal(groundOps('dirt', { up: 'stone' }, 0).length, 1);
+  equal(groundOps('lava', {}, 0), null);
+});
+test('art: a roof is cut by cell from the house; one cell wide takes both ends', () => {
+  const roof = (around) => parts(pieceOps('roof-red', around, 0)).slice(0, 4).map((p) => [p[1], p[2]]);
+  const r = 'roof-red';
+  equal(roof({ left: r, right: r, up: r, down: r }), [[16, 16], [24, 16], [16, 24], [24, 24]]);   // the middle
+  equal(roof({ right: r, down: r }), [[0, 0], [8, 0], [0, 8], [8, 8]]);                             // top left corner
+  equal(roof({ up: r, down: r }), [[0, 16], [40, 16], [0, 24], [40, 24]]);                          // one cell wide
+  equal(pieceOps('roof-red', { left: r, right: r, up: r }, 0).length, 5);   // the eave's plain line
+});
+test('art: walls get the house\'s beams only where the house ends; fences join their neighbours', () => {
+  const beams = (around) => parts(pieceOps('window', around, 0)).slice(1).map((p) => [p[1], p[2], p[3]]);
+  equal(beams({ left: 'wall', right: 'door', down: 'wall' }), []);
+  equal(beams({ right: 'wall', down: 'wall' }), [[0, 56, 0]]);
+  equal(beams({ left: 'wall' }), [[45, 64, 13]]);
+  const fence = (around) => pieceOps('fence', around, 0).length;
+  equal([fence({}), fence({ left: 'fence' }), fence({ up: 'fence', down: 'fence', left: 'fence', right: 'fence' })], [1, 2, 4]);
+  equal(parts(pieceOps('bush', {}, 1)), [['nature/4', 0, 0, 0, 0]]);
+  equal(pieceOps('nothing', {}, 0), null);
+});
+test('art: the hero faces where it goes, mirrored for right, and steps while walking', () => {
+  const look = (player) => { const [o] = heroOps(player, 8); return [o.ref, Boolean(o.flip)]; };
+  equal(look({ facing: 'down', x: 0, y: 0, walking: null }), ['hero/1', false]);
+  equal(look({ facing: 'right', x: 0, y: 0, walking: null }), ['hero/9', true]);
+  equal(look({ facing: 'up', x: 0, y: 0, walking: { progress: 1 } }), ['hero/6', false]);
+  equal(look({ facing: 'up', x: 1, y: 0, walking: { progress: 1 } }), ['hero/8', false]);
+  equal(look({ facing: 'up', x: 1, y: 0, walking: { progress: 5 } }), ['hero/7', false]);
 });
 
 console.log(failed ? `\n${failed} failed` : '\nall passed');

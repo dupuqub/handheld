@@ -11,6 +11,7 @@ import { makeSave, applySave } from './save.js';
 import { createLoop, STEPS_PER_SECOND } from './loop.js';
 import { draw } from './render.js';
 import { createEditor } from './editor.js';
+import { loadArt } from './art.js';
 
 const canvas = document.querySelector('canvas');
 const context = canvas.getContext('2d');
@@ -49,6 +50,13 @@ if (cartridge && (!project || project.revision < cartridge.revision)) {
   project = cartridge;
 }
 
+// The sheets' art (art.js); without it, the pixel art in code is drawn.
+try {
+  await loadArt();
+} catch (error) {
+  console.warn('engine: no sheets art, drawing the pixel art in code:', error);
+}
+
 const world = createWorld(project);
 const ignored = applySave(world, project, readSave());
 if (ignored.length) console.info('engine: save entries with no thing in the project, ignored:', ignored);
@@ -84,7 +92,7 @@ function paint() {
   if (editor.isOpen) return editor.render();
   const scene = project.scenes.find(s => s.id === world.player.scene);
   const rate = loop?.meter.stepsPerSecond || STEPS_PER_SECOND;
-  draw(context, world, project, { debug: `${scene?.name ?? '?'} · ${world.player.x},${world.player.y} · ${rate}/s` });
+  draw(context, world, project, { time: performance.now() / 1000, debug: `${scene?.name ?? '?'} · ${world.player.x},${world.player.y} · ${rate}/s` });
 }
 
 // Runs only while the console lets it: the console says 'pause' and 'resume'.

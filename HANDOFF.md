@@ -38,6 +38,12 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
   ficar transparente quando esconde o herói), Sólido (não passa, nunca fica transparente:
   paredes e janelas) e Opaco (passa, nunca fica transparente: porta). A cidade está na
   revisão 2 por isso.
+- **Arte nova no 2D** (21/12): a entrega da Astra (branch `entrega/adventure-vila-01`) entrou
+  na engine 2D de hoje: só as folhas de cor e o `sheets.json`, em `engine/art/`, lidos por
+  `engine/art.js`. O editor e o mapa não mudam (os nomes continuam: grama, parede, árvore).
+  Água, lago, árvores, arbustos, tufo e chama do poste animados. Normal, glow e wind ficam
+  na branch da entrega, para o 2.5D. Ainda sem as peças novas (pedra, toco, tronco caído).
+  O usuário teve medo do salto para o 2.5D: o caminho é o 2D, com passos pequenos.
 - **2.5D em desenho** (protótipo local em `engine/lab/`, ainda não enviado nem na engine): o chão é um plano, o que fica
   de pé vira carta, luz por hora do dia, sombras, noite com postes, e ao passar por trás
   as coisas ficam transparentes em 3 anéis (30%, 50%, 80%) em volta do herói, menos onde

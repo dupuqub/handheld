@@ -5,7 +5,8 @@
 // the one lower on the screen is in front: you walk behind a tree, in front of a wall.
 
 import { TILE, findScene, bounds } from './project.js';
-import { playerPixel } from './sim.js';
+import { playerPixel, WALK_STEPS } from './sim.js';
+import { picture as sheetPicture, groundOps, pieceOps, heroOps } from './art.js';
 import { TILES, PALETTE, variantOf, edgeArt, cellHash } from './tiles.js';
 import { PIECES, PIECE_PALETTE, pieceLook } from './pieces.js';
 
@@ -18,7 +19,8 @@ const COLORS = {
   text: '#fff5dd',
 };
 
-// Pictures made once from the pixel art (tiles.js, pieces.js) and kept by key.
+// Pictures made once from the pixel art in code (tiles.js, pieces.js) and kept by key:
+// the fallback when the sheets' art (art.js) isn't loaded or doesn't cover a name.
 const images = new Map();
 function picture(key, art, palette) {
   if (!images.has(key)) {
@@ -37,10 +39,13 @@ function picture(key, art, palette) {
   return images.get(key);
 }
 const tileImage = (name, variant) => picture('tile|' + name + '#' + variant, () => TILES[name].variants[variant].art, PALETTE);
-// A piece alone (no neighbours), for the editor's list.
+// A ground or a piece alone (nothing around), for the editor's lists.
+export function groundImage(name) {
+  return sheetPicture(groundOps(name, {}, 0)) ?? tileImage(name, 0);
+}
 export function pieceImage(name) {
   const look = pieceLook('', 0, 0, name, () => undefined);
-  return picture('piece|' + look.key, look.art, PIECE_PALETTE);
+  return sheetPicture(pieceOps(name, look.around, look.variant)) ?? picture('piece|' + look.key, look.art, PIECE_PALETTE);
 }
 
 // The camera that follows a point: centred on it, stopped at the edges of what is painted
@@ -59,10 +64,12 @@ export function clampCamera(scene, camera, view) {
 
 // options: sceneId (default: the player's), camera (default: follows the player),
 // cursor { x, y, erase }, grid and blockade (Dev Mode: shows the blocked cells, over a
-// dimmed terrain), debug (a line of text on top).
+// dimmed terrain), debug (a line of text on top), time (seconds, for what moves: water,
+// trees...; none: everything still).
 // Returns the camera it used.
 export function draw(context, world, project, options = {}) {
   const { width, height } = context.canvas;
+  const time = options.time ?? 0;
   const scene = findScene(project, options.sceneId ?? world.player.scene);
   context.fillStyle = COLORS.outside;
   context.fillRect(0, 0, width, height);
@@ -79,7 +86,13 @@ export function draw(context, world, project, options = {}) {
       const sx = x * TILE - camera.x;
       const sy = y * TILE - camera.y;
       const name = scene.terrain[x + ',' + y];
-      if (name && TILES[name]) {
+      const ground = (dx, dy) => scene.terrain[(x + dx) + ',' + (y + dy)];
+      const sheet = name && sheetPicture(groundOps(name, {
+        up: ground(0, -1), down: ground(0, 1), left: ground(-1, 0), right: ground(1, 0),
+        upLeft: ground(-1, -1), upRight: ground(1, -1), downLeft: ground(-1, 1), downRight: ground(1, 1),
+      }, cellHash(scene.id, x, y)), time);
+      if (sheet) context.drawImage(sheet, sx, sy);
+      else if (name && TILES[name]) {
         context.drawImage(tileImage(name, variantOf(TILES[name], scene.id, x, y)), sx, sy);
         // The edges with the grounds around (grass spilling over, the water's shore).
         const sides = {
@@ -122,7 +135,7 @@ export function draw(context, world, project, options = {}) {
   standing.sort((a, b) => a.ground - b.ground || a.order - b.order);
   const pieceAt = (x, y) => (dx, dy) => scene.buildings[(x + dx) + ',' + (y + dy)];
   for (const thing of standing) {
-    if (thing.player) { drawPlayer(context, world.player, me, camera); continue; }
+    if (thing.player) { drawPlayer(context, world.player, me, camera, time); continue; }
     const sx = thing.x * TILE - camera.x;
     const sy = thing.y * TILE - camera.y;
     if (!PIECES[thing.name]) {
@@ -131,7 +144,9 @@ export function draw(context, world, project, options = {}) {
       continue;
     }
     const look = pieceLook(scene.id, thing.x, thing.y, thing.name, pieceAt(thing.x, thing.y));
-    const image = picture('piece|' + look.key, look.art, PIECE_PALETTE);
+    // Each one a little out of step (from its cell), so trees don't all sway together.
+    const own = time + (cellHash(scene.id, thing.x, thing.y) % 16) / 16;
+    const image = sheetPicture(pieceOps(thing.name, look.around, look.variant), own) ?? picture('piece|' + look.key, look.art, PIECE_PALETTE);
     context.drawImage(image, sx + (TILE - image.width) / 2, sy + TILE - image.height);
   }
 
@@ -172,10 +187,16 @@ function cameraAxis(center, view, size) {
   return Math.round(Math.min(Math.max(center - view / 2, 0), size - view));
 }
 
-// The player: a placeholder until there is art.
-function drawPlayer(context, player, me, camera) {
+// The player: the hero of the sheets (art.js), feet on its cell; without them, a
+// placeholder.
+function drawPlayer(context, player, me, camera, time) {
   const px = Math.round(me.x) - camera.x;
   const py = Math.round(me.y) - camera.y;
+  const hero = sheetPicture(heroOps(player, WALK_STEPS), time);
+  if (hero) {
+    context.drawImage(hero, px + (TILE - hero.width) / 2, py + TILE - hero.height);
+    return;
+  }
   context.fillStyle = COLORS.player;
   context.fillRect(px + 2, py + 1, TILE - 4, TILE - 2);
   context.fillStyle = COLORS.eye;

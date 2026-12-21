@@ -25,10 +25,10 @@
 // A first, provisional editor: its design is still to be agreed with the user.
 
 import { TILE, bounds, BLOCKADES } from './project.js';
-import { TILES, PALETTE } from './tiles.js';
+import { TILES } from './tiles.js';
 import { PIECES } from './pieces.js';
 import { paint, erase, fill, line, block, fillBlock, place, unplace, fillPieces } from './edit.js';
-import { draw, pieceImage, drawMark } from './render.js';
+import { draw, pieceImage, groundImage, drawMark } from './render.js';
 import { createDropdown } from './dropdown.js';
 
 const REPEAT_DELAY = 250;   // ms before a held direction repeats...
@@ -235,10 +235,10 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   function texts() {
     sceneMenu.set(project.scenes.map((scene) => ({ value: scene.id, label: scene.name })), sceneId);
     partMenu.set(PARTS.map((name) => ({ value: name, label: t(name), disabled: !WORKING.has(name) })), part);
-    groundMenu.set(Object.entries(TILES).map(([name, { label, variants }]) => ({
+    groundMenu.set(Object.entries(TILES).map(([name, { label }]) => ({
       value: name,
       label: label[Handheld.language] || label.en,
-      swatch: (c) => paintSwatch(c, variants[0].art),
+      swatch: (c) => c.getContext('2d').drawImage(groundImage(name), 0, 0),
     })), tile);
     blockMenu.set(Object.keys(BLOCKADES).map((kind) => ({
       value: kind,
@@ -605,15 +605,6 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     },
     render,
   };
-}
-
-function paintSwatch(canvas, art) {
-  const context = canvas.getContext('2d');
-  art.forEach((row, y) => [...row].forEach((pixel, x) => {
-    if (!PALETTE[pixel]) return;
-    context.fillStyle = PALETTE[pixel];
-    context.fillRect(x, y, 1, 1);
-  }));
 }
 
 // A piece's swatch: its picture alone, pixel for pixel; a tall one (a tree, a lamp) shows
