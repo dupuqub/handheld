@@ -3,14 +3,14 @@
 The Poketo is the engine. A cartridge is **data**: `games/<id>/project.json` holds
 what was built (scenes, terrain, things, logic), and the engine knows how to run all of
 it. The goal is a digital Lego: games like Zelda, Pokémon or Stardew Valley on the phone,
-and at any time **Dev Mode** (SYSTEM → Dev Mode, not built yet) pauses the game and lets
+and at any time **Dev Mode** (SYSTEM → Dev Mode) pauses the game and lets
 anyone edit everything with the controller, mouse or touch, as if the developer were
 playing.
 
 This folder holds the **pre-slice** (the clock, the rules, the drawing, the project file
-and the save, with one world to walk in: `games/adventure/`) and a **first, provisional
-Dev Mode** that only puts and takes off grass. The real editor is still to be designed
-with the user.
+and the save, with one world to walk in: `games/adventure/`) and a **first Dev Mode**
+that paints terrain and blockade on scenes with no size. Its layout was approved by the
+user (2026-12-21); what each part of the game gets next is still to be designed with them.
 
 ## Decisions (from the user, 2026-12-20)
 
@@ -45,12 +45,13 @@ with the user.
 | `index.html`, `main.js` | The engine's page. The console opens it as `engine/?project=games/<id>/` in the cartridge iframe, so pause, input, language and exit work as for any cartridge (`sdk/handheld.js`). Loads the project and the save, runs the loop. |
 | `loop.js` | The clock: 30 steps a second, at most one per frame, slow motion on slow machines, no catch-up burst after a pause. |
 | `sim.js` | The rules: `step(world, project, input)`. No DOM, no time, no randomness without a seed. |
-| `render.js` | Paints the world. Reads, never writes. |
-| `project.js` | Reads `project.json` (format, scenes, layers, start). Constants: `TILE`, `VIEW`. |
+| `render.js` | Paints the world. Reads, never writes. The game's camera stops at the painted box. |
+| `project.js` | Reads `project.json` (format, scenes, layers, start) and upgrades older formats. `bounds()` of a scene, `BLOCKADES`. Constants: `TILE`, `VIEW`. |
 | `save.js` | `makeSave` / `applySave`: a save by ids, tolerant of a project that changed. |
-| `tiles.js` | The terrain tiles as pixel art in code (one letter per pixel, a palette), with weighted variants picked per cell from a hash (stable across loads): grass, dirt, water. None blocks the way yet. |
-| `edit.js` | What Dev Mode does to a project: `paint`, `erase`. Pure. |
-| `editor.js` | Dev Mode's page side: the header, the cursor, mouse, touch and console buttons. Provisional. |
+| `tiles.js` | The terrain tiles as pixel art in code (one letter per pixel, a palette), with weighted variants picked per cell from a hash (stable across loads): grass, dirt, water. Tiles never block: the blockade layer does. |
+| `edit.js` | What Dev Mode does to a project: `paint`, `erase`, `fill`, `block`, `fillBlock`, `line`. Pure. |
+| `editor.js` | Dev Mode's page side: header, footer, zoom tabs, our pointer (mouse and right stick), the cell cursor, mouse, touch and console buttons. |
+| `dropdown.js` | Our drop-down (the native one was ugly and unreadable on the phone). |
 | `tests/run.mjs` | `node engine/tests/run.mjs`. No dependencies. |
 
 A data cartridge is listed in `games/list.json` like any other, with `"engine": 1` in its
@@ -184,9 +185,9 @@ hides:
 
 - **Pre-slice (done):** loop, step phases, project format, save by ids, an empty
   Adventure with 3 scenes, walking on the grid, tests.
-- **Slice 1 (a provisional first cut is in):** SYSTEM → Dev Mode: the game pauses, a header
-  drops with the scenes drop-down; paint terrain with a tile palette (click to place,
-  right click to remove; touch and gamepad, with the right stick as a mouse); leave Dev
+- **Slice 1 (in):** SYSTEM → Dev Mode: the game pauses; header (scene | part), footer
+  (material | A pencil, B eraser, D bucket), zoom tabs; terrain and blockade; scenes with
+  no size; mouse, touch, buttons, and the right stick as a mouse; leave with SYSTEM → Play
   Mode and keep playing. The user has their own plan for the editor: agree on it before
   growing this one.
 - Then, each to be discussed with the user first: autotile recipes and variants,

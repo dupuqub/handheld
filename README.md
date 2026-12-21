@@ -22,8 +22,8 @@ Settings are saved in the browser (localStorage).
   screen switch the style (joystick or pad).
 - **Controls**: analog (follows the thumb, also gives up/down/left/right),
   A B C D, the two triangle buttons L and R (bottom corners on the vertical model,
-  top corners on the horizontal), PAUSE, SYSTEM. Keyboard: arrows = analog;
-  A B C D L R = the buttons with those letters; Enter = SYSTEM; Shift = PAUSE.
+  top corners on the horizontal), PAUSE, SYSTEM. Keyboard (remappable): WASD = analog;
+  K L I J = A B C D; left / right Shift = L / R; Space = PAUSE; Enter = SYSTEM.
 
 ## Files
 

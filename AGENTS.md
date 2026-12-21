@@ -72,14 +72,19 @@ at phone sizes.
   iframe (`cartridge.load`), with no reload. It runs in an iframe on the screen and talks to the console only through
   messages; `sdk/handheld.js` wraps them for the game.
 - On a game's page L and R go to the previous / next cartridge of the Library (wrapping).
-  `"wip": true` in info.json lists a cartridge that can't be played yet (padlock, locked
-  Play button, no index.html needed): `games/adventure/` is one, a placeholder for the
-  first game on the Poketo engine (to come: cartridges become data the console runs and
-  edits in Dev Mode).
+  `"wip": true` in info.json marks a cartridge as unfinished; it is locked (padlock, no Play)
+  only when it is a page cartridge. `"engine": 1` makes it a data cartridge: the console
+  runs `engine/?project=games/<id>/` instead of a page. `games/adventure/` is that: the
+  test bed for the engine and Dev Mode, not the first real game (still to be discussed).
 - Console → cartridge: `{type:'press'|'release', button}`, `{type:'analog', x, y}`,
-  `{type:'pause'}`, `{type:'resume'}`, `{type:'theme', colors}`, `{type:'language', language}`.
+  `{type:'aim', x, y, click}` (gamepad right stick and R3), `{type:'pause'}`, `{type:'resume'}`,
+  `{type:'theme', colors}`, `{type:'language', language}`, `{type:'dev', on}` (SYSTEM → Dev
+  Mode / Play Mode picked), `{type:'hint', button}` (a hint was tapped).
   Cartridge → console: `{type:'ready'}`, `{type:'exit'}` (back to the Library), `{type:'key', key, down}` (keys typed while the
-  cartridge has focus; the console owns all input).
+  cartridge has focus; the console owns all input), `{type:'dev-mode', on}` (offer Dev Mode
+  in the SYSTEM menu), `{type:'hints', items}` and `{type:'badges', items}` (the console
+  draws the real buttons: a hint bar at the bottom, or single buttons where the game says).
+  `sdk/handheld.js` documents each one at its top.
 - Boot screen (`js/splash.js`): on every start the logo fades in and out on the screen
   for 3 s (fade kept even with reduced motion; it starts after the first paint). The cartridge loads behind it and gets `pause` on ready, then `resume` when
   it ends; input is off meanwhile. With no cartridge, the system menu opens when it ends.
@@ -105,7 +110,8 @@ option for tiny phones may come one day; not now.
 
 ## Engine
 The Poketo is becoming the engine: cartridges become data (`games/<id>/project.json`) that
-`engine/` runs at 30 steps a second, and Dev Mode (SYSTEM → Dev Mode; a provisional terrain editor so far) edits them while playing.
+`engine/` runs at 30 steps a second, and Dev Mode (SYSTEM → Dev Mode) edits them while
+playing: terrain and blockade so far, on scenes with no size (project format 2).
 **Read [engine/README.md](engine/README.md) first**: the decisions, the step order, the file
 formats, the rules for agents and the roadmap. `games/adventure/` is the first data
 cartridge (`"engine": 1` in its info.json). Tests: `node engine/tests/run.mjs`.
@@ -124,8 +130,11 @@ cartridge (`"engine": 1` in its info.json). Tests: `node engine/tests/run.mjs`.
 ## Input
 - Touch: every finger on its own; a finger can roll from one button onto the next; the
   analog keeps following its finger outside the stick. Hit areas are bigger than the caps.
-- Keyboard: arrows = analog; A B C D L R = the buttons with those letters (so nothing
-  depends on the face-button arrangement); Enter = SYSTEM; Shift = PAUSE.
+- Keyboard (defaults, remappable in SYSTEM → Settings → Keyboard, saved in
+  `poketo-controls-v1`): WASD = analog; K L I J = A B C D; left / right Shift = L / R;
+  Space = PAUSE; Enter = SYSTEM.
+- Gamepad: the left stick and D-pad are the analog; the right stick and R3 are sent as
+  `aim` (Dev Mode uses it as a mouse).
 - Analog: touch, keys, gamepad stick and D-pad all go through `shapeAnalog` (input.js),
   so games see the same values on every platform: round dead zone 0.2 (rescaled, no
   jump), full tilt from 0.95, length capped at 1 (diagonals never faster), steps of 0.01.
@@ -139,7 +148,10 @@ cartridge (`"engine": 1` in its info.json). Tests: `node engine/tests/run.mjs`.
   the cartridge keeps running; the analog moves and springs back; buttons press; holding
   the plastic opens customization; colours and style stay after a reload.
 - Engine: `node engine/tests/run.mjs` must pass; Library → Adventure → Play walks the
-  yellow square on the grid at 30 steps a second (the top line shows the rate).
+  yellow square on the grass at 30 steps a second (the top line shows the rate); SYSTEM →
+  Dev Mode edits it.
+- The service worker and the browser's module cache can serve old files while testing:
+  unregister the worker and clear caches, or serve on a new port.
 
 ## Working with the user
 - Talks by voice (Portuguese), often while doing something else (often gaming). Keep
@@ -151,7 +163,8 @@ cartridge (`"engine": 1` in its info.json). Tests: `node engine/tests/run.mjs`.
 - Test every change in a browser at phone sizes before pushing.
 - Commit with a clear message and push to `main`; Pages redeploys in 1–2 minutes.
 
-## Status / handoff (2026-12-20)
-Read [HANDOFF.md](HANDOFF.md) before starting a cartridge. Production art and logo are installed.
+## Status / handoff (2026-12-21)
+Read [HANDOFF.md](HANDOFF.md) first: where the work stands, what was decided, the open
+questions and what was not verified. Production art and logo are installed.
 The console boots into the system menu; no cartridge loads by itself. Check the live button map before writing prompts.
 The checked-in layers have manual corrections after import. Preserve them when adding games.
