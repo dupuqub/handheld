@@ -25,6 +25,15 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
 - Biblioteca: L/R (ou o analógico para os lados) trocam de cartucho; cartucho `wip` com cadeado quando não é da engine.
 - Engine (pré-fatia): loop de 30 steps, fases do step, formato de projeto e de save, testes.
 - Grama, terra e água em pixel art escrita em código (engine/tiles.js), com variantes.
+- **Construções** (21/12, formato 3): kit tipo Lego em engine/pieces.js, peças de uma célula
+  que se juntam sozinhas (parede, janela, porta, telhado vermelho e azul, cerca) e prontas
+  (árvore, pinheiro, arbusto, poste, caixote). Mesmo contorno escuro e luz de cima à esquerda
+  em todas (pedido do usuário: "cuidado nos contornos do traço pra ter um certo padrão").
+  Colocar uma peça bloqueia ou libera a célula (porta não bloqueia); o bloqueio continua
+  editável. Chão novo: pedra, e bordas entre chãos (grama sobre os outros, margem na água,
+  cantos redondos). A cena Início do Adventure virou uma cidadezinha (praça, 3 casas, lago,
+  horta cercada, floresta no topo). `revision` no project.json: cópia editada de revisão
+  antiga dá lugar ao arquivo novo e fica guardada à parte.
 - UI da tela toda proporcional (sem mínimos nem máximos; regra em AGENTS.md).
 - Logo: placa horizontal igual à vertical e ajuste óptico (tools/match_h_logo_plate.py, aprovado).
 - Logo e placa 30% menores nos dois corpos (tools/shrink_logo_plate.py, 21/12/2026).

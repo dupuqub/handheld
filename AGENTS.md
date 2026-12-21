@@ -133,7 +133,9 @@ option for tiny phones may come one day; not now.
 ## Engine
 The Poketo is becoming the engine: cartridges become data (`games/<id>/project.json`) that
 `engine/` runs at 30 steps a second, and Dev Mode (SYSTEM → Dev Mode) edits them while
-playing: terrain and blockade so far, on scenes with no size (project format 2).
+playing: terrain, blockade and buildings (a kit of pieces that join) so far, on scenes
+with no size (project format 3). When a cartridge's own project.json changes for real,
+raise its `revision`, or players with an edited copy won't see it.
 **Read [engine/README.md](engine/README.md) first**: the decisions, the step order, the file
 formats, the rules for agents and the roadmap. `games/adventure/` is the first data
 cartridge (`"engine": 1` in its info.json). Tests: `node engine/tests/run.mjs`.

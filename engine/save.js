@@ -41,11 +41,12 @@ export function applySave(world, project, save) {
   return ignored;
 }
 
-// Every id of a thing in the project (buildings, actors, logic of every scene).
+// Every id of a thing in the project (actors and logic of every scene; building pieces
+// are cells, with no ids).
 export function thingIds(project) {
   const ids = new Set();
   for (const scene of project.scenes) {
-    for (const layer of [scene.buildings, scene.actors, scene.logic]) {
+    for (const layer of [scene.actors, scene.logic]) {
       for (const thing of layer) if (thing && thing.id) ids.add(String(thing.id));
     }
   }

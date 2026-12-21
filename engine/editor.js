@@ -26,14 +26,15 @@
 
 import { TILE, bounds } from './project.js';
 import { TILES, PALETTE } from './tiles.js';
-import { paint, erase, fill, line, block, fillBlock } from './edit.js';
-import { draw } from './render.js';
+import { PIECES } from './pieces.js';
+import { paint, erase, fill, line, block, fillBlock, place, unplace, fillPieces } from './edit.js';
+import { draw, pieceImage } from './render.js';
 import { createDropdown } from './dropdown.js';
 
 const REPEAT_DELAY = 250;   // ms before a held direction repeats...
 const REPEAT_EVERY = 90;    // ...and between repeats
 const PARTS = ['background', 'terrain', 'blockade', 'buildings', 'actors', 'logic'];
-const WORKING = new Set(['terrain', 'blockade']);   // the parts that can be edited yet
+const WORKING = new Set(['terrain', 'blockade', 'buildings']);   // the parts that can be edited yet
 // Zoom (L out, R in; the mouse wheel): how many screens of the game fit on the screen.
 // The canvas just gets more (or fewer) pixels; the CSS keeps it the screen's size.
 const ZOOMS = [0.5, 1, 2, 4];
@@ -51,13 +52,13 @@ const ICONS = {
 export function createEditor({ canvas, context, world, project, Handheld, onChange, resizeView }) {
   const t = Handheld.texts({
     pt: {
-      scene: 'Cena', part: 'Parte', ground: 'Chão',
+      scene: 'Cena', part: 'Parte', ground: 'Chão', piece: 'Peça',
       background: 'Fundo', terrain: 'Terreno', blockade: 'Bloqueio', buildings: 'Construções', actors: 'Atores', logic: 'Lógica',
       paint: 'Pintar', erase: 'Apagar', fill: 'Balde', open: 'Abrir', choose: 'Escolher', close: 'Fechar',
       blocked: 'Bloqueado', block: 'Bloquear', free: 'Liberar', zoom: 'Zoom',
     },
     en: {
-      scene: 'Scene', part: 'Part', ground: 'Ground',
+      scene: 'Scene', part: 'Part', ground: 'Ground', piece: 'Piece',
       background: 'Background', terrain: 'Terrain', blockade: 'Blockade', buildings: 'Buildings', actors: 'Actors', logic: 'Logic',
       paint: 'Paint', erase: 'Erase', fill: 'Bucket', open: 'Open', choose: 'Choose', close: 'Close',
       blocked: 'Blocked', block: 'Block', free: 'Free', zoom: 'Zoom',
@@ -69,6 +70,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   let cursor = { x: 0, y: 0 };
   let camera = { x: 0, y: 0 };
   let tile = 'grass';
+  let piece = 'wall';        // the building piece placed by the pencil
   let tool = 'brush';        // mouse and touch: 'brush', 'eraser' or 'bucket' (buttons pick directly)
   let using = matchMedia('(any-pointer: coarse)').matches ? 'touch' : 'mouse';   // 'pad', 'mouse' or 'touch'
   let stroke = null;         // the mouse or finger painting now: { id, tool, last }
@@ -114,8 +116,10 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   const groundMenu = createDropdown({ className: 'ground', label: () => t('ground'), onToggle: () => hints(), onPick: (name) => { tile = name; if (tool === 'eraser') tool = 'brush'; texts(); render(); } });
   // Blockade has one material for now (later maybe: swim only, a ledge you jump down).
   const blockMenu = createDropdown({ className: 'ground', label: () => t('blockade'), onToggle: () => hints(), onPick: () => {} });
+  // Buildings: the kit's pieces (pieces.js), each with its picture.
+  const pieceMenu = createDropdown({ className: 'ground', label: () => t('piece'), onToggle: () => hints(), onPick: (name) => { piece = name; if (tool === 'eraser') tool = 'brush'; texts(); render(); } });
   top.append(sceneMenu.root, partMenu.root);
-  groundTab.append(groundMenu.root, blockMenu.root);
+  groundTab.append(groundMenu.root, blockMenu.root, pieceMenu.root);
   // The tools: a light face each, room for its button (the console draws it) and an icon.
   const toolFaces = Object.entries(TOOL_OF).map(([button, name]) => {
     const face = document.createElement('button');
@@ -223,7 +227,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   });
 
   // The drop-downs: one open list at a time; console buttons choose in it (up, down, A, B).
-  const menus = [sceneMenu, partMenu, groundMenu, blockMenu];
+  const menus = [sceneMenu, partMenu, groundMenu, blockMenu, pieceMenu];
   const openMenu = () => menus.find((menu) => menu.isOpen) ?? null;
 
   function texts() {
@@ -235,8 +239,14 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
       swatch: (c) => paintSwatch(c, variants[0].art),
     })), tile);
     blockMenu.set([{ value: 'block', label: t('blocked'), swatch: paintCross }], 'block');
+    pieceMenu.set(Object.entries(PIECES).map(([name, { label }]) => ({
+      value: name,
+      label: label[Handheld.language] || label.en,
+      swatch: (c) => paintPiece(c, name),
+    })), piece);
     groundMenu.root.hidden = part !== 'terrain';
     blockMenu.root.hidden = part !== 'blockade';
+    pieceMenu.root.hidden = part !== 'buildings';
     hints();
   }
   Handheld.on('language', texts);
@@ -374,6 +384,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     const s = scene();
     let changed;
     if (part === 'blockade') changed = using === 'eraser' ? block(s, x, y, null) : using === 'bucket' ? fillBlock(s, x, y) > 0 : block(s, x, y);
+    else if (part === 'buildings') changed = using === 'eraser' ? unplace(s, x, y) : using === 'bucket' ? fillPieces(s, x, y, piece) > 0 : place(s, x, y, piece);
     else changed = using === 'eraser' ? erase(s, x, y) : using === 'bucket' ? fill(s, x, y, tile) > 0 : paint(s, x, y, tile);
     if (changed) onChange();
     return changed;
@@ -609,4 +620,13 @@ function paintSwatch(canvas, art) {
     context.fillStyle = PALETTE[pixel];
     context.fillRect(x, y, 1, 1);
   }));
+}
+
+// A piece's swatch: its picture alone, pixel for pixel; a tall one (a tree, a lamp) shows
+// its top, the part that tells it apart.
+function paintPiece(canvas, name) {
+  const image = pieceImage(name);
+  const context = canvas.getContext('2d');
+  context.imageSmoothingEnabled = false;
+  context.drawImage(image, 0, 0, image.width, Math.min(16, image.height), (16 - image.width) / 2, 0, image.width, Math.min(16, image.height));
 }

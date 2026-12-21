@@ -22,15 +22,31 @@ if (!/^games\/[\w-]+\/$/.test(path)) fail('No project.');
 const saveKey = 'poketo-save-v1:' + path;
 const copyKey = 'poketo-project-v1:' + path;   // the player's edited copy of the project
 
+// The player's copy wins, unless the cartridge's own file is a newer revision (a new
+// town...): then the file is played, and the old copy and its save are kept aside under
+// '...-r<revision>' keys (nothing is deleted). Offline, the copy plays.
 let project = readCopy();
-if (!project) {
-  try {
-    const response = await fetch('../' + path + 'project.json', { cache: 'no-cache' });
-    if (!response.ok) throw new Error('project.json: ' + response.status);
-    project = readProject(await response.json());
-  } catch (error) {
-    fail(String(error.message || error));
+let cartridge = null;
+try {
+  const response = await fetch('../' + path + 'project.json', { cache: 'no-cache' });
+  if (!response.ok) throw new Error('project.json: ' + response.status);
+  cartridge = readProject(await response.json());
+} catch (error) {
+  if (!project) fail(String(error.message || error));
+}
+if (cartridge && (!project || project.revision < cartridge.revision)) {
+  if (project) {
+    const aside = (key) => {
+      try {
+        const value = localStorage.getItem(key);
+        if (value !== null) localStorage.setItem(key + '-r' + project.revision, value);
+        localStorage.removeItem(key);
+      } catch { /* storage off: the new file still plays */ }
+    };
+    aside(copyKey);
+    aside(saveKey);
   }
+  project = cartridge;
 }
 
 const world = createWorld(project);

@@ -2,6 +2,7 @@
 // and says whether anything changed; saving and drawing are the page's job.
 
 import { TILES } from './tiles.js';
+import { PIECES } from './pieces.js';
 import { bounds } from './project.js';
 
 export function cellKey(x, y) {
@@ -100,6 +101,48 @@ export function fillBlock(scene, x, y, kind = 'block') {
     const k = cellKey(cx, cy);
     if (!inBox(box, cx, cy) || scene.terrain[k] !== ground || (scene.blockade[k] ?? null) !== was) continue;
     block(scene, cx, cy, kind);
+    changed += 1;
+    todo.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
+  }
+  return changed;
+}
+
+// Buildings: puts a piece on a cell (pieces.js). The cell is blocked or freed as the piece
+// says (a wall blocks, a door doesn't); the blockade can be changed by hand afterwards.
+// Returns true if anything changed.
+export function place(scene, x, y, piece) {
+  if (!inside(scene, x, y) || !PIECES[piece]) return false;
+  const key = cellKey(x, y);
+  const was = scene.buildings[key];
+  scene.buildings[key] = piece;
+  const blocked = block(scene, x, y, PIECES[piece].blocks ? 'block' : null);
+  return was !== piece || blocked;
+}
+
+// Takes the piece off a cell, and the blockade it brought. Returns true if it changed.
+export function unplace(scene, x, y) {
+  const key = cellKey(x, y);
+  if (!inside(scene, x, y) || !(key in scene.buildings)) return false;
+  const piece = PIECES[scene.buildings[key]];
+  delete scene.buildings[key];
+  if (piece?.blocks) block(scene, x, y, null);
+  return true;
+}
+
+// Buildings bucket: turns the piece on the cell, and every piece joined to it that is the
+// same, into `piece` (a red roof becomes blue in one tap). On an empty cell it only places
+// one: an empty region would fill the whole scene. Returns how many changed.
+export function fillPieces(scene, x, y, piece) {
+  if (!inside(scene, x, y) || !PIECES[piece]) return 0;
+  const from = scene.buildings[cellKey(x, y)];
+  if (from === piece) return 0;
+  if (!from) return place(scene, x, y, piece) ? 1 : 0;
+  const todo = [[x, y]];
+  let changed = 0;
+  while (todo.length) {
+    const [cx, cy] = todo.pop();
+    if (scene.buildings[cellKey(cx, cy)] !== from) continue;
+    place(scene, cx, cy, piece);
     changed += 1;
     todo.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
   }

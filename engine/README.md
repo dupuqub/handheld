@@ -45,11 +45,12 @@ user (2026-12-21); what each part of the game gets next is still to be designed 
 | `index.html`, `main.js` | The engine's page. The console opens it as `engine/?project=games/<id>/` in the cartridge iframe, so pause, input, language and exit work as for any cartridge (`sdk/handheld.js`). Loads the project and the save, runs the loop. |
 | `loop.js` | The clock: 30 steps a second, at most one per frame, slow motion on slow machines, no catch-up burst after a pause. |
 | `sim.js` | The rules: `step(world, project, input)`. No DOM, no time, no randomness without a seed. |
-| `render.js` | Paints the world. Reads, never writes. The game's camera stops at the painted box. |
-| `project.js` | Reads `project.json` (format, scenes, layers, start) and upgrades older formats. `bounds()` of a scene, `BLOCKADES`. Constants: `TILE`, `VIEW`. |
+| `render.js` | Paints the world. Reads, never writes. The ground, its edges (grass spilling over, shores, round corners), then everything that stands sorted by row. The game's camera stops at the painted box. |
+| `project.js` | Reads `project.json` (format, revision, scenes, layers, start) and upgrades older formats. `bounds()` of a scene, `BLOCKADES`. Constants: `TILE`, `VIEW`. |
 | `save.js` | `makeSave` / `applySave`: a save by ids, tolerant of a project that changed. |
-| `tiles.js` | The terrain tiles as pixel art in code (one letter per pixel, a palette), with weighted variants picked per cell from a hash (stable across loads): grass, dirt, water. Tiles never block: the blockade layer does. |
-| `edit.js` | What Dev Mode does to a project: `paint`, `erase`, `fill`, `block`, `fillBlock`, `line`. Pure. |
+| `tiles.js` | The terrain tiles as pixel art in code (one letter per pixel, a palette), with weighted variants picked per cell from a hash (stable across loads): grass, dirt, stone, water. `edgeArt()`: the edges drawn over a cell from its neighbours. Tiles never block: the blockade layer does. |
+| `pieces.js` | The building kit, like Lego: one-cell pieces in pixel art in code that join their neighbours by themselves (wall, window, door, red and blue roofs, fence) and ready ones (tree, pine, bush, lamp, crate). One outline colour and light from the top left for all. Each says if it `blocks`. |
+| `edit.js` | What Dev Mode does to a project: `paint`, `erase`, `fill`, `block`, `fillBlock`, `line`, `place`, `unplace`, `fillPieces`. Pure. |
 | `editor.js` | Dev Mode's page side: header, footer, zoom tabs, our pointer (mouse and right stick), the cell cursor, mouse, touch and console buttons. |
 | `dropdown.js` | Our drop-down (the native one was ugly and unreadable on the phone). |
 | `tests/run.mjs` | `node engine/tests/run.mjs`. No dependencies. |
@@ -75,15 +76,16 @@ the console's menu, Dev Mode and a hidden page stop the steps; the picture stays
 
 ```json
 {
-  "format": 2,
+  "format": 3,
+  "revision": 1,
   "title": "Adventure",
   "orientation": "any",
-  "start": { "scene": "inicio", "x": 10, "y": 12 },
+  "start": { "scene": "inicio", "x": 14, "y": 12 },
   "scenes": [
     {
       "id": "inicio", "name": "Início",
       "background": [], "terrain": { "0,0": "grass", "1,0": "water" },
-      "blockade": { "1,0": "block" }, "buildings": [], "actors": [], "logic": []
+      "blockade": { "1,0": "block" }, "buildings": { "2,3": "wall", "2,2": "roof-red" }, "actors": [], "logic": []
     }
   ]
 }
@@ -91,6 +93,9 @@ the console's menu, Dev Mode and a hidden page stop the steps; the picture stays
 
 - `format`: the version of this shape. A newer engine reads every older format
   (`upgrade()` in `project.js`); an older engine refuses a newer file.
+- `revision`: goes up when the cartridge's own file changes for real (a new town). A
+  player's edited copy (in their storage) made from an older revision gives way to the
+  file; that copy and its save are kept aside under `...-r<revision>` keys, not deleted.
 - Positions are in cells, "x,y" keys. A missing layer is empty.
 - **A scene has no size** (format 2): it is what is painted, as far as it goes, and it
   grows as it is built (negative cells too). Its bounds are the painted cells' box
@@ -100,12 +105,16 @@ the console's menu, Dev Mode and a hidden page stop the steps; the picture stays
   were walkable) and drops the size.
 - `blockade`: "x,y" → its kind. One kind for now (`"block"`, `BLOCKADES` in
   `project.js`); others may come (swim only, a ledge you only jump down...).
+- `buildings` (format 3): "x,y" → a piece of the kit (`pieces.js`). Format 2 had a list
+  that nothing could fill; it reads as empty. Placing a piece sets the cell's blockade as
+  the piece says (walls block, a door doesn't), and the blockade stays editable by hand.
+  A piece may be taller than its cell (a tree): its bottom sits on the cell's bottom.
 - The layers are listed in **building order**, the tabs of the editor: background
   (layers of colour, image or tiles, with parallax), terrain (tiles, autotile recipes,
-  variants), buildings (the house tool), actors (any thing; standing still or walking is
+  variants), buildings (the kit's pieces), actors (any thing; standing still or walking is
   only a matter of its behaviors), logic. **Drawing order is by depth**, not by layer:
   the ground first, then everything that stands, sorted by row, so you can walk behind
-  a tree or a house (which turns see-through).
+  a tree or a house (later, a house in front of the player may turn see-through).
 - Names are readable on purpose (`"grass"`, `"chest-12"`): the file is open data.
 
 ## Dev Mode (provisional)
@@ -116,9 +125,10 @@ stop. The layout follows one idea: **the header is what is being edited, the foo
 how**.
 
 - header: the scene | the part of the game (background, terrain, blockade, buildings,
-  actors, logic: terrain and blockade work yet, the others are greyed out), half and half.
+  actors, logic: terrain, blockade and buildings work yet, the others are greyed out), half and half.
 - footer, one row: the part's material (terrain: the ground; blockade: "blocked", one
-  kind for now, more may come) | the tools, a light face each with its real button and an
+  kind for now, more may come; buildings: the piece, with its picture; the bucket turns a
+  joined group of one piece into another, a red roof into a blue one) | the tools, a light face each with its real button and an
   icon: **A pencil · B eraser · D bucket**.
 - zoom: tabs growing out of the footer in its corners (L with a magnifier −, a
   magnifier + with R); lying they hang from the header, where L and R are on the console.
@@ -187,7 +197,8 @@ hides:
 - Time is counted in steps, never in milliseconds, inside the game.
 - Add a test in `tests/run.mjs` for every rule you add.
 - Don't draw final game art before the game's contents are agreed with the user.
-  The yellow square is a placeholder.
+  The yellow square is a placeholder. The ground and the building kit were asked for by
+  the user (2026-12-21): keep their style (one outline colour, light from the top left).
 
 ## Roadmap
 
@@ -198,8 +209,10 @@ hides:
   no size; mouse, touch, buttons, and the right stick as a mouse; leave with SYSTEM → Play
   Mode and keep playing. The user has their own plan for the editor: agree on it before
   growing this one.
+- **Slice 2 (in):** the buildings layer (a Lego-like kit of pieces that join), stone
+  ground, edges between grounds, and a small town in Adventure's first scene.
 - Then, each to be discussed with the user first: autotile recipes and variants,
-  background layers, the house tool, actors and a catalog of behaviors, logic (keys,
+  background layers, more pieces (and a see-through house), actors and a catalog of behaviors, logic (keys,
   doors, triggers), the sprite maker, restoring the original copy, exporting a project.
 
 ## Open questions

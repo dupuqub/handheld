@@ -2,11 +2,12 @@
 // The canvas is the internal screen (project.js VIEW), scaled up by CSS with crisp
 // pixels. Draw order is by depth, not by layer: ground first (background, terrain),
 // then everything that stands (buildings, actors, the player) sorted by its row, so
-// the one lower on the screen is in front. Only terrain and the player exist yet.
+// the one lower on the screen is in front: you walk behind a tree, in front of a wall.
 
 import { TILE, findScene, bounds } from './project.js';
 import { playerPixel } from './sim.js';
-import { TILES, PALETTE, variantOf } from './tiles.js';
+import { TILES, PALETTE, variantOf, edgeArt, cellHash } from './tiles.js';
+import { PIECES, PIECE_PALETTE, pieceLook } from './pieces.js';
 
 const COLORS = {
   outside: '#0e1b22',             // where nothing is painted
@@ -17,23 +18,29 @@ const COLORS = {
   text: '#fff5dd',
 };
 
-// Tile images, made once from the pixel art in tiles.js.
+// Pictures made once from the pixel art (tiles.js, pieces.js) and kept by key.
 const images = new Map();
-function tileImage(name, variant) {
-  const key = name + '#' + variant;
+function picture(key, art, palette) {
   if (!images.has(key)) {
-    const art = TILES[name].variants[variant].art;
+    const rows = art();
     const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = TILE;
+    canvas.width = rows[0].length;
+    canvas.height = rows.length;
     const context = canvas.getContext('2d');
-    art.forEach((row, y) => [...row].forEach((pixel, x) => {
-      if (!PALETTE[pixel]) return;
-      context.fillStyle = PALETTE[pixel];
+    rows.forEach((row, y) => [...row].forEach((pixel, x) => {
+      if (!palette[pixel]) return;
+      context.fillStyle = palette[pixel];
       context.fillRect(x, y, 1, 1);
     }));
     images.set(key, canvas);
   }
   return images.get(key);
+}
+const tileImage = (name, variant) => picture('tile|' + name + '#' + variant, () => TILES[name].variants[variant].art, PALETTE);
+// A piece alone (no neighbours), for the editor's list.
+export function pieceImage(name) {
+  const look = pieceLook('', 0, 0, name, () => undefined);
+  return picture('piece|' + look.key, look.art, PIECE_PALETTE);
 }
 
 // The camera that follows a point: centred on it, stopped at the edges of what is painted
@@ -72,15 +79,63 @@ export function draw(context, world, project, options = {}) {
       const sx = x * TILE - camera.x;
       const sy = y * TILE - camera.y;
       const name = scene.terrain[x + ',' + y];
-      if (name && TILES[name]) context.drawImage(tileImage(name, variantOf(TILES[name], scene.id, x, y)), sx, sy);
-      else if (name || options.grid) {
+      if (name && TILES[name]) {
+        context.drawImage(tileImage(name, variantOf(TILES[name], scene.id, x, y)), sx, sy);
+        // The edges with the grounds around (grass spilling over, the water's shore).
+        const sides = {
+          up: scene.terrain[x + ',' + (y - 1)], right: scene.terrain[(x + 1) + ',' + y],
+          down: scene.terrain[x + ',' + (y + 1)], left: scene.terrain[(x - 1) + ',' + y],
+        };
+        const edged = Object.values(sides).some((other) => other && other !== name && (other === 'grass' || name === 'water'));
+        if (edged) {
+          const seed = cellHash(scene.id, x, y) % 4;
+          const key = ['edge', name, sides.up, sides.right, sides.down, sides.left, seed].join('|');
+          context.drawImage(picture(key, () => edgeArt(name, sides, seed + 1), PALETTE), sx, sy);
+        }
+      } else if (name || options.grid) {
         context.fillStyle = name ? COLORS.missing : COLORS.cell[(x + y) % 2];
         context.fillRect(sx, sy, TILE, TILE);
       }
     }
   }
 
-  // Dev Mode, blockade: the terrain dimmed, a red cross on every blocked cell.
+  // Dev Mode: the grid's lines, faint.
+  if (options.grid) {
+    context.fillStyle = '#ffffff14';
+    for (let x = first.x; x <= last.x + 1; x++) context.fillRect(x * TILE - camera.x, first.y * TILE - camera.y, 1, (last.y - first.y + 1) * TILE);
+    for (let y = first.y; y <= last.y + 1; y++) context.fillRect(first.x * TILE - camera.x, y * TILE - camera.y, (last.x - first.x + 1) * TILE, 1);
+  }
+
+  // Standing things, sorted by where they touch the ground (their cell's bottom), so the
+  // lower one is in front. Pieces taller than a cell reach up into the cells above, so a
+  // few rows below the screen are looked at too.
+  const standing = [];
+  for (let y = first.y; y <= last.y + 2; y++) {
+    for (let x = first.x; x <= last.x; x++) {
+      const name = scene.buildings[x + ',' + y];
+      if (!name) continue;
+      standing.push({ ground: (y + 1) * TILE, order: 0, x, y, name });
+    }
+  }
+  const playerHere = world.player.scene === scene.id;
+  if (playerHere) standing.push({ ground: Math.round(me.y) + TILE, order: 1, player: true });
+  standing.sort((a, b) => a.ground - b.ground || a.order - b.order);
+  const pieceAt = (x, y) => (dx, dy) => scene.buildings[(x + dx) + ',' + (y + dy)];
+  for (const thing of standing) {
+    if (thing.player) { drawPlayer(context, world.player, me, camera); continue; }
+    const sx = thing.x * TILE - camera.x;
+    const sy = thing.y * TILE - camera.y;
+    if (!PIECES[thing.name]) {
+      context.fillStyle = COLORS.missing;
+      context.fillRect(sx + 4, sy + 4, TILE - 8, TILE - 8);
+      continue;
+    }
+    const look = pieceLook(scene.id, thing.x, thing.y, thing.name, pieceAt(thing.x, thing.y));
+    const image = picture('piece|' + look.key, look.art, PIECE_PALETTE);
+    context.drawImage(image, sx + (TILE - image.width) / 2, sy + TILE - image.height);
+  }
+
+  // Dev Mode, blockade: everything dimmed, a red cross on every blocked cell.
   if (options.blockade) {
     context.fillStyle = '#0e1b2299';
     context.fillRect((first.x * TILE) - camera.x, (first.y * TILE) - camera.y, (last.x - first.x + 1) * TILE, (last.y - first.y + 1) * TILE);
@@ -97,27 +152,6 @@ export function draw(context, world, project, options = {}) {
         context.moveTo(sx + 12, sy + 4); context.lineTo(sx + 4, sy + 12);
         context.stroke();
       }
-    }
-  }
-
-  // Dev Mode: the grid's lines, faint.
-  if (options.grid) {
-    context.fillStyle = '#ffffff14';
-    for (let x = first.x; x <= last.x + 1; x++) context.fillRect(x * TILE - camera.x, first.y * TILE - camera.y, 1, (last.y - first.y + 1) * TILE);
-    for (let y = first.y; y <= last.y + 1; y++) context.fillRect(first.x * TILE - camera.x, y * TILE - camera.y, (last.x - first.x + 1) * TILE, 1);
-  }
-
-  // Standing things, by row (only the player yet). A placeholder until there is art.
-  if (world.player.scene === scene.id) {
-    const px = Math.round(me.x) - camera.x;
-    const py = Math.round(me.y) - camera.y;
-    context.fillStyle = COLORS.player;
-    context.fillRect(px + 2, py + 1, TILE - 4, TILE - 2);
-    context.fillStyle = COLORS.eye;
-    const look = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[world.player.facing];
-    if (look[1] >= 0) {   // facing away: no eyes
-      context.fillRect(px + 5 + look[0] * 2, py + 6, 2, 3);
-      context.fillRect(px + 9 + look[0] * 2, py + 6, 2, 3);
     }
   }
 
@@ -144,4 +178,18 @@ export function draw(context, world, project, options = {}) {
 function cameraAxis(center, view, size) {
   if (size <= view) return Math.round((size - view) / 2);
   return Math.round(Math.min(Math.max(center - view / 2, 0), size - view));
+}
+
+// The player: a placeholder until there is art.
+function drawPlayer(context, player, me, camera) {
+  const px = Math.round(me.x) - camera.x;
+  const py = Math.round(me.y) - camera.y;
+  context.fillStyle = COLORS.player;
+  context.fillRect(px + 2, py + 1, TILE - 4, TILE - 2);
+  context.fillStyle = COLORS.eye;
+  const look = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[player.facing];
+  if (look[1] >= 0) {   // facing away: no eyes
+    context.fillRect(px + 5 + look[0] * 2, py + 6, 2, 3);
+    context.fillRect(px + 9 + look[0] * 2, py + 6, 2, 3);
+  }
 }

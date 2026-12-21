@@ -3,6 +3,7 @@
 // the order they are built (background, terrain, blockade, buildings, actors, logic). The engine
 // knows how to run all of it; the project only remembers what exists.
 // A scene has no size (format 2): it is what is painted, as far as it goes.
+// Buildings are pieces on cells, like terrain (format 3): "x,y" -> a piece (pieces.js).
 // Rules:
 // - `format` is the version of this shape. Every file carries it; a newer engine
 //   reads every older format (add a step to upgrade() when the shape changes).
@@ -10,7 +11,7 @@
 // - Missing layers are empty, so a file only needs what it uses.
 // - Plain JSON with readable names: meant to be read and edited by hand too.
 
-export const FORMAT = 2;
+export const FORMAT = 3;
 export const TILE = 16;   // pixels per grid cell
 // Internal screen in pixels: 11.25 × 15 cells standing, 15 × 11.25 lying, scaled 2×.
 export const VIEW = { standing: { width: 180, height: 240 }, lying: { width: 240, height: 180 } };
@@ -35,6 +36,14 @@ function upgrade(data) {
     }
     data.format = 2;
   }
+  if (data.format === 2) {
+    // 2 → 3: buildings become pieces on cells, like terrain ("x,y" -> piece). Format 2
+    // had a list that nothing could fill yet: it is dropped.
+    for (const scene of Array.isArray(data.scenes) ? data.scenes : []) {
+      if (Array.isArray(scene.buildings)) scene.buildings = {};
+    }
+    data.format = 3;
+  }
   return data;
 }
 
@@ -54,7 +63,10 @@ function scene(data, index) {
     // Where nobody may walk, whatever the art: "x,y" -> its kind (BLOCKADES). Its own
     // layer, so a wall can be invisible and a bridge can cross water.
     blockade: data.blockade && typeof data.blockade === 'object' ? data.blockade : {},
-    buildings: Array.isArray(data.buildings) ? data.buildings : [],
+    // The pieces that stand on the ground (walls, roofs, fences, trees...): "x,y" -> piece
+    // name (pieces.js). Placing one also blocks its cell or not (its own default), and the
+    // blockade can still be changed by hand.
+    buildings: data.buildings && typeof data.buildings === 'object' && !Array.isArray(data.buildings) ? data.buildings : {},
     actors: Array.isArray(data.actors) ? data.actors : [],
     logic: Array.isArray(data.logic) ? data.logic : [],
   };
@@ -76,6 +88,9 @@ export function readProject(data) {
   return {
     format: FORMAT,
     title: String(data.title || ''),
+    // Goes up when the cartridge's own file changes for real (a new town...): a player's
+    // edited copy made from an older revision gives way to it (main.js keeps it aside).
+    revision: Math.max(0, Math.floor(data.revision) || 0),
     orientation: ORIENTATIONS.includes(data.orientation) ? data.orientation : 'any',
     scenes,
     // Where a new game begins. The save, not the project, knows where the player is now.
