@@ -10,7 +10,8 @@
 // The drop-downs are our own (dropdown.js). Leaving is the console's: SYSTEM → Play Mode.
 // - console buttons: the analog or D-pad moves the cursor a cell at a time (held, it
 //   repeats); A paints, B erases (hold them while moving to keep going), D fills with the
-//   bucket; L / R zoom out / in; in an open list up / down choose, A picks, B closes;
+//   bucket; L / R zoom out / in, both held go back to the normal zoom and to the player;
+//   in an open list up / down choose, A picks, B closes;
 // - mouse: left button uses the tool picked in the footer (the pencil at first), right
 //   erases, the wheel zooms;
 // - the gamepad's right stick is a mouse too (Handheld.on('aim')): it moves the pointer,
@@ -33,6 +34,8 @@ const WORKING = new Set(['terrain', 'blockade']);   // the parts that can be edi
 // Zoom (L out, R in; the mouse wheel): how many screens of the game fit on the screen.
 // The canvas just gets more (or fewer) pixels; the CSS keeps it the screen's size.
 const ZOOMS = [0.5, 1, 2, 4];
+const HOME_HOLD = 400;      // ms holding L and R together: back to the normal zoom and to the player
+const REACH = 8;            // cells the cursor may go past what is painted (so nobody gets lost in the void)
 
 // The tools are buttons: A paints, B erases, D fills (the bucket).
 const TOOL_OF = { a: 'brush', b: 'eraser', d: 'bucket' };
@@ -68,6 +71,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   let stroke = null;         // the mouse or finger painting now: { id, tool, last }
   let held = null;           // the direction held on the console: { name, next }
   let zoom = 1;              // index in ZOOMS
+  let bothSince = null;      // when L and R began to be held together
 
   // The header.
   const header = document.createElement('header');
@@ -305,6 +309,13 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     clampEdit();
   }
 
+  // Back to the normal zoom, with the cursor on the player (in their scene).
+  function goHome() {
+    zoom = 1;
+    resizeView(ZOOMS[zoom]);
+    goToScene(world.player.scene, { x: world.player.x, y: world.player.y });
+  }
+
   // Zoom: the canvas gets more or fewer pixels; the cursor stays in the middle.
   function setZoom(next) {
     next = Math.min(ZOOMS.length - 1, Math.max(0, next));
@@ -347,8 +358,22 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
       y: Math.floor(((e.clientY - top) / scale + camera.y) / TILE),
     };
   }
+  // How far the cursor may go: what is painted (or the player's cell, if nothing is),
+  // widened by REACH. Painting near the edge widens it, so a scene can still grow anywhere.
+  function reach() {
+    const s = scene();
+    const me = world.player.scene === sceneId ? world.player : cursor;
+    const box = bounds(s) ?? { left: me.x, top: me.y, right: me.x, bottom: me.y };
+    return { left: box.left - REACH, top: box.top - REACH, right: box.right + REACH, bottom: box.bottom + REACH };
+  }
+  function within(cell) {
+    const r = reach();
+    return cell.x >= r.left && cell.x <= r.right && cell.y >= r.top && cell.y <= r.bottom;
+  }
   function pointAt(e) {
-    cursor = cellAt(e);
+    const cell = cellAt(e);
+    if (!within(cell)) return false;
+    cursor = cell;
     return true;
   }
   canvas.addEventListener('contextmenu', (e) => { if (open) e.preventDefault(); });
@@ -397,7 +422,9 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   const STEP = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
   function moveCursor(name) {
     const [dx, dy] = STEP[name];
-    cursor = { x: cursor.x + dx, y: cursor.y + dy };
+    const next = { x: cursor.x + dx, y: cursor.y + dy };
+    if (!within(next)) return;
+    cursor = next;
     if (Handheld.state.a) apply('brush', cursor.x, cursor.y);
     else if (Handheld.state.b) apply('eraser', cursor.x, cursor.y);
     showCursor();
@@ -426,6 +453,14 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     if (!open) return;
     requestAnimationFrame(tick);
     moveAim(now);
+    // L and R held together: back home.
+    if (Handheld.state.l && Handheld.state.r) {
+      bothSince ??= now;
+      if (now - bothSince >= HOME_HOLD) {
+        bothSince = Infinity;   // once per hold
+        goHome();
+      }
+    } else bothSince = null;
     if (held && !openMenu() && Handheld.state[held.name] && now >= held.next) {
       held.next = now + REPEAT_EVERY;
       moveCursor(held.name);
@@ -448,6 +483,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
       aimStroke = null;
       lastTick = null;
       zoom = 1;
+      bothSince = null;
       resizeView(1);
       open = false;
       stroke = null;

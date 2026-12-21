@@ -39,6 +39,7 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
     outros tipos podem vir: o usuário ainda não sabe quais);
   - **cena sem tamanho** (formato 2 do projeto): a cena é o que está pintado e cresce enquanto se
     pinta; só se anda em chão pintado e não bloqueado; a câmera do jogo para na borda do pintado;
+    no Dev Mode o cursor vai no máximo 8 células além do pintado, para ninguém se perder no vazio;
   - **cursor de UI**: uma seta nossa substitui a do sistema no Dev Mode; o mouse e o **analógico
     direito do gamepad** a movem; o clique do analógico (R3) é o clique esquerdo.
 - O console desenha a arte real dos botões dentro dos cartuchos: `Handheld.hints()` (barra de
@@ -49,7 +50,8 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
 - **Botões são escassos.** Só ligar o que o usuário pediu; qualquer outra ligação, propor antes.
   Já foram tentadas e removidas: L/R trocando de cena, C levando o foco ao topo.
   - Ligações atuais do Dev Mode: direções movem o cursor de célula; A pinta, B apaga, D balde
-    (segurar A/B enquanto anda continua pintando); L/R zoom; com uma lista aberta, cima/baixo
+    (segurar A/B enquanto anda continua pintando); L/R zoom; **segurar L e R juntos (0,4 s)
+    volta ao zoom normal e põe o cursor no personagem** (pedido do usuário); com uma lista aberta, cima/baixo
     escolhem, A confirma, B fecha; analógico direito move a seta, R3 clica.
   - **R3 foi escolha minha** (o usuário pediu a seta no analógico direito, não disse o clique).
     Confirmar com ele.

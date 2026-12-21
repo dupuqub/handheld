@@ -133,13 +133,16 @@ so a wall can be invisible and a bridge can cross water. Editing it dims the ter
 marks blocked cells with a red cross; A blocks, B frees, D blocks a whole joined area of
 the same ground (a lake in one tap).
 
-**The camera goes anywhere**: the scene has no edges, painting anywhere grows it. The
+**The cursor goes up to 8 cells past what is painted** (past the player, in an empty
+scene), so nobody gets lost in the void; painting near the edge pushes the limit, so a
+scene still grows anywhere. The
 buckets fill within the painted box (outside it, only the cell), so an empty region can't
 fill forever. Zoom: 4 steps (the canvas gets 2× more pixels, the same,
 half, a quarter).
 
 - console buttons: the analog or D-pad moves the cursor a cell at a time (held, it
   repeats); A paints, B erases (hold them while moving to keep going), D fills; L / R zoom;
+  **L and R held together (0.4 s): back to the normal zoom, the cursor on the player**;
   in an open list up / down choose, A picks, B closes.
 - mouse: the left button uses the tool picked in the footer, the right one erases, the
   wheel zooms.
