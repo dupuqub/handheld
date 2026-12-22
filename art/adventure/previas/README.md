@@ -15,9 +15,10 @@ fundo transparente), com nomes no `sheets.json`:
 - `crops_color.png` (64 × 256): uma planta por linha, as 16 na ordem da prévia (esquerda,
   depois direita); colunas semente, muda, imatura, madura.
 
-Se uma prévia mudar, refaça as duas com `python3 tools/cut_item_sheets.py` (ele confere a
-grade e para se ela não bater). Folhas originais do artista, quando vierem, substituem
-estas.
+As folhas originais da Astra chegaram em 22/12 (`Itens-16.png`, `Cultivo-16.png`) e
+substituíram os recortes: mesma grade e mesma ordem, com pequenos acertos de desenho em 4
+itens e 2 pixels de uma planta. `tools/cut_item_sheets.py` fica só para uma prévia nova sem
+folha original.
 
 Plano (22/12, combinado com o usuário, um passo de cada vez):
 

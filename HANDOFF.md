@@ -89,6 +89,30 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
   o que deixa; força dos itens), inventário embaixo tipo Minecraft com L/R, golpes
   segurando A (árvore 7 de vida vira toco, pedra 7 some, fica no save; machado e picareta
   1 de força), depois cultivo.
+- **Entregas novas da Astra** (22/12, ainda fora do repo, na pasta de saídas dela; nada disso
+  é usado pela engine ainda, só anotado para os próximos passos):
+  - **Itens e cultivo originais** (`Itens-16.png`, `Cultivo-16.png`): já substituíram os
+    recortes em `engine/art/`, mesma grade.
+  - **Heróis** (`Nico-16`, `Lila-v2-16`): iguais ao menino e à menina que já estão no jogo;
+    `Lila-16` é uma versão anterior da menina.
+  - **Animais da fazenda** (`Animais.zip`, índice `animais.json`): vaca e cavalo ocupam 2
+    blocos (16 × 32 de frente e de costas, 32 × 24 de lado, `Laterais-32x24.png`); gato,
+    cachorro, porco, ovelha, galinha, pato, coelho e passarinho ocupam 1. 4 direções × 4
+    quadros, 8 fps. Pendente na engine: ator que ocupa 2 células e confere as duas antes de
+    andar ou virar.
+  - **Moradores e monstros** (`Personagens.zip`): Bento, Davi, Rosa, Iara; Gota, Morcego,
+    Broto, Fagulha, Fungo, Pedrisco. 16 × 16, 4 direções × 4 quadros, 8 fps.
+  - **Interiores** (`Interiores.zip`): 12 pisos, 12 paredes, moldura por máscara (lados que
+    tocam o exterior: N 1, L 2, S 4, O 8) e 4 quinas; fora é preto. Portas de saída nos 4
+    lados (com seta, sem seta, fechada), com bloqueio opaque (andável): casa com a
+    porta-ator, que já leva o herói ao pisar (`Saida.png` mostra a saída pelo sul).
+  - **Móveis** (`Moveis.zip`): 12 móveis em frente, lado e costas (direita = esquerda
+    espelhada) e 12 complementos (mesa, cama, vaso, relógio, janela, tapete...).
+  - **Terrenos 04** (`Terrenos-04.zip`): pacote independente, com índice próprio (grama,
+    terra e água com bordas por soma de vizinhos); não substitui o `sheets.json`, que já
+    tem a arte 04.
+  - **Borda da grama** (`Bordas.png`): 5 opções de sombra e tufos na borda grama/terra,
+    para o usuário escolher (junto com o acabamento da arte 04, ainda de fora).
 - **Herói de 1 bloco** (22/12): chegaram dois heróis de 16 × 16 (menino de boné e menina),
   4 direções × 4 quadros, com a direita desenhada (sem espelhar). Estão em
   `engine/art/hero_color.png` (menino nas 4 fileiras de cima, menina nas de baixo). O jogo
