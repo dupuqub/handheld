@@ -47,9 +47,10 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
 - **Revisão da Astra** (21/12): 8 bugs e 5 sugestões, todos conferidos. Corrigidos os três
   graves: o Adventure abre offline (o sw.js acha páginas sem o `?project=`), o herói não
   termina um passo dentro de uma célula que virou bloqueio ou perdeu o chão no Dev Mode, e
-  apagar uma peça não apaga um bloqueio trocado à mão. Faltam: cerca com tamanho variável
-  (meio pixel fora), árvores somem cedo nas laterais, quadriculado do editor em coordenadas
-  negativas (`-1 % 2`), PAUSE perdido enquanto a arte carrega, animações correndo na pausa.
+  apagar uma peça não apaga um bloqueio trocado à mão. Depois, os de desenho: a cerca tem
+  sempre o tamanho de uma célula (não sai meio pixel do lugar), árvores na coluna logo fora
+  da tela ainda aparecem, e o quadriculado do editor usa `& 1` (`-1 % 2` é -1). Faltam: PAUSE
+  perdido enquanto a arte carrega, animações correndo na pausa.
   Sugestões para depois: cache de `bounds()` e das imagens por célula, folhas carregadas uma
   a uma, mensagens de erro traduzidas, vizinhança compartilhada entre pieces.js e art.js.
 - **2.5D em desenho** (protótipo local em `engine/lab/`, ainda não enviado nem na engine): o chão é um plano, o que fica

@@ -106,7 +106,7 @@ export function draw(context, world, project, options = {}) {
           context.drawImage(picture(key, () => edgeArt(name, sides, seed + 1), PALETTE), sx, sy);
         }
       } else if (name || options.grid) {
-        context.fillStyle = name ? COLORS.missing : COLORS.cell[(x + y) % 2];
+        context.fillStyle = name ? COLORS.missing : COLORS.cell[(x + y) & 1];   // & 1: -1 % 2 is -1
         context.fillRect(sx, sy, TILE, TILE);
       }
     }
@@ -120,11 +120,12 @@ export function draw(context, world, project, options = {}) {
   }
 
   // Standing things, sorted by where they touch the ground (their cell's bottom), so the
-  // lower one is in front. Pieces taller than a cell reach up into the cells above, so a
-  // few rows below the screen are looked at too.
+  // lower one is in front. Pieces bigger than a cell reach up into the cells above and
+  // half a cell to each side (a tree is 2 × 3), so a few rows below the screen and a
+  // column on each side are looked at too.
   const standing = [];
   for (let y = first.y; y <= last.y + 2; y++) {
-    for (let x = first.x; x <= last.x; x++) {
+    for (let x = first.x - 1; x <= last.x + 1; x++) {
       const name = scene.buildings[x + ',' + y];
       if (!name) continue;
       standing.push({ ground: (y + 1) * TILE, order: 0, x, y, name });

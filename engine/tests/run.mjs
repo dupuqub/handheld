@@ -10,7 +10,7 @@ import { makeSave, applySave } from '../save.js';
 import { TILES, PALETTE, variantOf } from '../tiles.js';
 import { paint, erase, line, fill, block, fillBlock, place, unplace, fillPieces } from '../edit.js';
 import { PIECES, PIECE_PALETTE, pieceLook } from '../pieces.js';
-import { groundOps, pieceOps, heroOps, refsUsed, moving } from '../art.js';
+import { groundOps, pieceOps, heroOps, refsUsed, moving, pictureSize } from '../art.js';
 
 let failed = 0;
 function test(name, run) {
@@ -349,6 +349,14 @@ test('art: walls get the house\'s beams only where the house ends; fences join t
   equal([fence({}), fence({ left: 'fence' }), fence({ up: 'fence', down: 'fence', left: 'fence', right: 'fence' })], [1, 2, 4]);
   equal(parts(pieceOps('bush', {}, 1)), [['nature/4', 0, 0, 0, 0]]);
   equal(pieceOps('nothing', {}, 0), null);
+});
+test('art: a fence is one cell whatever its neighbours (16 ways), so it never shifts', () => {
+  const sides = ['up', 'right', 'down', 'left'];
+  for (let mask = 0; mask < 16; mask++) {
+    const around = Object.fromEntries(sides.map((side, i) => [side, mask & (1 << i) ? 'fence' : undefined]));
+    equal([mask, pictureSize(pieceOps('fence', around, 0))], [mask, [16, 16]]);
+  }
+  equal(pictureSize([{ dx: 0, dy: 0, w: 32, h: 48 }]), [32, 48]);   // a tree keeps its size
 });
 test('art: the hero faces where it goes, mirrored for right, and steps while walking', () => {
   const look = (player) => { const [o] = heroOps(player, 8); return [o.ref, Boolean(o.flip)]; };

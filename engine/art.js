@@ -160,7 +160,7 @@ export function heroOps(player, walkSteps) {
   let frame = 0;
   if (player.walking) {
     const late = player.walking.progress / walkSteps >= 0.5;
-    frame = late ? 2 : (player.x + player.y) % 2 ? 3 : 1;
+    frame = late ? 2 : (player.x + player.y) & 1 ? 3 : 1;
   }
   return [{ ...whole('hero/' + (HERO[player.facing] + frame)), flip: player.facing === 'right' }];
 }
@@ -221,6 +221,15 @@ function boxAt(ref, time) {
 // The picture of a list of parts (groundOps, pieceOps, heroOps) at `time`, made once and
 // kept. null when the art isn't loaded or a box is missing.
 const pictures = new Map();
+// A picture's size: what its parts reach, and never less than one cell, so a piece cut
+// from bits (a fence post with its rails) always sits on its cell the same way.
+export function pictureSize(parts) {
+  return [
+    Math.max(TILE, ...parts.map((p) => p.dx + p.w)),
+    Math.max(TILE, ...parts.map((p) => p.dy + p.h)),
+  ];
+}
+
 export function picture(ops, time = 0) {
   if (!atlas || !ops) return null;
   const parts = ops.map((op) => ({ ...op, box: boxAt(op.ref, time) }));
@@ -229,8 +238,7 @@ export function picture(ops, time = 0) {
   const key = parts.map((p) => [p.box.ref, p.sx, p.sy, p.w, p.h, p.dx, p.dy, p.flip ? 1 : 0].join(',')).join(';');
   if (!pictures.has(key)) {
     const canvas = document.createElement('canvas');
-    canvas.width = Math.max(...parts.map((p) => p.dx + p.w));
-    canvas.height = Math.max(...parts.map((p) => p.dy + p.h));
+    [canvas.width, canvas.height] = pictureSize(parts);
     const context = canvas.getContext('2d');
     for (const p of parts) {
       context.save();
