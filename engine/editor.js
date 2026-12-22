@@ -17,7 +17,7 @@
 // The drop-downs are our own (dropdown.js). Leaving is the console's: SYSTEM → Play Mode.
 // - console buttons: the analog or D-pad moves the cursor a cell at a time (held, it
 //   repeats); A paints, B erases (hold them while moving to keep going), C fills with the
-//   bucket; D held: L undoes, R redoes; L / R zoom out / in, both held go back to the normal zoom and to the player;
+//   bucket (in Actors, the hand: C on the hero opens who plays); D held: L undoes, R redoes; L / R zoom out / in, both held go back to the normal zoom and to the player;
 //   in an open list up / down choose, A picks, B closes;
 // - mouse: left button uses the tool picked in the footer (the pencil at first), right
 //   erases, the wheel zooms, the middle button drags the scene around (a hand);
@@ -50,7 +50,10 @@ const REACH = 8;            // cells the cursor may go past what is painted (so 
 
 // The tools are buttons: A paints, B erases, C fills (the bucket). D held: L undoes, R redoes.
 const TOOL_OF = { a: 'brush', b: 'eraser', c: 'bucket' };
+// In Actors there is nothing to fill: C's slot is the hand there, which opens what is on a
+// cell (the hero: who plays). Its tool keeps the bucket's name; only its look and job change.
 const ICONS = {
+  hand: '<path fill="currentColor" d="M7.2 1.6a1 1 0 0 1 2 0v5h.6V2.6a1 1 0 0 1 2 0v4.6h.5V4.4a1 1 0 0 1 2 0v5.4c0 3-2 5-4.9 5H8.6c-1.4 0-2.6-.7-3.4-1.9L2.3 8.6a1 1 0 0 1 1.6-1.2l1.4 1.7V3.4a1 1 0 0 1 2 0v3.3h-.1z"/>',
   brush: '<path fill="currentColor" d="M11.3 1.3a1 1 0 0 1 1.4 0l2 2a1 1 0 0 1 0 1.4l-8.5 8.5-3.6 1.2a.5.5 0 0 1-.6-.6l1.2-3.6zM10 4.6l-6.6 6.6-.7 2.1 2.1-.7L11.4 6z"/>',
   eraser: '<path fill="currentColor" d="M9.2 1.8a1.5 1.5 0 0 1 2.1 0l3 3a1.5 1.5 0 0 1 0 2.1L8.6 12.6H14v1.6H5.6l-3.9-3.9a1.5 1.5 0 0 1 0-2.1zM6 6.1l-3.2 3.2 3.4 3.3h.1L9.5 9.6z"/>',
   undo: '<path fill="currentColor" d="M5.3 2.3a.8.8 0 0 1 1.1 1.1L4.6 5.2h5.2a4.4 4.4 0 0 1 0 8.8H6.5v-1.6h3.3a2.8 2.8 0 0 0 0-5.6H4.6l1.8 1.8a.8.8 0 0 1-1.1 1.1L2 6z"/>',
@@ -64,13 +67,13 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     pt: {
       scene: 'Cena', part: 'Parte', ground: 'Chão', piece: 'Peça',
       background: 'Fundo', terrain: 'Terreno', blockade: 'Bloqueio', buildings: 'Construções', actors: 'Atores', logic: 'Lógica',
-      paint: 'Pintar', erase: 'Apagar', fill: 'Balde', undo: 'Desfazer', hero: 'Herói', boy: 'Menino', girl: 'Menina', project: 'Projeto', export: 'Exportar projeto', import: 'Importar projeto', importFailed: 'Esse arquivo não é um projeto que esta versão lê.', open: 'Abrir', choose: 'Escolher', close: 'Fechar',
+      paint: 'Pintar', erase: 'Apagar', fill: 'Balde', hand: 'Mão', undo: 'Desfazer', hero: 'Herói', boy: 'Menino', girl: 'Menina', project: 'Projeto', export: 'Exportar projeto', import: 'Importar projeto', importFailed: 'Esse arquivo não é um projeto que esta versão lê.', open: 'Abrir', choose: 'Escolher', close: 'Fechar',
       blocked: 'Bloqueado', solid: 'Sólido', opaque: 'Opaco', block: 'Bloquear', free: 'Liberar', zoom: 'Zoom',
     },
     en: {
       scene: 'Scene', part: 'Part', ground: 'Ground', piece: 'Piece',
       background: 'Background', terrain: 'Terrain', blockade: 'Blockade', buildings: 'Buildings', actors: 'Actors', logic: 'Logic',
-      paint: 'Paint', erase: 'Erase', fill: 'Bucket', undo: 'Undo', hero: 'Hero', boy: 'Boy', girl: 'Girl', project: 'Project', export: 'Export project', import: 'Import project', importFailed: 'That file is not a project this version reads.', open: 'Open', choose: 'Choose', close: 'Close',
+      paint: 'Paint', erase: 'Erase', fill: 'Bucket', hand: 'Hand', undo: 'Undo', hero: 'Hero', boy: 'Boy', girl: 'Girl', project: 'Project', export: 'Export project', import: 'Import project', importFailed: 'That file is not a project this version reads.', open: 'Open', choose: 'Choose', close: 'Close',
       blocked: 'Blocked', solid: 'Solid', opaque: 'Opaque', block: 'Block', free: 'Free', zoom: 'Zoom',
     },
   });
@@ -168,14 +171,14 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     icon.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${ICONS[name]}</svg>`;
     face.append(key, icon);
     face.onclick = () => {
-      tool = name;
+      tool = name;   // in Actors the bucket's slot is the hand
       use(matchMedia('(any-pointer: coarse)').matches ? 'touch' : 'mouse');   // tapped or clicked
       texts();
       render();
     };
     face.addEventListener('keydown', (e) => e.preventDefault());   // Enter and Space are the console's
     groundTab.append(face);
-    return { button, name, face, key };
+    return { button, name, face, key, icon };
   });
   // Undo: D, or a tap on its face (it is not a tool: it acts at once).
   const undoFace = document.createElement('button');
@@ -347,10 +350,13 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     document.documentElement.style.setProperty('--header-height', header.offsetHeight + 'px');   // where the lying zoom tabs hang
     document.documentElement.style.setProperty('--ground-height', groundTab.offsetHeight + 'px');   // where the standing ones stand
     const blockade = part === 'blockade';
-    for (const { name, face } of toolFaces) {
+    const hand = part === 'actors';
+    for (const { name, face, icon } of toolFaces) {
       // Buttons use the tools directly; mouse and touch pick one by tapping its face.
       face.classList.toggle('on', using !== 'pad' && tool === name);
-      face.setAttribute('aria-label', t({ brush: blockade ? 'block' : 'paint', eraser: blockade ? 'free' : 'erase', bucket: 'fill' }[name]));
+      const shown = name === 'bucket' && hand ? 'hand' : name;
+      if (icon.dataset.shown !== shown) { icon.dataset.shown = shown; icon.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${ICONS[shown]}</svg>`; }
+      face.setAttribute('aria-label', t({ brush: blockade ? 'block' : 'paint', eraser: blockade ? 'free' : 'erase', bucket: 'fill', hand: 'hand' }[shown]));
     }
     undoFace.setAttribute('aria-label', t('undo'));
     Handheld.hints(using === 'pad' && openMenu() ? [{ button: 'a', text: t('choose') }, { button: 'b', text: t('close') }] : []);
@@ -454,7 +460,12 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   function apply(using, x, y) {
     const s = scene();
     if (part === 'actors') {
-      // Only A (the pencil) does something here: it puts the hero on the cell.
+      // The hand (C): on the hero, open who plays. Changes nothing by itself.
+      if (using === 'bucket') {
+        if (sceneId === project.start.scene && x === project.start.x && y === project.start.y) heroMenu.open();
+        return false;
+      }
+      // A (the pencil) puts the hero on the cell; B does nothing here.
       const moved = using === 'brush' && history.changeStart(project, world.player, () => placeStart(project, world.player, sceneId, x, y));
       if (moved) onChange();
       return moved;

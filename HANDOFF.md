@@ -65,8 +65,11 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
 - **Margens entre chãos** (22/12): a engine faz bordas por par de chãos, e quem é mais alto
   desenha a margem (`ABOVE` em `art.js`: grama > pedra > terra > água). Os pares com a grama
   já têm arte (17–22). Os pares água/terra, água/pedra e terra/pedra (23–28) foram pedidos
-  à Astra (`art/adventure/PEDIDO-MARGENS.md`); até chegarem, esses encontros ficam com o
-  corte reto, como antes. Quando chegarem, esvazie `ARRIVING` (um teste avisa).
+  à Astra (`art/adventure/PEDIDO-MARGENS.md`) e chegaram no mesmo dia, como "arte 04"
+  (`art/adventure/vila-01-arte-04/`), que também trocou a paleta do chão e a animação da
+  água. Só os PNGs de cor e o bloco `terrain` do `sheets.json` entraram. Ficaram de fora,
+  para decidir com o usuário: a profundidade da água (mais funda longe da margem, com
+  reflexos) e os tufos de grama nas bordas (`acabamento.mjs`, `agua.png`).
 - **Itens e cultivo** (22/12): prévias em `art/adventure/previas/` (64 itens, 16 plantas em
   4 estágios), recortadas por `tools/cut_item_sheets.py` em `engine/art/items_color.png` e
   `crops_color.png` (folhas `items` e `crops` do `sheets.json`, com nomes). Ainda nada as
@@ -93,7 +96,7 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
   - topo = **o que** se edita: cena | parte (fundo, terreno, bloqueio, construções, atores, lógica;
     só terreno e bloqueio funcionam, os outros aparecem apagados);
   - rodapé = **como**: o material (o chão, ou "bloqueado") | ferramentas em quadradinhos claros com
-    a arte real do botão e um ícone: **A lápis · B borracha · C balde · D** (22/12: C e D trocados para a ordem A B C D);
+    a arte real do botão e um ícone: **A lápis · B borracha · C balde · D** (22/12: C e D trocados para a ordem A B C D; na parte Atores o C é a **mão**, pedido do usuário 22/12: no herói abre a escolha do herói; a ideia é a mão abrir a ficha de cada coisa. **Portas serão atores**, porque a ficha da porta diz para qual cena e célula ela leva; é o próximo passo combinado. A mão não usa o D segurado porque no controle o analógico direito é o mouse);
   - zoom: abas saindo dos cantos do rodapé (L com lupa −, lupa + com R); deitado, saem do topo,
     porque lá o L e o R ficam em cima do aparelho. As abas entram na barra para sobrar **uma**
     margem entre a lupa e os controles da barra, não duas (o usuário insistiu nisso);

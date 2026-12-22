@@ -149,7 +149,7 @@ how**.
 - footer, one row: the part's material (terrain: the ground; blockade: "blocked", one
   kind for now, more may come; buildings: the piece, with its picture; the bucket turns a
   joined group of one piece into another, a red roof into a blue one) | the tools, a light face each with its real button and an
-  icon: **A pencil · B eraser · C bucket**, then **D**: held, it turns L and R into
+  icon: **A pencil · B eraser · C bucket** (in Actors, where nothing is filled, C is a **hand**: on the hero it opens who plays; later it opens a thing's sheet, like a door's destination), then **D**: held, it turns L and R into
   **undo and redo** (their tabs show arrows instead of magnifiers while D is held); D alone
   does nothing. Tapping D's face undoes; Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redo. One
   undo is one action: a whole stroke (from pressing to letting go), a bucket, a piece, the
