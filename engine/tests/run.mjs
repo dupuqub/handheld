@@ -403,8 +403,8 @@ test('art: ground edges come by quarters: a lone patch, a path one cell wide, an
   // Water against dirt on the left, grass on the diagonal up-left: in the top quarter the
   // higher (grass) wins and the dirt counts as its side; the bottom quarter is the dirt's.
   equal(parts(groundOps('water', { left: 'dirt', upLeft: g }, 0)).slice(1), [['terrain/21', 0, 16, 0, 0], ['terrain/23', 0, 24, 0, 8]]);
-  // An edge still to come (not in the sheets): a straight cut, as before.
-  equal(groundOps('water', { left: 'dirt' }, 0, (ref) => !ARRIVING.includes(ref)).length, 1);
+  // An edge not in the sheets (art still to come): a straight cut.
+  equal(groundOps('water', { left: 'dirt' }, 0, (ref) => ref !== 'terrain/23').length, 1);
   equal(ABOVE, ['grass', 'stone', 'dirt', 'water']);
   equal(groundOps('lava', {}, 0), null);
 });

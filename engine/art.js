@@ -44,9 +44,9 @@ const EDGES = {
   stone: { water: { island: '25', hole: '26' }, dirt: { island: '27', hole: '28' } },
   dirt: { water: { island: '23', hole: '24' } },
 };
-// Edges asked of the artist (art/adventure/PEDIDO-MARGENS.md) and not in the sheets yet:
-// until they come, those meetings stay a straight cut. Empty it when they arrive.
-export const ARRIVING = ['23', '24', '25', '26', '27', '28'].map((id) => 'terrain/' + id);
+// Edges asked of the artist and not in the sheets yet: until they come, those meetings
+// stay a straight cut. Empty when everything asked has arrived (23-28 came on 22/12).
+export const ARRIVING = [];
 
 // A part: `w` x `h` pixels from (sx, sy) of the box `ref`, put at (dx, dy); no w/h: the
 // whole box. flip: mirrored left to right.

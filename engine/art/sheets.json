@@ -3,7 +3,7 @@
  "sheets": {
   "terrain": {
    "width": 256,
-   "height": 112,
+   "height": 160,
    "files": {
     "color": "terrain_color.png",
     "normal": "terrain_normal.png"
@@ -160,6 +160,48 @@
      "name": "Ilha no lago",
      "x": 0,
      "y": 64,
+     "w": 48,
+     "h": 48
+    },
+    "23": {
+     "name": "Lago na terra",
+     "x": 48,
+     "y": 64,
+     "w": 48,
+     "h": 48
+    },
+    "24": {
+     "name": "Ilha de terra no lago",
+     "x": 96,
+     "y": 64,
+     "w": 48,
+     "h": 48
+    },
+    "25": {
+     "name": "Lago na pedra",
+     "x": 144,
+     "y": 64,
+     "w": 48,
+     "h": 48
+    },
+    "26": {
+     "name": "Ilha de pedra no lago",
+     "x": 192,
+     "y": 64,
+     "w": 48,
+     "h": 48
+    },
+    "27": {
+     "name": "Terra na pedra",
+     "x": 0,
+     "y": 112,
+     "w": 48,
+     "h": 48
+    },
+    "28": {
+     "name": "Pedra na terra",
+     "x": 48,
+     "y": 112,
      "w": 48,
      "h": 48
     }

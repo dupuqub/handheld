@@ -1,7 +1,9 @@
 # Pedido à Astra: margens entre chãos (22/12)
 
-Estado: pedido feito, arte ainda não chegou. A engine já está pronta: quando as peças 23–28
-entrarem no `sheets.json`, esvazie `ARRIVING` em `engine/art.js` (um teste avisa).
+Estado: entregue em 22/12 como "Vila 01, arte 04" (`art/adventure/vila-01-arte-04/`), já na
+engine. A entrega também trocou a paleta do chão (1–22) e a animação da água, e trouxe dois
+efeitos que ainda não estão na engine: profundidade da água e tufos de grama nas bordas
+(`acabamento.mjs`, `agua.png`).
 
 ```text
 Oi Astra! Preciso de arte nova de chão para o Adventure do POKETO (Vila 01, 16 px).
