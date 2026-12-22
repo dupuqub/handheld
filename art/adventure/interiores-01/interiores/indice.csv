@@ -1,0 +1,57 @@
+﻿folha,nome,x_px,y_px,arquivo
+pisos,Pinho,0,0,pisos/pinho.png
+pisos,Nogueira,16,0,pisos/nogueira.png
+pisos,Bambu,32,0,pisos/bambu.png
+pisos,Pedra,48,0,pisos/pedra.png
+pisos,Porcelana,0,16,pisos/porcelana.png
+pisos,Xadrez,16,16,pisos/xadrez.png
+pisos,Terracota,32,16,pisos/terracota.png
+pisos,Losango,48,16,pisos/losango.png
+pisos,Espinha,0,32,pisos/espinha.png
+pisos,Carpete,16,32,pisos/carpete.png
+pisos,Esteira,32,32,pisos/esteira.png
+pisos,Mosaico,48,32,pisos/mosaico.png
+paredes,Pinho,0,0,paredes/pinho.png
+paredes,Nogueira,16,0,paredes/nogueira.png
+paredes,Madeira clara,32,0,paredes/madeira-clara.png
+paredes,Alvenaria,48,0,paredes/alvenaria.png
+paredes,Cal,0,16,paredes/cal.png
+paredes,Azulejo,16,16,paredes/azulejo.png
+paredes,Tijolo,32,16,paredes/tijolo.png
+paredes,Floral,48,16,paredes/floral.png
+paredes,Listras,0,32,paredes/listras.png
+paredes,Rubi,16,32,paredes/rubi.png
+paredes,Folhas,32,32,paredes/folhas.png
+paredes,Reboco,48,32,paredes/reboco.png
+moldura,mascara-00,0,0,moldura/mascara-00.png
+moldura,mascara-01,16,0,moldura/mascara-01.png
+moldura,mascara-02,32,0,moldura/mascara-02.png
+moldura,mascara-03,48,0,moldura/mascara-03.png
+moldura,mascara-04,0,16,moldura/mascara-04.png
+moldura,mascara-05,16,16,moldura/mascara-05.png
+moldura,mascara-06,32,16,moldura/mascara-06.png
+moldura,mascara-07,48,16,moldura/mascara-07.png
+moldura,mascara-08,0,32,moldura/mascara-08.png
+moldura,mascara-09,16,32,moldura/mascara-09.png
+moldura,mascara-10,32,32,moldura/mascara-10.png
+moldura,mascara-11,48,32,moldura/mascara-11.png
+moldura,mascara-12,0,48,moldura/mascara-12.png
+moldura,mascara-13,16,48,moldura/mascara-13.png
+moldura,mascara-14,32,48,moldura/mascara-14.png
+moldura,mascara-15,48,48,moldura/mascara-15.png
+quinas,NO,0,0,quinas/no.png
+quinas,NE,16,0,quinas/ne.png
+quinas,SE,32,0,quinas/se.png
+quinas,SO,48,0,quinas/so.png
+portas,Saída sul,0,0,portas/saida-sul.png
+portas,Saída norte,16,0,portas/saida-norte.png
+portas,Saída oeste,32,0,portas/saida-oeste.png
+portas,Saída leste,48,0,portas/saida-leste.png
+portas,Aberta sul,0,16,portas/aberta-sul.png
+portas,Aberta norte,16,16,portas/aberta-norte.png
+portas,Aberta oeste,32,16,portas/aberta-oeste.png
+portas,Aberta leste,48,16,portas/aberta-leste.png
+portas,Fechada sul,0,32,portas/fechada-sul.png
+portas,Fechada norte,16,32,portas/fechada-norte.png
+portas,Fechada oeste,32,32,portas/fechada-oeste.png
+portas,Fechada leste,48,32,portas/fechada-leste.png

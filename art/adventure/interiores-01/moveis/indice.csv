@@ -1,0 +1,61 @@
+﻿folha,nome,x_px,y_px,arquivo
+moveis,Cadeira frente,0,0,moveis/cadeira-frente.png
+moveis,Cadeira esquerda,16,0,moveis/cadeira-esquerda.png
+moveis,Cadeira costas,32,0,moveis/cadeira-costas.png
+moveis,Cadeira direita,48,0,moveis/cadeira-direita.png
+moveis,Cadeira estofada frente,0,16,moveis/cadeira-estofada-frente.png
+moveis,Cadeira estofada esquerda,16,16,moveis/cadeira-estofada-esquerda.png
+moveis,Cadeira estofada costas,32,16,moveis/cadeira-estofada-costas.png
+moveis,Cadeira estofada direita,48,16,moveis/cadeira-estofada-direita.png
+moveis,Poltrona frente,0,32,moveis/poltrona-frente.png
+moveis,Poltrona esquerda,16,32,moveis/poltrona-esquerda.png
+moveis,Poltrona costas,32,32,moveis/poltrona-costas.png
+moveis,Poltrona direita,48,32,moveis/poltrona-direita.png
+moveis,Armário frente,0,48,moveis/armario-frente.png
+moveis,Armário esquerda,16,48,moveis/armario-esquerda.png
+moveis,Armário costas,32,48,moveis/armario-costas.png
+moveis,Armário direita,48,48,moveis/armario-direita.png
+moveis,Cômoda frente,0,64,moveis/comoda-frente.png
+moveis,Cômoda esquerda,16,64,moveis/comoda-esquerda.png
+moveis,Cômoda costas,32,64,moveis/comoda-costas.png
+moveis,Cômoda direita,48,64,moveis/comoda-direita.png
+moveis,Estante frente,0,80,moveis/estante-frente.png
+moveis,Estante esquerda,16,80,moveis/estante-esquerda.png
+moveis,Estante costas,32,80,moveis/estante-costas.png
+moveis,Estante direita,48,80,moveis/estante-direita.png
+moveis,Baú frente,0,96,moveis/bau-frente.png
+moveis,Baú esquerda,16,96,moveis/bau-esquerda.png
+moveis,Baú costas,32,96,moveis/bau-costas.png
+moveis,Baú direita,48,96,moveis/bau-direita.png
+moveis,Escrivaninha frente,0,112,moveis/escrivaninha-frente.png
+moveis,Escrivaninha esquerda,16,112,moveis/escrivaninha-esquerda.png
+moveis,Escrivaninha costas,32,112,moveis/escrivaninha-costas.png
+moveis,Escrivaninha direita,48,112,moveis/escrivaninha-direita.png
+moveis,Fogão frente,0,128,moveis/fogao-frente.png
+moveis,Fogão esquerda,16,128,moveis/fogao-esquerda.png
+moveis,Fogão costas,32,128,moveis/fogao-costas.png
+moveis,Fogão direita,48,128,moveis/fogao-direita.png
+moveis,Pia frente,0,144,moveis/pia-frente.png
+moveis,Pia esquerda,16,144,moveis/pia-esquerda.png
+moveis,Pia costas,32,144,moveis/pia-costas.png
+moveis,Pia direita,48,144,moveis/pia-direita.png
+moveis,Lareira frente,0,160,moveis/lareira-frente.png
+moveis,Lareira esquerda,16,160,moveis/lareira-esquerda.png
+moveis,Lareira costas,32,160,moveis/lareira-costas.png
+moveis,Lareira direita,48,160,moveis/lareira-direita.png
+moveis,Televisão frente,0,176,moveis/televisao-frente.png
+moveis,Televisão esquerda,16,176,moveis/televisao-esquerda.png
+moveis,Televisão costas,32,176,moveis/televisao-costas.png
+moveis,Televisão direita,48,176,moveis/televisao-direita.png
+extras,Mesa,0,0,extras/mesa.png
+extras,Mesa redonda,16,0,extras/mesa-redonda.png
+extras,Banquinho,32,0,extras/banquinho.png
+extras,Cama,48,0,extras/cama.png
+extras,Vaso,0,16,extras/vaso.png
+extras,Luminária,16,16,extras/luminaria.png
+extras,Barril,32,16,extras/barril.png
+extras,Caixa,48,16,extras/caixa.png
+extras,Relógio,0,32,extras/relogio.png
+extras,Janela,16,32,extras/janela.png
+extras,Quadro,32,32,extras/quadro.png
+extras,Tapete,48,32,extras/tapete.png

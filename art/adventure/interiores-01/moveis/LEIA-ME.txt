@@ -1,0 +1,1 @@
+Cada célula mede 16 × 16 px. Colunas de moveis.png em ordem de frente, esquerda, costas, direita. Direita é a esquerda espelhada. Desenhar sobre o piso.
