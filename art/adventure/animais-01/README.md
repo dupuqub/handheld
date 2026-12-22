@@ -8,7 +8,7 @@ Cada animal tem uma folha PNG transparente. As linhas seguem a ordem frente (dow
 
 | Animais | Frente e costas | Laterais |
 | --- | --- | --- |
-| Vaca e cavalo | 16 × 32 | 32 × 16 |
+| Vaca e cavalo | 16 × 32 | 32 × 24 |
 | Gato, cachorro, porco, ovelha, galinha, pato, coelho e passarinho | 16 × 16 | 16 × 16 |
 
-No índice, cada par em `frames` é a origem [x, y] em pixels a partir do canto superior esquerdo da folha. Os campos `w` e `h` são as dimensões de cada recorte. Para os animais grandes, a largura e a altura mudam por direção. O campo `cells` indica a ocupação planejada em blocos. A entrega contém apenas arte e metadados. A engine ainda precisa validar as duas células antes de mover ou virar um animal grande.
+No índice, cada par em `frames` é a origem [x, y] em pixels a partir do canto superior esquerdo da folha. Os campos `w` e `h` são as dimensões de cada recorte. Para os animais grandes, a largura e a altura mudam por direção. O campo `cells` indica a ocupação planejada em blocos. Nas laterais, alinhe os pés à base dos dois blocos (2 × 1). Os 8 pixels extras ficam acima da área ocupada. A entrega contém apenas arte e metadados. A engine ainda precisa validar as duas células antes de mover ou virar um animal grande.
