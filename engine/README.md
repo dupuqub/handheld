@@ -51,7 +51,7 @@ user (2026-12-21); what each part of the game gets next is still to be designed 
 | `tiles.js` | The terrain tiles as pixel art in code (one letter per pixel, a palette), with weighted variants picked per cell from a hash (stable across loads): grass, dirt, stone, water. `edgeArt()`: the edges drawn over a cell from its neighbours. Tiles never block: the blockade layer does. |
 | `pieces.js` | The building kit, like Lego: one-cell pieces (their look: `art.js`; here, their pixel art in code, the fallback) that join their neighbours by themselves (wall, window, door, red and blue roofs, fence) and ready ones (tree, pine, bush, lamp, crate). One outline colour and light from the top left for all. Each says the `blockade` its cell gets. |
 | `art.js` | The kit's look from picture sheets (`engine/art/`: `sheets.json` and one colour PNG a sheet, cells of 16 px), drawn instead of the code's pixel art, which stays as the fallback. Pure tables say which parts of which boxes a cell shows: ground edges by quarters from an island and a hole sample (any shape: a lone cell, a path one cell wide), roofs cut by cell from a whole house, walls with the house's beams where it ends, fences from a post and rails, the hero (16 x 32, 4 pictures a way it faces). Animations come from `sheets.json` (`replaces`). Nothing about the art is in `project.json`. |
-| `edit.js` | What Dev Mode does to a project: `paint`, `erase`, `fill`, `block`, `fillBlock`, `line`, `place`, `unplace`, `fillPieces`. Pure. |
+| `edit.js` | What Dev Mode does to a project: `paint`, `erase`, `fill`, `block`, `fillBlock`, `line`, `place`, `unplace`, `fillPieces`, and `createHistory` (undo). Pure. |
 | `editor.js` | Dev Mode's page side: header, footer, zoom tabs, our pointer (mouse and right stick), the cell cursor, mouse, touch and console buttons. |
 | `dropdown.js` | Our drop-down (the native one was ugly and unreadable on the phone). |
 | `tests/run.mjs` | `node engine/tests/run.mjs`. No dependencies. |
@@ -138,13 +138,15 @@ how**.
 - footer, one row: the part's material (terrain: the ground; blockade: "blocked", one
   kind for now, more may come; buildings: the piece, with its picture; the bucket turns a
   joined group of one piece into another, a red roof into a blue one) | the tools, a light face each with its real button and an
-  icon: **A pencil · B eraser · D bucket**.
+  icon: **A pencil · B eraser · D bucket**, then **C undo** (also a tap on its face, or
+  Ctrl+Z). One undo is one action: a whole stroke (from pressing to letting go), a bucket,
+  a piece. The last 100, in any scene (undo goes there), for as long as the page is open.
 - zoom: tabs growing out of the footer in its corners (L with a magnifier −, a
   magnifier + with R); lying they hang from the header, where L and R are on the console.
   The tabs have the bars' margin and edge line and reach into the bar, so the space
   between a tab and the bar's controls is one margin.
 
-L, R, A, B, D are the console's pictures of the buttons (`Handheld.art()`: the player's
+L, R, A, B, D, C are the console's pictures of the buttons (`Handheld.art()`: the player's
 colours and gamepad profile), placed in the editor's own page, so an open list goes over
 them; the console's hints (`Handheld.hints()`) show only while a list is open.
 

@@ -8,7 +8,7 @@ import { readProject, FORMAT, bounds, BLOCKADES, walkable, fades } from '../proj
 import { createWorld, readInput, step, WALK_STEPS } from '../sim.js';
 import { makeSave, applySave } from '../save.js';
 import { TILES, PALETTE, variantOf } from '../tiles.js';
-import { paint, erase, line, fill, block, fillBlock, place, unplace, fillPieces } from '../edit.js';
+import { paint, erase, line, fill, block, fillBlock, place, unplace, fillPieces, createHistory } from '../edit.js';
 import { PIECES, PIECE_PALETTE, pieceLook } from '../pieces.js';
 import { groundOps, pieceOps, heroOps, refsUsed, moving, pictureSize } from '../art.js';
 
@@ -274,6 +274,28 @@ test('buildings: placing a piece sets its cell\'s blockade as the piece says; ta
   block(s, 4, 1, 'block');   // changed by hand: taking the wall off keeps it
   unplace(s, 4, 1);
   equal(s.blockade['4,1'], 'block');
+});
+test('undo: one step per action (a stroke, a bucket, a piece), in its own scene', () => {
+  const p = readProject({ format: 3, scenes: [{ id: 'a' }, { id: 'b' }] });
+  const [a, b] = p.scenes;
+  const history = createHistory(2);
+  const before = JSON.stringify(p);
+  for (let x = 0; x < 3; x++) history.change(a, () => paint(a, x, 0, 'grass'));   // one stroke
+  equal(history.change(a, () => paint(a, 2, 0, 'grass')), false);              // nothing changed
+  history.end();
+  equal(history.size, 1);
+  history.change(b, () => place(b, 0, 0, 'wall'));
+  history.end();
+  history.change(a, () => fill(a, 0, 0, 'dirt') > 0);
+  history.end();
+  equal(history.size, 2);   // the limit: the oldest step is gone
+  equal([history.undo(p), a.terrain['1,0']], ['a', 'grass']);
+  equal([history.undo(p), b.buildings, b.blockade], ['b', {}, {}]);
+  equal(history.undo(p), null);
+  history.change(a, () => erase(a, 0, 0));
+  history.undo(p);
+  equal(a.terrain['0,0'], 'grass');
+  equal(JSON.parse(before).scenes[0].terrain, {});
 });
 test('buildings: the bucket turns a joined group of one piece into another', () => {
   const p = readProject({ format: 3, scenes: [{ id: 's' }] });

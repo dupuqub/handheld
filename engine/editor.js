@@ -2,7 +2,8 @@
 // The header drops from the top: the scene being edited | the part of the game being
 // edited (background, terrain, blockade, buildings, actors, logic), half and half.
 // The footer, in one row: the part's material (terrain: the ground to paint with) | the
-// tools, each a light face with its button and icon: A pencil, B eraser, D bucket. The
+// tools, each a light face with its button and icon: A pencil, B eraser, D bucket, then
+// C undo (a whole stroke, a bucket or a piece at a time; Ctrl+Z on a keyboard too). The
 // zoom grows out of the footer as tabs in the corners (L and a magnifier −, a magnifier +
 // and R; lying, the tabs hang from the header, where L and R are on the console).
 // L, R, A, B, D are the console's pictures of the real buttons (Handheld.art), in this page,
@@ -11,7 +12,7 @@
 // The drop-downs are our own (dropdown.js). Leaving is the console's: SYSTEM → Play Mode.
 // - console buttons: the analog or D-pad moves the cursor a cell at a time (held, it
 //   repeats); A paints, B erases (hold them while moving to keep going), D fills with the
-//   bucket; L / R zoom out / in, both held go back to the normal zoom and to the player;
+//   bucket, C undoes; L / R zoom out / in, both held go back to the normal zoom and to the player;
 //   in an open list up / down choose, A picks, B closes;
 // - mouse: left button uses the tool picked in the footer (the pencil at first), right
 //   erases, the wheel zooms, the middle button drags the scene around (a hand);
@@ -27,7 +28,7 @@
 import { TILE, bounds, BLOCKADES } from './project.js';
 import { TILES } from './tiles.js';
 import { PIECES } from './pieces.js';
-import { paint, erase, fill, line, block, fillBlock, place, unplace, fillPieces } from './edit.js';
+import { paint, erase, fill, line, block, fillBlock, place, unplace, fillPieces, createHistory } from './edit.js';
 import { draw, pieceImage, groundImage, drawMark } from './render.js';
 import { createDropdown } from './dropdown.js';
 
@@ -46,6 +47,7 @@ const TOOL_OF = { a: 'brush', b: 'eraser', d: 'bucket' };
 const ICONS = {
   brush: '<path fill="currentColor" d="M11.3 1.3a1 1 0 0 1 1.4 0l2 2a1 1 0 0 1 0 1.4l-8.5 8.5-3.6 1.2a.5.5 0 0 1-.6-.6l1.2-3.6zM10 4.6l-6.6 6.6-.7 2.1 2.1-.7L11.4 6z"/>',
   eraser: '<path fill="currentColor" d="M9.2 1.8a1.5 1.5 0 0 1 2.1 0l3 3a1.5 1.5 0 0 1 0 2.1L8.6 12.6H14v1.6H5.6l-3.9-3.9a1.5 1.5 0 0 1 0-2.1zM6 6.1l-3.2 3.2 3.4 3.3h.1L9.5 9.6z"/>',
+  undo: '<path fill="currentColor" d="M5.3 2.3a.8.8 0 0 1 1.1 1.1L4.6 5.2h5.2a4.4 4.4 0 0 1 0 8.8H6.5v-1.6h3.3a2.8 2.8 0 0 0 0-5.6H4.6l1.8 1.8a.8.8 0 0 1-1.1 1.1L2 6z"/>',
   bucket: '<path fill="currentColor" d="M6.6 1.2 13 7.6a1 1 0 0 1 0 1.4l-4.6 4.6a1 1 0 0 1-1.4 0L2 8.6a1 1 0 0 1 0-1.4l3.3-3.3-1-1zm-.2 4L3.6 8h7.9L6.4 2.9zM13.8 10.4s1.7 1.9 1.7 3a1.7 1.7 0 0 1-3.4 0c0-1.1 1.7-3 1.7-3z"/>',
 };
 
@@ -54,13 +56,13 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     pt: {
       scene: 'Cena', part: 'Parte', ground: 'Chão', piece: 'Peça',
       background: 'Fundo', terrain: 'Terreno', blockade: 'Bloqueio', buildings: 'Construções', actors: 'Atores', logic: 'Lógica',
-      paint: 'Pintar', erase: 'Apagar', fill: 'Balde', open: 'Abrir', choose: 'Escolher', close: 'Fechar',
+      paint: 'Pintar', erase: 'Apagar', fill: 'Balde', undo: 'Desfazer', open: 'Abrir', choose: 'Escolher', close: 'Fechar',
       blocked: 'Bloqueado', solid: 'Sólido', opaque: 'Opaco', block: 'Bloquear', free: 'Liberar', zoom: 'Zoom',
     },
     en: {
       scene: 'Scene', part: 'Part', ground: 'Ground', piece: 'Piece',
       background: 'Background', terrain: 'Terrain', blockade: 'Blockade', buildings: 'Buildings', actors: 'Actors', logic: 'Logic',
-      paint: 'Paint', erase: 'Erase', fill: 'Bucket', open: 'Open', choose: 'Choose', close: 'Close',
+      paint: 'Paint', erase: 'Erase', fill: 'Bucket', undo: 'Undo', open: 'Open', choose: 'Choose', close: 'Close',
       blocked: 'Blocked', solid: 'Solid', opaque: 'Opaque', block: 'Block', free: 'Free', zoom: 'Zoom',
     },
   });
@@ -75,6 +77,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   let tool = 'brush';        // mouse and touch: 'brush', 'eraser' or 'bucket' (buttons pick directly)
   let using = matchMedia('(any-pointer: coarse)').matches ? 'touch' : 'mouse';   // 'pad', 'mouse' or 'touch'
   let stroke = null;         // the mouse or finger painting now: { id, tool, last }
+  const history = createHistory();   // what C undoes, for as long as the page is open
   let held = null;           // the direction held on the console: { name, next }
   let zoom = 1;              // index in ZOOMS
   let bothSince = null;      // when L and R began to be held together
@@ -142,6 +145,24 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     groundTab.append(face);
     return { button, name, face, key };
   });
+  // Undo: C, or a tap on its face (it is not a tool: it acts at once).
+  const undoFace = document.createElement('button');
+  undoFace.type = 'button';
+  undoFace.className = 'tool-face';
+  const undoKey = document.createElement('span');
+  undoKey.className = 'zoom-key';
+  const undoIcon = document.createElement('span');
+  undoIcon.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${ICONS.undo}</svg>`;
+  undoFace.append(undoKey, undoIcon);
+  undoFace.onclick = undo;
+  undoFace.addEventListener('keydown', (e) => e.preventDefault());   // Enter and Space are the console's
+  groundTab.append(undoFace);
+  document.addEventListener('keydown', (e) => {
+    if (open && (e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      undo();
+    }
+  });
 
   // The pointer: our arrow, moved by the mouse or the right stick.
   const pointer = document.createElement('div');
@@ -208,7 +229,10 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
       aimPointed = true;
     }
     // The stroke ends when the click that began it lets go.
-    if (aimStroke && !(aimStroke.button === 'left' ? click : right)) aimStroke = null;
+    if (aimStroke && !(aimStroke.button === 'left' ? click : right)) {
+      aimStroke = null;
+      history.end();
+    }
     const pressed = (click && !was.click) ? 'left' : (right && !was.right) ? 'right' : null;
     if (pressed) {
       use('mouse');
@@ -259,9 +283,9 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   // Turning the phone moves the bars: the zoom tabs follow them once the new layout is in.
   addEventListener('resize', () => requestAnimationFrame(hints));
 
-  // The pictures of the buttons on the zoom tabs and the tools (L, R, A, B, D), from the
+  // The pictures of the buttons on the zoom tabs and the tools (L, R, A, B, D, C), from the
   // console; drawn again when they change (colour, profile, the phone turned).
-  const keySlots = [{ key: zoomOut, button: 'l' }, { key: zoomIn, button: 'r' }, ...toolFaces];
+  const keySlots = [{ key: zoomOut, button: 'l' }, { key: zoomIn, button: 'r' }, ...toolFaces, { key: undoKey, button: 'c' }];
   function keyArt() {
     for (const { key, button } of keySlots) {
       const src = Handheld.art(button);
@@ -289,6 +313,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
       face.classList.toggle('on', using !== 'pad' && tool === name);
       face.setAttribute('aria-label', t({ brush: blockade ? 'block' : 'paint', eraser: blockade ? 'free' : 'erase', bucket: 'fill' }[name]));
     }
+    undoFace.setAttribute('aria-label', t('undo'));
     Handheld.hints(using === 'pad' && openMenu() ? [{ button: 'a', text: t('choose') }, { button: 'b', text: t('close') }] : []);
   }
   function use(kind) {
@@ -314,6 +339,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
 
   function goToScene(id, place) {
     if (!project.scenes.some(s => s.id === id)) return;
+    history.end();
     sceneId = id;
     const s = scene();
     const box = bounds(s) ?? { left: 0, top: 0, right: 0, bottom: 0 };
@@ -388,12 +414,24 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   // What a tool does to one cell, in the part being edited. Returns true if anything changed.
   function apply(using, x, y) {
     const s = scene();
-    let changed;
-    if (part === 'blockade') changed = using === 'eraser' ? block(s, x, y, null) : using === 'bucket' ? fillBlock(s, x, y, blockKind) > 0 : block(s, x, y, blockKind);
-    else if (part === 'buildings') changed = using === 'eraser' ? unplace(s, x, y) : using === 'bucket' ? fillPieces(s, x, y, piece) > 0 : place(s, x, y, piece);
-    else changed = using === 'eraser' ? erase(s, x, y) : using === 'bucket' ? fill(s, x, y, tile) > 0 : paint(s, x, y, tile);
+    const changed = history.change(s, () => {
+      if (part === 'blockade') return using === 'eraser' ? block(s, x, y, null) : using === 'bucket' ? fillBlock(s, x, y, blockKind) > 0 : block(s, x, y, blockKind);
+      if (part === 'buildings') return using === 'eraser' ? unplace(s, x, y) : using === 'bucket' ? fillPieces(s, x, y, piece) > 0 : place(s, x, y, piece);
+      return using === 'eraser' ? erase(s, x, y) : using === 'bucket' ? fill(s, x, y, tile) > 0 : paint(s, x, y, tile);
+    });
     if (changed) onChange();
     return changed;
+  }
+
+  // Undo: the last action comes off, in its scene (the editor goes there if it is not
+  // the one open).
+  function undo() {
+    if (!open) return;
+    const id = history.undo(project);
+    if (id === null) return;
+    if (id !== sceneId) goToScene(id);
+    onChange();
+    render();
   }
 
   // Red cursor when what happens now (or next) erases.
@@ -509,6 +547,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   const endStroke = (e) => {
     if (stroke && e.pointerId === stroke.id) {
       stroke = null;
+      history.end();
       render();
     }
   };
@@ -553,12 +592,15 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     } else if (TOOL_OF[button] && WORKING.has(part)) {
       apply(TOOL_OF[button], cursor.x, cursor.y);
       render();
+    } else if (button === 'c') {
+      undo();
     } else if (button === 'l' || button === 'r') {
       setZoom(zoom + (button === 'l' ? 1 : -1));
     }
   });
   Handheld.on('release', (button) => {
     if (held?.name === button) held = null;
+    if (TOOL_OF[button]) history.end();   // A, B or D let go: the action is over
     if (open && button === 'b') render();
   });
   function tick(now) {

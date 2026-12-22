@@ -149,3 +149,43 @@ export function fillPieces(scene, x, y, piece) {
   }
   return changed;
 }
+
+// Undo. A scene's editable layers as they are now, and back to them.
+const LAYERS = ['terrain', 'blockade', 'buildings'];
+export function snapshot(scene) {
+  return JSON.stringify(LAYERS.map((layer) => scene[layer]));
+}
+export function restore(scene, saved) {
+  JSON.parse(saved).forEach((value, i) => { scene[LAYERS[i]] = value; });
+}
+
+// What Dev Mode can undo: one step per action (a whole stroke, a bucket, a piece), the
+// last `limit` of them. change() runs an edit and, if it is the first change of the action,
+// keeps the scene as it was before; end() closes the action (a button or finger let go).
+export function createHistory(limit = 100) {
+  const steps = [];
+  let acting = false;
+  return {
+    get size() { return steps.length; },
+    change(scene, edit) {
+      const before = acting ? null : snapshot(scene);
+      const changed = edit();
+      if (changed && before !== null) {
+        steps.push({ sceneId: scene.id, before });
+        if (steps.length > limit) steps.shift();
+        acting = true;
+      }
+      return changed;
+    },
+    end() { acting = false; },
+    // Puts the last step's scene back as it was; returns its id (null: nothing to undo).
+    undo(project) {
+      acting = false;
+      const step = steps.pop();
+      const scene = step && project.scenes.find((s) => s.id === step.sceneId);
+      if (!scene) return null;
+      restore(scene, step.before);
+      return scene.id;
+    },
+  };
+}

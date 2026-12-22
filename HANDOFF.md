@@ -92,7 +92,9 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
 - **Botões são escassos.** Só ligar o que o usuário pediu; qualquer outra ligação, propor antes.
   Já foram tentadas e removidas: L/R trocando de cena, C levando o foco ao topo.
   - Ligações atuais do Dev Mode: direções movem o cursor de célula; A pinta, B apaga, D balde
-    (segurar A/B enquanto anda continua pintando); L/R zoom; **segurar L e R juntos (0,4 s)
+    (segurar A/B enquanto anda continua pintando); **C desfaz** (21/12, pedido do usuário: uma
+    ação por vez, um traço inteiro, um balde ou uma peça; também a face no rodapé e Ctrl+Z; sem
+    refazer por enquanto); L/R zoom; **segurar L e R juntos (0,4 s)
     volta ao zoom normal e põe o cursor no personagem** (pedido do usuário); com uma lista aberta, cima/baixo
     escolhem, A confirma, B fecha; analógico direito move a seta, L2/L3 clique esquerdo,
     R2/R3 clique direito (apaga na grade, nada num controle); A clica quando a seta está sobre
