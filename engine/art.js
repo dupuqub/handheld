@@ -152,17 +152,19 @@ function fenceOps(square, around) {
 
 // ---- the hero ----
 
-// 16 x 32, its feet on its cell. 4 pictures a way it faces (standing, step, middle,
-// step); the side ones look left and are mirrored for right. Walking a cell shows a
-// step then the middle; the step's foot changes from one cell to the next.
-const HERO = { down: 1, up: 5, left: 9, right: 9 };
+// One cell, 16 x 16. Two heroes in the sheet, the boy and the girl (player.look; the
+// boy if none), 16 pictures each: a row a way it faces (down, up, left, right) of
+// standing, step, middle, step. Walking a cell shows a step then the middle; the step's
+// foot changes from one cell to the next.
+export const LOOKS = { boy: 0, girl: 16 };
+const HERO = { down: 1, up: 5, left: 9, right: 13 };
 export function heroOps(player, walkSteps) {
   let frame = 0;
   if (player.walking) {
     const late = player.walking.progress / walkSteps >= 0.5;
     frame = late ? 2 : (player.x + player.y) & 1 ? 3 : 1;
   }
-  return [{ ...whole('hero/' + (HERO[player.facing] + frame)), flip: player.facing === 'right' }];
+  return [whole('hero/' + ((LOOKS[player.look] ?? 0) + HERO[player.facing] + frame))];
 }
 
 // Every box the tables above use, to check them against sheets.json (tests).
@@ -173,7 +175,7 @@ export function refsUsed() {
     if (look.island) { refs.add('terrain/' + look.island); refs.add('terrain/' + look.hole); }
   }
   for (const look of Object.values(PIECE)) for (const ref of [look.wall, look.house, look.roof, look.fence, ...(look.sprite || [])]) if (ref) refs.add(ref);
-  for (let id = 1; id <= 12; id++) refs.add('hero/' + id);
+  for (let id = 1; id <= 32; id++) refs.add('hero/' + id);
   return [...refs];
 }
 

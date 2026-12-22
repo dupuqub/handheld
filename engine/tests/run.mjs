@@ -394,13 +394,15 @@ test('art: a fence is one cell whatever its neighbours (16 ways), so it never sh
   }
   equal(pictureSize([{ dx: 0, dy: 0, w: 32, h: 48 }]), [32, 48]);   // a tree keeps its size
 });
-test('art: the hero faces where it goes, mirrored for right, and steps while walking', () => {
-  const look = (player) => { const [o] = heroOps(player, 8); return [o.ref, Boolean(o.flip)]; };
-  equal(look({ facing: 'down', x: 0, y: 0, walking: null }), ['hero/1', false]);
-  equal(look({ facing: 'right', x: 0, y: 0, walking: null }), ['hero/9', true]);
-  equal(look({ facing: 'up', x: 0, y: 0, walking: { progress: 1 } }), ['hero/6', false]);
-  equal(look({ facing: 'up', x: 1, y: 0, walking: { progress: 1 } }), ['hero/8', false]);
-  equal(look({ facing: 'up', x: 1, y: 0, walking: { progress: 5 } }), ['hero/7', false]);
+test('art: the hero is one cell, faces where it goes and steps while walking; boy or girl', () => {
+  const look = (player) => heroOps(player, 8)[0].ref;
+  equal(look({ facing: 'down', x: 0, y: 0, walking: null }), 'hero/1');
+  equal(look({ facing: 'right', x: 0, y: 0, walking: null }), 'hero/13');
+  equal(look({ facing: 'up', x: 0, y: 0, walking: { progress: 1 } }), 'hero/6');
+  equal(look({ facing: 'up', x: 1, y: 0, walking: { progress: 1 } }), 'hero/8');
+  equal(look({ facing: 'up', x: 1, y: 0, walking: { progress: 5 } }), 'hero/7');
+  equal(look({ facing: 'left', x: 0, y: 0, walking: null, look: 'girl' }), 'hero/25');
+  for (let n = 1; n <= 32; n++) equal([n, sheets.sheets.hero.pieces[n].w, sheets.sheets.hero.pieces[n].h], [n, 16, 16]);
 });
 
 console.log(failed ? `\n${failed} failed` : '\nall passed');

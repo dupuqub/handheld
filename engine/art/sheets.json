@@ -295,95 +295,234 @@
   },
   "hero": {
    "width": 64,
-   "height": 96,
+   "height": 128,
    "files": {
-    "color": "hero_color.png",
-    "normal": "hero_normal.png"
+    "color": "hero_color.png"
    },
    "pieces": {
     "1": {
-     "name": "Frente, parado",
+     "name": "Menino, Frente, parado",
      "x": 0,
      "y": 0,
      "w": 16,
-     "h": 32
+     "h": 16
     },
     "2": {
-     "name": "Frente, passo 1",
+     "name": "Menino, Frente, passo 1",
      "x": 16,
      "y": 0,
      "w": 16,
-     "h": 32
+     "h": 16
     },
     "3": {
-     "name": "Frente, meio",
+     "name": "Menino, Frente, meio",
      "x": 32,
      "y": 0,
      "w": 16,
-     "h": 32
+     "h": 16
     },
     "4": {
-     "name": "Frente, passo 2",
+     "name": "Menino, Frente, passo 2",
      "x": 48,
      "y": 0,
      "w": 16,
-     "h": 32
+     "h": 16
     },
     "5": {
-     "name": "Costas, parado",
+     "name": "Menino, Costas, parado",
      "x": 0,
-     "y": 32,
+     "y": 16,
      "w": 16,
-     "h": 32
+     "h": 16
     },
     "6": {
-     "name": "Costas, passo 1",
+     "name": "Menino, Costas, passo 1",
+     "x": 16,
+     "y": 16,
+     "w": 16,
+     "h": 16
+    },
+    "7": {
+     "name": "Menino, Costas, meio",
+     "x": 32,
+     "y": 16,
+     "w": 16,
+     "h": 16
+    },
+    "8": {
+     "name": "Menino, Costas, passo 2",
+     "x": 48,
+     "y": 16,
+     "w": 16,
+     "h": 16
+    },
+    "9": {
+     "name": "Menino, Esquerda, parado",
+     "x": 0,
+     "y": 32,
+     "w": 16,
+     "h": 16
+    },
+    "10": {
+     "name": "Menino, Esquerda, passo 1",
      "x": 16,
      "y": 32,
      "w": 16,
-     "h": 32
+     "h": 16
     },
-    "7": {
-     "name": "Costas, meio",
+    "11": {
+     "name": "Menino, Esquerda, meio",
      "x": 32,
      "y": 32,
      "w": 16,
-     "h": 32
+     "h": 16
     },
-    "8": {
-     "name": "Costas, passo 2",
+    "12": {
+     "name": "Menino, Esquerda, passo 2",
      "x": 48,
      "y": 32,
      "w": 16,
-     "h": 32
+     "h": 16
     },
-    "9": {
-     "name": "Lado, parado",
+    "13": {
+     "name": "Menino, Direita, parado",
+     "x": 0,
+     "y": 48,
+     "w": 16,
+     "h": 16
+    },
+    "14": {
+     "name": "Menino, Direita, passo 1",
+     "x": 16,
+     "y": 48,
+     "w": 16,
+     "h": 16
+    },
+    "15": {
+     "name": "Menino, Direita, meio",
+     "x": 32,
+     "y": 48,
+     "w": 16,
+     "h": 16
+    },
+    "16": {
+     "name": "Menino, Direita, passo 2",
+     "x": 48,
+     "y": 48,
+     "w": 16,
+     "h": 16
+    },
+    "17": {
+     "name": "Menina, Frente, parado",
      "x": 0,
      "y": 64,
      "w": 16,
-     "h": 32
+     "h": 16
     },
-    "10": {
-     "name": "Lado, passo 1",
+    "18": {
+     "name": "Menina, Frente, passo 1",
      "x": 16,
      "y": 64,
      "w": 16,
-     "h": 32
+     "h": 16
     },
-    "11": {
-     "name": "Lado, meio",
+    "19": {
+     "name": "Menina, Frente, meio",
      "x": 32,
      "y": 64,
      "w": 16,
-     "h": 32
+     "h": 16
     },
-    "12": {
-     "name": "Lado, passo 2",
+    "20": {
+     "name": "Menina, Frente, passo 2",
      "x": 48,
      "y": 64,
      "w": 16,
-     "h": 32
+     "h": 16
+    },
+    "21": {
+     "name": "Menina, Costas, parado",
+     "x": 0,
+     "y": 80,
+     "w": 16,
+     "h": 16
+    },
+    "22": {
+     "name": "Menina, Costas, passo 1",
+     "x": 16,
+     "y": 80,
+     "w": 16,
+     "h": 16
+    },
+    "23": {
+     "name": "Menina, Costas, meio",
+     "x": 32,
+     "y": 80,
+     "w": 16,
+     "h": 16
+    },
+    "24": {
+     "name": "Menina, Costas, passo 2",
+     "x": 48,
+     "y": 80,
+     "w": 16,
+     "h": 16
+    },
+    "25": {
+     "name": "Menina, Esquerda, parado",
+     "x": 0,
+     "y": 96,
+     "w": 16,
+     "h": 16
+    },
+    "26": {
+     "name": "Menina, Esquerda, passo 1",
+     "x": 16,
+     "y": 96,
+     "w": 16,
+     "h": 16
+    },
+    "27": {
+     "name": "Menina, Esquerda, meio",
+     "x": 32,
+     "y": 96,
+     "w": 16,
+     "h": 16
+    },
+    "28": {
+     "name": "Menina, Esquerda, passo 2",
+     "x": 48,
+     "y": 96,
+     "w": 16,
+     "h": 16
+    },
+    "29": {
+     "name": "Menina, Direita, parado",
+     "x": 0,
+     "y": 112,
+     "w": 16,
+     "h": 16
+    },
+    "30": {
+     "name": "Menina, Direita, passo 1",
+     "x": 16,
+     "y": 112,
+     "w": 16,
+     "h": 16
+    },
+    "31": {
+     "name": "Menina, Direita, meio",
+     "x": 32,
+     "y": 112,
+     "w": 16,
+     "h": 16
+    },
+    "32": {
+     "name": "Menina, Direita, passo 2",
+     "x": 48,
+     "y": 112,
+     "w": 16,
+     "h": 16
     }
    }
   },
@@ -711,37 +850,6 @@
    ],
    "fps": 8,
    "replaces": "nature/7"
-  },
-  "hero-down": {
-   "sheet": "hero",
-   "frames": [
-    "1",
-    "2",
-    "3",
-    "4"
-   ],
-   "fps": 8
-  },
-  "hero-up": {
-   "sheet": "hero",
-   "frames": [
-    "5",
-    "6",
-    "7",
-    "8"
-   ],
-   "fps": 8
-  },
-  "hero-side": {
-   "sheet": "hero",
-   "frames": [
-    "9",
-    "10",
-    "11",
-    "12"
-   ],
-   "fps": 8,
-   "mirror_for": "right"
   }
  }
 }
