@@ -62,6 +62,14 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
 - **Passar atrás da casa** (22/12, pedido do usuário): a casa (telhados e paredes juntos) é
   desenhada pela fileira da frente, então, sem o bloqueio no topo do telhado, o herói anda
   atrás dela e some (a cabeça aparece acima da beirada, ele tem 2 blocos de altura).
+- **Itens e cultivo** (22/12): prévias em `art/adventure/previas/` (64 itens, 16 plantas em
+  4 estágios), recortadas por `tools/cut_item_sheets.py` em `engine/art/items_color.png` e
+  `crops_color.png` (folhas `items` e `crops` do `sheets.json`, com nomes). Ainda nada as
+  usa. Peças novas no kit: **pedra** e **toco** (arte `nature/5` e `nature/6`). Plano
+  combinado, um passo por vez, no README das prévias: abas de edição (vida, ferramenta,
+  o que deixa; força dos itens), inventário embaixo tipo Minecraft com L/R, golpes
+  segurando A (árvore 7 de vida vira toco, pedra 7 some, fica no save; machado e picareta
+  1 de força), depois cultivo.
 - **Herói de 1 bloco** (22/12): chegaram dois heróis de 16 × 16 (menino de boné e menina),
   4 direções × 4 quadros, com a direita desenhada (sem espelhar). Estão em
   `engine/art/hero_color.png` (menino nas 4 fileiras de cima, menina nas de baixo). O jogo

@@ -427,6 +427,14 @@ test('art: a fence is one cell whatever its neighbours (16 ways), so it never sh
   }
   equal(pictureSize([{ dx: 0, dy: 0, w: 32, h: 48 }]), [32, 48]);   // a tree keeps its size
 });
+test('art: the item and crop sheets: 64 pictures each, 16 x 16 on a grid; axe and pickaxe where the tables say', () => {
+  for (const [sheet, columns] of [['items', 8], ['crops', 4]]) {
+    const pieces = Object.entries(sheets.sheets[sheet].pieces);
+    equal([sheet, pieces.length], [sheet, 64]);
+    for (const [id, box] of pieces) equal([sheet, id, box.w, box.h, box.x, box.y], [sheet, id, 16, 16, ((id - 1) % columns) * 16, Math.floor((id - 1) / columns) * 16]);
+  }
+  equal([sheets.sheets.items.pieces[1].name, sheets.sheets.items.pieces[2].name], ['Ferramentas: Picareta', 'Ferramentas: Machado']);
+});
 test('art: the hero is one cell, faces where it goes and steps while walking; boy or girl', () => {
   const look = (player) => heroOps(player, 8)[0].ref;
   equal(look({ facing: 'down', x: 0, y: 0, walking: null }), 'hero/1');

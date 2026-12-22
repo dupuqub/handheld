@@ -7,12 +7,21 @@ Apresentações ampliadas, para referência. Ainda não são as folhas que a eng
 | `inventario.png` | 64 itens de 16 × 16 em 8 grupos de 8: ferramentas, equipamento, horta, frutas e coleta, poções, alimentos, materiais, aventura. |
 | `cultivo.png` | 16 plantas em 4 estágios (semente, muda, imatura, madura), 16 × 16 cada. |
 
-Falta: as folhas originais em 16 × 16 (sem ampliar, fundo transparente), que vão para
-`engine/art/` com as suas entradas no `sheets.json`.
+As folhas que a engine lê já estão em `engine/art/`, recortadas destas prévias (16 × 16,
+fundo transparente), com nomes no `sheets.json`:
+
+- `items_color.png` (128 × 128): 8 grupos em linhas, na ordem acima; `items/1` picareta,
+  `items/2` machado.
+- `crops_color.png` (64 × 256): uma planta por linha, as 16 na ordem da prévia (esquerda,
+  depois direita); colunas semente, muda, imatura, madura.
+
+Se uma prévia mudar, refaça as duas com `python3 tools/cut_item_sheets.py` (ele confere a
+grade e para se ela não bater). Folhas originais do artista, quando vierem, substituem
+estas.
 
 Plano (22/12, combinado com o usuário, um passo de cada vez):
 
-1. Arte dos itens e as peças pedra e toco no kit.
+1. Arte dos itens e as peças pedra e toco no kit (feito 22/12).
 2. Mock das abas de edição: vida, ferramenta que quebra e o que deixa, para cada
    peça; força, para cada item.
 3. As abas de verdade.

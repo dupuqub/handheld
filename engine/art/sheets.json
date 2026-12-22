@@ -760,6 +760,920 @@
      "h": 32
     }
    }
+  },
+  "items": {
+   "width": 128,
+   "height": 128,
+   "files": {
+    "color": "items_color.png"
+   },
+   "pieces": {
+    "1": {
+     "name": "Ferramentas: Picareta",
+     "x": 0,
+     "y": 0,
+     "w": 16,
+     "h": 16
+    },
+    "2": {
+     "name": "Ferramentas: Machado",
+     "x": 16,
+     "y": 0,
+     "w": 16,
+     "h": 16
+    },
+    "3": {
+     "name": "Ferramentas: Pá",
+     "x": 32,
+     "y": 0,
+     "w": 16,
+     "h": 16
+    },
+    "4": {
+     "name": "Ferramentas: Enxada",
+     "x": 48,
+     "y": 0,
+     "w": 16,
+     "h": 16
+    },
+    "5": {
+     "name": "Ferramentas: Foice",
+     "x": 64,
+     "y": 0,
+     "w": 16,
+     "h": 16
+    },
+    "6": {
+     "name": "Ferramentas: Regador",
+     "x": 80,
+     "y": 0,
+     "w": 16,
+     "h": 16
+    },
+    "7": {
+     "name": "Ferramentas: Vara de pesca",
+     "x": 96,
+     "y": 0,
+     "w": 16,
+     "h": 16
+    },
+    "8": {
+     "name": "Ferramentas: Martelo",
+     "x": 112,
+     "y": 0,
+     "w": 16,
+     "h": 16
+    },
+    "9": {
+     "name": "Equipamento: Espada",
+     "x": 0,
+     "y": 16,
+     "w": 16,
+     "h": 16
+    },
+    "10": {
+     "name": "Equipamento: Escudo",
+     "x": 16,
+     "y": 16,
+     "w": 16,
+     "h": 16
+    },
+    "11": {
+     "name": "Equipamento: Arco",
+     "x": 32,
+     "y": 16,
+     "w": 16,
+     "h": 16
+    },
+    "12": {
+     "name": "Equipamento: Cetro",
+     "x": 48,
+     "y": 16,
+     "w": 16,
+     "h": 16
+    },
+    "13": {
+     "name": "Equipamento: Elmo",
+     "x": 64,
+     "y": 16,
+     "w": 16,
+     "h": 16
+    },
+    "14": {
+     "name": "Equipamento: Bota",
+     "x": 80,
+     "y": 16,
+     "w": 16,
+     "h": 16
+    },
+    "15": {
+     "name": "Equipamento: Anel",
+     "x": 96,
+     "y": 16,
+     "w": 16,
+     "h": 16
+    },
+    "16": {
+     "name": "Equipamento: Amuleto",
+     "x": 112,
+     "y": 16,
+     "w": 16,
+     "h": 16
+    },
+    "17": {
+     "name": "Horta: Cenoura",
+     "x": 0,
+     "y": 32,
+     "w": 16,
+     "h": 16
+    },
+    "18": {
+     "name": "Horta: Tomate",
+     "x": 16,
+     "y": 32,
+     "w": 16,
+     "h": 16
+    },
+    "19": {
+     "name": "Horta: Nabo",
+     "x": 32,
+     "y": 32,
+     "w": 16,
+     "h": 16
+    },
+    "20": {
+     "name": "Horta: Batata",
+     "x": 48,
+     "y": 32,
+     "w": 16,
+     "h": 16
+    },
+    "21": {
+     "name": "Horta: Milho",
+     "x": 64,
+     "y": 32,
+     "w": 16,
+     "h": 16
+    },
+    "22": {
+     "name": "Horta: Abóbora",
+     "x": 80,
+     "y": 32,
+     "w": 16,
+     "h": 16
+    },
+    "23": {
+     "name": "Horta: Berinjela",
+     "x": 96,
+     "y": 32,
+     "w": 16,
+     "h": 16
+    },
+    "24": {
+     "name": "Horta: Repolho",
+     "x": 112,
+     "y": 32,
+     "w": 16,
+     "h": 16
+    },
+    "25": {
+     "name": "Frutas e coleta: Maçã",
+     "x": 0,
+     "y": 48,
+     "w": 16,
+     "h": 16
+    },
+    "26": {
+     "name": "Frutas e coleta: Morango",
+     "x": 16,
+     "y": 48,
+     "w": 16,
+     "h": 16
+    },
+    "27": {
+     "name": "Frutas e coleta: Uva",
+     "x": 32,
+     "y": 48,
+     "w": 16,
+     "h": 16
+    },
+    "28": {
+     "name": "Frutas e coleta: Cereja",
+     "x": 48,
+     "y": 48,
+     "w": 16,
+     "h": 16
+    },
+    "29": {
+     "name": "Frutas e coleta: Cogumelo",
+     "x": 64,
+     "y": 48,
+     "w": 16,
+     "h": 16
+    },
+    "30": {
+     "name": "Frutas e coleta: Erva",
+     "x": 80,
+     "y": 48,
+     "w": 16,
+     "h": 16
+    },
+    "31": {
+     "name": "Frutas e coleta: Flor",
+     "x": 96,
+     "y": 48,
+     "w": 16,
+     "h": 16
+    },
+    "32": {
+     "name": "Frutas e coleta: Trigo",
+     "x": 112,
+     "y": 48,
+     "w": 16,
+     "h": 16
+    },
+    "33": {
+     "name": "Poções: Poção vermelha",
+     "x": 0,
+     "y": 64,
+     "w": 16,
+     "h": 16
+    },
+    "34": {
+     "name": "Poções: Poção azul",
+     "x": 16,
+     "y": 64,
+     "w": 16,
+     "h": 16
+    },
+    "35": {
+     "name": "Poções: Poção verde",
+     "x": 32,
+     "y": 64,
+     "w": 16,
+     "h": 16
+    },
+    "36": {
+     "name": "Poções: Poção amarela",
+     "x": 48,
+     "y": 64,
+     "w": 16,
+     "h": 16
+    },
+    "37": {
+     "name": "Poções: Poção roxa",
+     "x": 64,
+     "y": 64,
+     "w": 16,
+     "h": 16
+    },
+    "38": {
+     "name": "Poções: Poção ciano",
+     "x": 80,
+     "y": 64,
+     "w": 16,
+     "h": 16
+    },
+    "39": {
+     "name": "Poções: Poção laranja",
+     "x": 96,
+     "y": 64,
+     "w": 16,
+     "h": 16
+    },
+    "40": {
+     "name": "Poções: Poção rosa",
+     "x": 112,
+     "y": 64,
+     "w": 16,
+     "h": 16
+    },
+    "41": {
+     "name": "Alimentos: Pão",
+     "x": 0,
+     "y": 80,
+     "w": 16,
+     "h": 16
+    },
+    "42": {
+     "name": "Alimentos: Queijo",
+     "x": 16,
+     "y": 80,
+     "w": 16,
+     "h": 16
+    },
+    "43": {
+     "name": "Alimentos: Ovo",
+     "x": 32,
+     "y": 80,
+     "w": 16,
+     "h": 16
+    },
+    "44": {
+     "name": "Alimentos: Peixe",
+     "x": 48,
+     "y": 80,
+     "w": 16,
+     "h": 16
+    },
+    "45": {
+     "name": "Alimentos: Carne",
+     "x": 64,
+     "y": 80,
+     "w": 16,
+     "h": 16
+    },
+    "46": {
+     "name": "Alimentos: Sopa",
+     "x": 80,
+     "y": 80,
+     "w": 16,
+     "h": 16
+    },
+    "47": {
+     "name": "Alimentos: Geleia",
+     "x": 96,
+     "y": 80,
+     "w": 16,
+     "h": 16
+    },
+    "48": {
+     "name": "Alimentos: Bolo",
+     "x": 112,
+     "y": 80,
+     "w": 16,
+     "h": 16
+    },
+    "49": {
+     "name": "Materiais: Tora",
+     "x": 0,
+     "y": 96,
+     "w": 16,
+     "h": 16
+    },
+    "50": {
+     "name": "Materiais: Pedra",
+     "x": 16,
+     "y": 96,
+     "w": 16,
+     "h": 16
+    },
+    "51": {
+     "name": "Materiais: Carvão",
+     "x": 32,
+     "y": 96,
+     "w": 16,
+     "h": 16
+    },
+    "52": {
+     "name": "Materiais: Ferro",
+     "x": 48,
+     "y": 96,
+     "w": 16,
+     "h": 16
+    },
+    "53": {
+     "name": "Materiais: Ouro",
+     "x": 64,
+     "y": 96,
+     "w": 16,
+     "h": 16
+    },
+    "54": {
+     "name": "Materiais: Diamante",
+     "x": 80,
+     "y": 96,
+     "w": 16,
+     "h": 16
+    },
+    "55": {
+     "name": "Materiais: Rubi",
+     "x": 96,
+     "y": 96,
+     "w": 16,
+     "h": 16
+    },
+    "56": {
+     "name": "Materiais: Safira",
+     "x": 112,
+     "y": 96,
+     "w": 16,
+     "h": 16
+    },
+    "57": {
+     "name": "Aventura: Moeda",
+     "x": 0,
+     "y": 112,
+     "w": 16,
+     "h": 16
+    },
+    "58": {
+     "name": "Aventura: Chave",
+     "x": 16,
+     "y": 112,
+     "w": 16,
+     "h": 16
+    },
+    "59": {
+     "name": "Aventura: Baú",
+     "x": 32,
+     "y": 112,
+     "w": 16,
+     "h": 16
+    },
+    "60": {
+     "name": "Aventura: Mapa",
+     "x": 48,
+     "y": 112,
+     "w": 16,
+     "h": 16
+    },
+    "61": {
+     "name": "Aventura: Bússola",
+     "x": 64,
+     "y": 112,
+     "w": 16,
+     "h": 16
+    },
+    "62": {
+     "name": "Aventura: Lanterna",
+     "x": 80,
+     "y": 112,
+     "w": 16,
+     "h": 16
+    },
+    "63": {
+     "name": "Aventura: Bomba",
+     "x": 96,
+     "y": 112,
+     "w": 16,
+     "h": 16
+    },
+    "64": {
+     "name": "Aventura: Pergaminho",
+     "x": 112,
+     "y": 112,
+     "w": 16,
+     "h": 16
+    }
+   }
+  },
+  "crops": {
+   "width": 64,
+   "height": 256,
+   "files": {
+    "color": "crops_color.png"
+   },
+   "pieces": {
+    "1": {
+     "name": "Cenoura, semente",
+     "x": 0,
+     "y": 0,
+     "w": 16,
+     "h": 16
+    },
+    "2": {
+     "name": "Cenoura, muda",
+     "x": 16,
+     "y": 0,
+     "w": 16,
+     "h": 16
+    },
+    "3": {
+     "name": "Cenoura, imatura",
+     "x": 32,
+     "y": 0,
+     "w": 16,
+     "h": 16
+    },
+    "4": {
+     "name": "Cenoura, madura",
+     "x": 48,
+     "y": 0,
+     "w": 16,
+     "h": 16
+    },
+    "5": {
+     "name": "Tomate, semente",
+     "x": 0,
+     "y": 16,
+     "w": 16,
+     "h": 16
+    },
+    "6": {
+     "name": "Tomate, muda",
+     "x": 16,
+     "y": 16,
+     "w": 16,
+     "h": 16
+    },
+    "7": {
+     "name": "Tomate, imatura",
+     "x": 32,
+     "y": 16,
+     "w": 16,
+     "h": 16
+    },
+    "8": {
+     "name": "Tomate, madura",
+     "x": 48,
+     "y": 16,
+     "w": 16,
+     "h": 16
+    },
+    "9": {
+     "name": "Nabo, semente",
+     "x": 0,
+     "y": 32,
+     "w": 16,
+     "h": 16
+    },
+    "10": {
+     "name": "Nabo, muda",
+     "x": 16,
+     "y": 32,
+     "w": 16,
+     "h": 16
+    },
+    "11": {
+     "name": "Nabo, imatura",
+     "x": 32,
+     "y": 32,
+     "w": 16,
+     "h": 16
+    },
+    "12": {
+     "name": "Nabo, madura",
+     "x": 48,
+     "y": 32,
+     "w": 16,
+     "h": 16
+    },
+    "13": {
+     "name": "Batata, semente",
+     "x": 0,
+     "y": 48,
+     "w": 16,
+     "h": 16
+    },
+    "14": {
+     "name": "Batata, muda",
+     "x": 16,
+     "y": 48,
+     "w": 16,
+     "h": 16
+    },
+    "15": {
+     "name": "Batata, imatura",
+     "x": 32,
+     "y": 48,
+     "w": 16,
+     "h": 16
+    },
+    "16": {
+     "name": "Batata, madura",
+     "x": 48,
+     "y": 48,
+     "w": 16,
+     "h": 16
+    },
+    "17": {
+     "name": "Milho, semente",
+     "x": 0,
+     "y": 64,
+     "w": 16,
+     "h": 16
+    },
+    "18": {
+     "name": "Milho, muda",
+     "x": 16,
+     "y": 64,
+     "w": 16,
+     "h": 16
+    },
+    "19": {
+     "name": "Milho, imatura",
+     "x": 32,
+     "y": 64,
+     "w": 16,
+     "h": 16
+    },
+    "20": {
+     "name": "Milho, madura",
+     "x": 48,
+     "y": 64,
+     "w": 16,
+     "h": 16
+    },
+    "21": {
+     "name": "Abóbora, semente",
+     "x": 0,
+     "y": 80,
+     "w": 16,
+     "h": 16
+    },
+    "22": {
+     "name": "Abóbora, muda",
+     "x": 16,
+     "y": 80,
+     "w": 16,
+     "h": 16
+    },
+    "23": {
+     "name": "Abóbora, imatura",
+     "x": 32,
+     "y": 80,
+     "w": 16,
+     "h": 16
+    },
+    "24": {
+     "name": "Abóbora, madura",
+     "x": 48,
+     "y": 80,
+     "w": 16,
+     "h": 16
+    },
+    "25": {
+     "name": "Berinjela, semente",
+     "x": 0,
+     "y": 96,
+     "w": 16,
+     "h": 16
+    },
+    "26": {
+     "name": "Berinjela, muda",
+     "x": 16,
+     "y": 96,
+     "w": 16,
+     "h": 16
+    },
+    "27": {
+     "name": "Berinjela, imatura",
+     "x": 32,
+     "y": 96,
+     "w": 16,
+     "h": 16
+    },
+    "28": {
+     "name": "Berinjela, madura",
+     "x": 48,
+     "y": 96,
+     "w": 16,
+     "h": 16
+    },
+    "29": {
+     "name": "Repolho, semente",
+     "x": 0,
+     "y": 112,
+     "w": 16,
+     "h": 16
+    },
+    "30": {
+     "name": "Repolho, muda",
+     "x": 16,
+     "y": 112,
+     "w": 16,
+     "h": 16
+    },
+    "31": {
+     "name": "Repolho, imatura",
+     "x": 32,
+     "y": 112,
+     "w": 16,
+     "h": 16
+    },
+    "32": {
+     "name": "Repolho, madura",
+     "x": 48,
+     "y": 112,
+     "w": 16,
+     "h": 16
+    },
+    "33": {
+     "name": "Maçã, semente",
+     "x": 0,
+     "y": 128,
+     "w": 16,
+     "h": 16
+    },
+    "34": {
+     "name": "Maçã, muda",
+     "x": 16,
+     "y": 128,
+     "w": 16,
+     "h": 16
+    },
+    "35": {
+     "name": "Maçã, imatura",
+     "x": 32,
+     "y": 128,
+     "w": 16,
+     "h": 16
+    },
+    "36": {
+     "name": "Maçã, madura",
+     "x": 48,
+     "y": 128,
+     "w": 16,
+     "h": 16
+    },
+    "37": {
+     "name": "Morango, semente",
+     "x": 0,
+     "y": 144,
+     "w": 16,
+     "h": 16
+    },
+    "38": {
+     "name": "Morango, muda",
+     "x": 16,
+     "y": 144,
+     "w": 16,
+     "h": 16
+    },
+    "39": {
+     "name": "Morango, imatura",
+     "x": 32,
+     "y": 144,
+     "w": 16,
+     "h": 16
+    },
+    "40": {
+     "name": "Morango, madura",
+     "x": 48,
+     "y": 144,
+     "w": 16,
+     "h": 16
+    },
+    "41": {
+     "name": "Uva, semente",
+     "x": 0,
+     "y": 160,
+     "w": 16,
+     "h": 16
+    },
+    "42": {
+     "name": "Uva, muda",
+     "x": 16,
+     "y": 160,
+     "w": 16,
+     "h": 16
+    },
+    "43": {
+     "name": "Uva, imatura",
+     "x": 32,
+     "y": 160,
+     "w": 16,
+     "h": 16
+    },
+    "44": {
+     "name": "Uva, madura",
+     "x": 48,
+     "y": 160,
+     "w": 16,
+     "h": 16
+    },
+    "45": {
+     "name": "Cereja, semente",
+     "x": 0,
+     "y": 176,
+     "w": 16,
+     "h": 16
+    },
+    "46": {
+     "name": "Cereja, muda",
+     "x": 16,
+     "y": 176,
+     "w": 16,
+     "h": 16
+    },
+    "47": {
+     "name": "Cereja, imatura",
+     "x": 32,
+     "y": 176,
+     "w": 16,
+     "h": 16
+    },
+    "48": {
+     "name": "Cereja, madura",
+     "x": 48,
+     "y": 176,
+     "w": 16,
+     "h": 16
+    },
+    "49": {
+     "name": "Cogumelo, semente",
+     "x": 0,
+     "y": 192,
+     "w": 16,
+     "h": 16
+    },
+    "50": {
+     "name": "Cogumelo, muda",
+     "x": 16,
+     "y": 192,
+     "w": 16,
+     "h": 16
+    },
+    "51": {
+     "name": "Cogumelo, imatura",
+     "x": 32,
+     "y": 192,
+     "w": 16,
+     "h": 16
+    },
+    "52": {
+     "name": "Cogumelo, madura",
+     "x": 48,
+     "y": 192,
+     "w": 16,
+     "h": 16
+    },
+    "53": {
+     "name": "Erva medicinal, semente",
+     "x": 0,
+     "y": 208,
+     "w": 16,
+     "h": 16
+    },
+    "54": {
+     "name": "Erva medicinal, muda",
+     "x": 16,
+     "y": 208,
+     "w": 16,
+     "h": 16
+    },
+    "55": {
+     "name": "Erva medicinal, imatura",
+     "x": 32,
+     "y": 208,
+     "w": 16,
+     "h": 16
+    },
+    "56": {
+     "name": "Erva medicinal, madura",
+     "x": 48,
+     "y": 208,
+     "w": 16,
+     "h": 16
+    },
+    "57": {
+     "name": "Flor lunar, semente",
+     "x": 0,
+     "y": 224,
+     "w": 16,
+     "h": 16
+    },
+    "58": {
+     "name": "Flor lunar, muda",
+     "x": 16,
+     "y": 224,
+     "w": 16,
+     "h": 16
+    },
+    "59": {
+     "name": "Flor lunar, imatura",
+     "x": 32,
+     "y": 224,
+     "w": 16,
+     "h": 16
+    },
+    "60": {
+     "name": "Flor lunar, madura",
+     "x": 48,
+     "y": 224,
+     "w": 16,
+     "h": 16
+    },
+    "61": {
+     "name": "Trigo, semente",
+     "x": 0,
+     "y": 240,
+     "w": 16,
+     "h": 16
+    },
+    "62": {
+     "name": "Trigo, muda",
+     "x": 16,
+     "y": 240,
+     "w": 16,
+     "h": 16
+    },
+    "63": {
+     "name": "Trigo, imatura",
+     "x": 32,
+     "y": 240,
+     "w": 16,
+     "h": 16
+    },
+    "64": {
+     "name": "Trigo, madura",
+     "x": 48,
+     "y": 240,
+     "w": 16,
+     "h": 16
+    }
+   }
   }
  },
  "animations": {

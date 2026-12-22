@@ -248,6 +248,43 @@ const CRATE = [
   '..zzzzzzzzzzzz..',
 ];
 
+const ROCK = [
+  '................',
+  '................',
+  '................',
+  '................',
+  '.....kkkkk......',
+  '....kjjjjmkk....',
+  '...kjjjjmmmmk...',
+  '..kjjjmmmmmmMk..',
+  '..kjjmmmmmmmMk..',
+  '.kjjmmmmmmmMMMk.',
+  '.kjmmmmmmmMMMMk.',
+  '.kmmmmmmmMMMMMk.',
+  '.kMmmmmMMMMMMMk.',
+  '..kkMMMMMMMMkk..',
+  '...zkkkkkkkkz...',
+  '....zzzzzzzz....',
+];
+const STUMP = [
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+  '....kkkkkkkk....',
+  '...kllllllllk...',
+  '...kloootolTk...',
+  '...kTllllllTk...',
+  '...ktttttttTk...',
+  '...ktTttttTTk...',
+  '...ktttTtttTk...',
+  '..kktttttttTkk..',
+  '.kTTkTtttTkkTTk.',
+  '.kkkzkkkkkkzkkk.',
+  '....zzzzzzzz....',
+];
+
 // name -> { label, blockade (what its cell gets when placed: a kind of project.js
 // BLOCKADES, or nothing), join (it looks at its neighbours),
 // art(around, self, variant) -> rows, variants (how many) }.
@@ -263,6 +300,8 @@ export const PIECES = {
   bush: { label: { pt: 'Arbusto', en: 'Bush' }, blockade: 'block', variants: 2, art: (a, s, v) => rows(bush(v === 1)) },
   lamp: { label: { pt: 'Poste', en: 'Lamp' }, blockade: 'block', art: () => LAMP },
   crate: { label: { pt: 'Caixote', en: 'Crate' }, blockade: 'block', art: () => CRATE },
+  rock: { label: { pt: 'Pedra', en: 'Rock' }, blockade: 'block', art: () => ROCK },
+  stump: { label: { pt: 'Toco', en: 'Stump' }, blockade: 'block', art: () => STUMP },
 };
 
 // What a piece on a cell looks like: its art and a key for caching the picture (the same

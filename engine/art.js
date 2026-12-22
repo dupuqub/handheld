@@ -93,6 +93,8 @@ const PIECE = {
   bush: { sprite: ['nature/3', 'nature/4'] },
   lamp: { sprite: ['nature/7'] },
   crate: { sprite: ['nature/8'] },
+  rock: { sprite: ['nature/5'] },
+  stump: { sprite: ['nature/6'] },
 };
 const BODY = new Set(['wall', 'window', 'door']);   // a house's walls, the ones that join
 
