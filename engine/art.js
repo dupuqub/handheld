@@ -18,9 +18,7 @@ const QUADRANTS = [[0, 0], [1, 0], [0, 1], [1, 1]];   // [qx, qy]: left/right, t
 // ---- ground ----
 
 // Each ground: its plain cells (weighted; `over` is a small thing drawn on top: flowers,
-// a tuft, a twig) and, for those grass spills onto, two samples of 3 x 3 cells: an island
-// of the ground in grass (its edges and outer corners) and a hole of grass in the ground
-// (its inner corners).
+// a tuft, a twig).
 const GROUND = {
   grass: {
     cells: [
@@ -28,37 +26,56 @@ const GROUND = {
       { cell: '1', weight: 1, over: '14' }, { cell: '1', weight: 1, over: '15' }, { cell: '1', weight: 1, over: '16' },
     ],
   },
-  dirt: { cells: [{ cell: '5', weight: 4 }, { cell: '6', weight: 2 }, { cell: '7', weight: 1 }], island: '17', hole: '18' },
-  stone: { cells: [{ cell: '8', weight: 4 }, { cell: '9', weight: 2 }, { cell: '10', weight: 1 }], island: '19', hole: '20' },
-  water: { cells: [{ cell: '11', weight: 4 }, { cell: '12', weight: 2 }, { cell: '13', weight: 1 }], island: '21', hole: '22' },
+  dirt: { cells: [{ cell: '5', weight: 4 }, { cell: '6', weight: 2 }, { cell: '7', weight: 1 }] },
+  stone: { cells: [{ cell: '8', weight: 4 }, { cell: '9', weight: 2 }, { cell: '10', weight: 1 }] },
+  water: { cells: [{ cell: '11', weight: 4 }, { cell: '12', weight: 2 }, { cell: '13', weight: 1 }] },
 };
-const SPILLS = 'grass';   // the ground that spills over the others' edges
+
+// Who is on top where two grounds meet, highest first: the higher one makes the edge
+// (grass spills over all; the bank between dirt and water is the dirt's).
+export const ABOVE = ['grass', 'stone', 'dirt', 'water'];
+const rank = (ground) => { const i = ABOVE.indexOf(ground); return i < 0 ? ABOVE.length : i; };
+
+// The edges, by pair: EDGES[upper][lower] = two samples of 3 x 3 cells: an island of the
+// lower ground in the upper one (its edges and outer corners) and a hole of the upper in
+// the lower (its inner corners).
+const EDGES = {
+  grass: { dirt: { island: '17', hole: '18' }, stone: { island: '19', hole: '20' }, water: { island: '21', hole: '22' } },
+  stone: { water: { island: '25', hole: '26' }, dirt: { island: '27', hole: '28' } },
+  dirt: { water: { island: '23', hole: '24' } },
+};
+// Edges asked of the artist (art/adventure/PEDIDO-MARGENS.md) and not in the sheets yet:
+// until they come, those meetings stay a straight cut. Empty it when they arrive.
+export const ARRIVING = ['23', '24', '25', '26', '27', '28'].map((id) => 'terrain/' + id);
 
 // A part: `w` x `h` pixels from (sx, sy) of the box `ref`, put at (dx, dy); no w/h: the
 // whole box. flip: mirrored left to right.
 const whole = (ref, dx = 0, dy = 0) => ({ ref, sx: 0, sy: 0, dx, dy });
 const part = (ref, sx, sy, w, h, dx, dy) => ({ ref, sx, sy, w, h, dx, dy });
 
-// A ground cell: its plain cell, then each quarter that touches grass taken from the
-// samples, so any shape works (a lone cell, a path one cell wide, a lake). around: the
-// grounds of the 8 cells around (up, down, left, right, upLeft, upRight, downLeft,
-// downRight). hash: the cell's number (tiles.js cellHash), for the plain cell.
-export function groundOps(ground, around, hash) {
+// A ground cell: its plain cell, then each quarter that touches a higher ground taken from
+// the pair's samples, so any shape works (a lone cell, a path one cell wide, a lake).
+// around: the grounds of the 8 cells around (up, down, left, right, upLeft, upRight,
+// downLeft, downRight). hash: the cell's number (tiles.js cellHash), for the plain cell.
+// has(ref): the sheets have that box (an edge still to come is left out).
+// Where three grounds meet, a quarter takes the highest of its neighbours, and every
+// higher ground counts as that one's side.
+export function groundOps(ground, around, hash, has = () => true) {
   const look = GROUND[ground];
   if (!look) return null;
   const plain = weighted(look.cells, hash);
   const ops = [whole('terrain/' + plain.cell)];
   if (plain.over) ops.push(whole('terrain/' + plain.over));
-  if (!look.island) return ops;
-  const open = (side) => around[side] === SPILLS;
+  const higher = (name) => GROUND[name] && rank(name) < rank(ground);
   for (const [qx, qy] of QUADRANTS) {
-    const side = open(qx ? 'right' : 'left');
-    const end = open(qy ? 'down' : 'up');
-    const corner = open((qy ? 'down' : 'up') + (qx ? 'Right' : 'Left'));
+    const names = { side: around[qx ? 'right' : 'left'], end: around[qy ? 'down' : 'up'], corner: around[(qy ? 'down' : 'up') + (qx ? 'Right' : 'Left')] };
+    const over = Object.values(names).filter(higher).sort((a, b) => rank(a) - rank(b))[0];
+    const edge = over && EDGES[over]?.[ground];
+    if (!edge || !has('terrain/' + edge.island) || !has('terrain/' + edge.hole)) continue;
+    const side = higher(names.side), end = higher(names.end);
     let sample, col, row;
-    if (side || end) [sample, col, row] = [look.island, side ? qx * 2 : 1, end ? qy * 2 : 1];
-    else if (corner) [sample, col, row] = [look.hole, 2 - qx * 2, 2 - qy * 2];
-    else continue;
+    if (side || end) [sample, col, row] = [edge.island, side ? qx * 2 : 1, end ? qy * 2 : 1];
+    else [sample, col, row] = [edge.hole, 2 - qx * 2, 2 - qy * 2];
     ops.push(part('terrain/' + sample, col * TILE + qx * HALF, row * TILE + qy * HALF, HALF, HALF, qx * HALF, qy * HALF));
   }
   return ops;
@@ -174,8 +191,8 @@ export function refsUsed() {
   const refs = new Set();
   for (const look of Object.values(GROUND)) {
     for (const c of look.cells) { refs.add('terrain/' + c.cell); if (c.over) refs.add('terrain/' + c.over); }
-    if (look.island) { refs.add('terrain/' + look.island); refs.add('terrain/' + look.hole); }
   }
+  for (const lower of Object.values(EDGES)) for (const edge of Object.values(lower)) { refs.add('terrain/' + edge.island); refs.add('terrain/' + edge.hole); }
   for (const look of Object.values(PIECE)) for (const ref of [look.wall, look.house, look.roof, look.fence, ...(look.sprite || [])]) if (ref) refs.add(ref);
   for (let id = 1; id <= 32; id++) refs.add('hero/' + id);
   return [...refs];
@@ -213,6 +230,9 @@ export function moving(animations) {
   }
   return out;
 }
+
+// The sheets have this box (false before the art is loaded).
+export const hasBox = (ref) => Boolean(atlas?.boxes[ref]);
 
 // The box a ref shows at `time` (seconds): its animation's frame of the moment, or itself.
 function boxAt(ref, time) {

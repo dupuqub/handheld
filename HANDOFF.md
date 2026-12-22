@@ -62,6 +62,11 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
 - **Passar atrás da casa** (22/12, pedido do usuário): a casa (telhados e paredes juntos) é
   desenhada pela fileira da frente, então, sem o bloqueio no topo do telhado, o herói anda
   atrás dela e some (a cabeça aparece acima da beirada, ele tem 2 blocos de altura).
+- **Margens entre chãos** (22/12): a engine faz bordas por par de chãos, e quem é mais alto
+  desenha a margem (`ABOVE` em `art.js`: grama > pedra > terra > água). Os pares com a grama
+  já têm arte (17–22). Os pares água/terra, água/pedra e terra/pedra (23–28) foram pedidos
+  à Astra (`art/adventure/PEDIDO-MARGENS.md`); até chegarem, esses encontros ficam com o
+  corte reto, como antes. Quando chegarem, esvazie `ARRIVING` (um teste avisa).
 - **Itens e cultivo** (22/12): prévias em `art/adventure/previas/` (64 itens, 16 plantas em
   4 estágios), recortadas por `tools/cut_item_sheets.py` em `engine/art/items_color.png` e
   `crops_color.png` (folhas `items` e `crops` do `sheets.json`, com nomes). Ainda nada as

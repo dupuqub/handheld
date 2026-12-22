@@ -6,7 +6,7 @@
 
 import { TILE, findScene, bounds } from './project.js';
 import { playerPixel, WALK_STEPS } from './sim.js';
-import { picture as sheetPicture, groundOps, pieceOps, heroOps } from './art.js';
+import { picture as sheetPicture, groundOps, pieceOps, heroOps, hasBox } from './art.js';
 import { TILES, PALETTE, variantOf, edgeArt, cellHash } from './tiles.js';
 import { PIECES, PIECE_PALETTE, pieceLook, standingRow } from './pieces.js';
 
@@ -102,7 +102,7 @@ export function draw(context, world, project, options = {}) {
       const sheet = name && sheetPicture(groundOps(name, {
         up: ground(0, -1), down: ground(0, 1), left: ground(-1, 0), right: ground(1, 0),
         upLeft: ground(-1, -1), upRight: ground(1, -1), downLeft: ground(-1, 1), downRight: ground(1, 1),
-      }, cellHash(scene.id, x, y)), time);
+      }, cellHash(scene.id, x, y), hasBox), time);
       if (sheet) context.drawImage(sheet, sx, sy);
       else if (name && TILES[name]) {
         context.drawImage(tileImage(name, variantOf(TILES[name], scene.id, x, y)), sx, sy);

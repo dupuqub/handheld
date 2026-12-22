@@ -10,7 +10,7 @@ import { makeSave, applySave } from '../save.js';
 import { TILES, PALETTE, variantOf } from '../tiles.js';
 import { paint, erase, line, fill, block, fillBlock, place, unplace, fillPieces, placeStart, createHistory } from '../edit.js';
 import { PIECES, PIECE_PALETTE, pieceLook, standingRow } from '../pieces.js';
-import { groundOps, pieceOps, heroOps, refsUsed, moving, pictureSize } from '../art.js';
+import { groundOps, pieceOps, heroOps, refsUsed, moving, pictureSize, ARRIVING, ABOVE } from '../art.js';
 
 let failed = 0;
 function test(name, run) {
@@ -380,7 +380,8 @@ test('adventure: every piece\'s cell has the piece\'s blockade, water blocks, an
 const parts = (ops) => ops.map((o) => [o.ref, o.sx, o.sy, o.dx, o.dy]);
 test('art: every box the tables use is in sheets.json, and animations replace real boxes', () => {
   const boxes = new Set(Object.entries(sheets.sheets).flatMap(([sheet, info]) => Object.keys(info.pieces).map((id) => sheet + '/' + id)));
-  for (const ref of refsUsed()) equal(boxes.has(ref), true, ref);
+  for (const ref of refsUsed()) equal(boxes.has(ref) || ARRIVING.includes(ref), true, ref);
+  for (const ref of ARRIVING) equal(boxes.has(ref), false, ref + ' arrived: take it out of ARRIVING');
   const moves = moving(sheets.animations);
   equal(moves['terrain/12'].frames, ['animations/1', 'animations/2', 'animations/3', 'animations/4']);
   for (const [ref, { frames }] of Object.entries(moves)) for (const f of [ref, ...frames]) equal(boxes.has(f), true, f);
@@ -397,8 +398,14 @@ test('art: ground edges come by quarters: a lone patch, a path one cell wide, an
   ]);
   // Grass only on the diagonal, up-left: the hole's inner corner, in that quarter only.
   equal(parts(groundOps('water', { upLeft: g }, 0)).slice(1), [['terrain/22', 32, 32, 0, 0]]);
-  // Grass and stone around plain dirt: no edge (only grass spills).
-  equal(groundOps('dirt', { up: 'stone' }, 0).length, 1);
+  // Stone above dirt: the stone's edge on the dirt (27); below it, nothing (water is lower).
+  equal(parts(groundOps('dirt', { up: 'stone', down: 'water' }, 0)).slice(1), [['terrain/27', 16, 0, 0, 0], ['terrain/27', 24, 0, 8, 0]]);
+  // Water against dirt on the left, grass on the diagonal up-left: in the top quarter the
+  // higher (grass) wins and the dirt counts as its side; the bottom quarter is the dirt's.
+  equal(parts(groundOps('water', { left: 'dirt', upLeft: g }, 0)).slice(1), [['terrain/21', 0, 16, 0, 0], ['terrain/23', 0, 24, 0, 8]]);
+  // An edge still to come (not in the sheets): a straight cut, as before.
+  equal(groundOps('water', { left: 'dirt' }, 0, (ref) => !ARRIVING.includes(ref)).length, 1);
+  equal(ABOVE, ['grass', 'stone', 'dirt', 'water']);
   equal(groundOps('lava', {}, 0), null);
 });
 test('art: a roof is cut by cell from the house; one cell wide takes both ends', () => {
