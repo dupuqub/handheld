@@ -15,7 +15,7 @@
 //   6. the step counter goes up
 // Empty phases stay in place on purpose: new rules go into their phase, never between.
 
-import { findScene, walkable, actorAt } from './project.js';
+import { findScene, canEnter, actorAt } from './project.js';
 
 export const WALK_STEPS = 8;   // steps to walk one cell: 16 px in 8 steps = 2 px a step
 
@@ -97,21 +97,17 @@ function move(player, project, input) {
   player.walking = { dx, dy, progress: 0 };
 }
 
-// A door takes the hero who has just walked onto it to where it leads (if that scene still
-// exists). Arriving by a door is not walking onto one, so two doors that lead to each
-// other don't bounce the hero back and forth.
+// A door takes the hero who has just walked onto it to where it leads, if they can be there:
+// a scene that is gone, the void or a blocked cell would leave them stuck, so it does
+// nothing. Arriving by a door is not walking onto one, so two doors that lead to each other
+// don't bounce the hero back and forth.
 function doors(player, project) {
   if (!player.arrived) return;
   player.arrived = false;
   const door = actorAt(findScene(project, player.scene), player.x, player.y);
-  if (door?.kind !== 'door' || !door.to || !findScene(project, door.to.scene)) return;
+  if (door?.kind !== 'door' || !door.to) return;
+  if (!canEnter(findScene(project, door.to.scene), door.to.x, door.to.y)) return;
   Object.assign(player, { scene: door.to.scene, x: door.to.x, y: door.to.y, walking: null });
-}
-
-// A cell the player may stand on: painted ground (not the scene's edge) and no blockade
-// that stops walking.
-function canEnter(scene, x, y) {
-  return Boolean(scene?.terrain[x + ',' + y]) && walkable(scene.blockade[x + ',' + y]);
 }
 
 // Where the player is drawn, in pixels of the scene (between cells while walking).

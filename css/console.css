@@ -139,6 +139,7 @@ img { -webkit-user-drag: none; }
   background: rgb(12 12 14 / .94);
 }
 .panel[hidden] { display: none; }
+.customizing .system-menu { visibility: hidden; }   /* opened from the menu: its words would show through */
 .swatches {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(11cqmin, 1fr));
@@ -469,6 +470,9 @@ html.no-mouse, html.no-mouse * { cursor: none !important; }
   pointer-events: none;
 }
 .curtain.open { opacity: 0; transition: opacity 1.2s ease-in-out; }
+/* The start failed (index.html): the black says so and takes the tap that tries again. */
+.curtain.failed { display: grid; place-items: center; padding: 10vmin; color: #fff5dd; font: 600 5vmin/1.4 system-ui; text-align: center; white-space: pre-line; }
+.curtain.shut.failed { pointer-events: auto; }
 /* Turned off (js/power.js): fades back to black and takes the taps that turn it on. */
 .curtain.off { opacity: 1; pointer-events: auto; transition: opacity 1.2s ease-in-out; }
 

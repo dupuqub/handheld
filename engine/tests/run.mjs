@@ -1,14 +1,15 @@
 // Engine tests, no dependencies: node engine/tests/run.mjs
 // They check the rules every agent relies on: the loop's pace, determinism, walking,
-// the save's ids, and the project file's format.
+// the save's ids, the project file's format, and what is kept on the player's device.
 
 import { readFileSync } from 'node:fs';
 import { createLoop, STEPS_PER_SECOND } from '../loop.js';
 import { readProject, FORMAT, bounds, BLOCKADES, walkable, fades, projectText } from '../project.js';
 import { createWorld, readInput, step, WALK_STEPS } from '../sim.js';
 import { makeSave, applySave } from '../save.js';
+import { createStore } from '../store.js';
 import { TILES, PALETTE, variantOf } from '../tiles.js';
-import { paint, erase, line, fill, block, fillBlock, place, unplace, fillPieces, placeStart, createHistory, placeDoor, removeActor, leadTo } from '../edit.js';
+import { paint, erase, line, fill, block, fillBlock, place, unplace, fillPieces, placeStart, chooseHero, createHistory, placeDoor, removeActor, leadTo } from '../edit.js';
 import { PIECES, PIECE_PALETTE, pieceLook, standingRow } from '../pieces.js';
 import { groundOps, pieceOps, heroOps, refsUsed, moving, pictureSize, ARRIVING, ABOVE } from '../art.js';
 
@@ -138,12 +139,80 @@ test('save: a deleted scene leaves the player at the start', () => {
   applySave(fresh, project, save);
   equal(fresh.player.scene, project.start.scene);
 });
-test('save: the player stays where saved, even off the painted ground', () => {
-  const world = createWorld(project);
-  const save = { ...makeSave(world), player: { scene: 'cena-2', x: 50, y: 50 } };
-  const fresh = createWorld(project);
-  applySave(fresh, project, save);
-  equal([fresh.player.x, fresh.player.y], [50, 50]);
+test('save: the player stays where saved while they can walk off; stuck, they begin at the start', () => {
+  // One painted cell, (0,0), and the start on it.
+  const p = readProject({ format: FORMAT, scenes: [{ id: 'a', terrain: { '0,0': 'grass' } }], start: { scene: 'a', x: 0, y: 0 } });
+  const placeAfter = (x, y) => {
+    const world = createWorld(p);
+    applySave(world, p, { ...makeSave(world), player: { scene: 'a', x, y } });
+    return [world.player.x, world.player.y];
+  };
+  equal(placeAfter(1, 0), [1, 0], 'off the ground, next to it');
+  equal(placeAfter(50, 50), [0, 0], 'in the void');
+  p.scenes[0].blockade['0,0'] = 'block';
+  equal(placeAfter(1, 0), [0, 0], 'next to a blocked cell only');
+});
+
+// A localStorage for the tests: takes `keys` as they are found on a device; `full` refuses
+// every write, as a full one does.
+function fakeStorage(keys = {}) {
+  const values = new Map(Object.entries(keys).map(([key, value]) => [key, JSON.stringify(value)]));
+  return {
+    full: false,
+    get length() { return values.size; },
+    key: (i) => [...values.keys()][i] ?? null,
+    getItem: (key) => values.get(key) ?? null,
+    setItem(key, value) {
+      if (this.full) throw new Error('full');
+      values.set(key, value);
+    },
+    removeItem: (key) => { values.delete(key); },
+  };
+}
+const COPY = 'poketo-project-v1:games/x/';
+// Small projects to tell apart: a title and a revision.
+const map = (title, revision) => readProject({ format: FORMAT, title, revision, scenes: [{ id: 'a' }] });
+test('store: an edited copy plays over the cartridge\'s file; one equal to the file goes away', () => {
+  equal(createStore('games/x/', fakeStorage()).choose(map('town', 1)).title, 'town', 'no copy');
+  equal(createStore('games/x/', fakeStorage({ [COPY]: map('mine', 1) })).choose(map('town', 1)).title, 'mine', 'edited');
+  equal(createStore('games/x/', fakeStorage({ [COPY]: map('mine', 1) })).choose(null).title, 'mine', 'the file did not come');
+  const played = fakeStorage({ [COPY]: map('town', 1) });
+  equal(createStore('games/x/', played).choose(map('town', 1)).title, 'town', 'only played');
+  equal(played.length, 0, 'keys left');
+});
+test('store: a newer map plays, the edited copy is kept and the save is not touched', () => {
+  const storage = fakeStorage({ [COPY]: map('mine', 1), 'poketo-save-v1:games/x/': { step: 7 } });
+  const store = createStore('games/x/', storage);
+  equal(store.hasKept, false);
+  equal(store.choose(map('new town', 2)).title, 'new town');
+  equal([store.hasKept, store.readSave(), storage.getItem(COPY)], [true, { step: 7 }, null]);
+  // The next visit, and only now the player asks for theirs.
+  equal(createStore('games/x/', storage).previous(map('new town', 2)).title, 'mine');
+});
+test('store: previous goes through every kept project and back to the one that played', () => {
+  const store = createStore('games/x/', fakeStorage());
+  equal(store.previous(map('c', 1)), null, 'none kept');
+  store.keep(map('a', 1));
+  store.keep(map('b', 1));
+  const seen = [map('c', 1)];
+  for (let i = 0; i < 3; i++) seen.push(store.previous(seen.at(-1)));
+  equal(seen.map((p) => p.title), ['c', 'b', 'a', 'c']);
+});
+test('store: what older versions put aside, each under a key of its own, can come back', () => {
+  const storage = fakeStorage({ [COPY + '-r1']: map('old', 1), [COPY + '-before-import']: map('before', 1) });
+  const store = createStore('games/x/', storage);
+  equal(storage.length, 1, 'keys');
+  const now = map('now', 2);
+  equal([store.previous(now).title, store.previous(now).title], ['old', 'before']);
+});
+test('store: full or off, the game plays and an edited copy is not lost', () => {
+  const storage = fakeStorage({ [COPY]: map('mine', 1) });
+  storage.full = true;
+  const store = createStore('games/x/', storage);
+  equal(store.choose(map('new town', 2)).title, 'mine', 'no room to keep it');
+  equal([store.writeSave({}), store.keep(map('x', 1)), store.hasKept], [false, false, false]);
+  const off = createStore('games/x/', null);
+  equal([off.choose(map('town', 1)).title, off.readSave(), off.writeSave({})], ['town', null, false]);
 });
 
 test('tiles: every tile is 16 × 16, in the palette', () => {
@@ -337,6 +406,15 @@ test('actors: the hero is the start: who plays and where; A moves it (and the pl
   equal(history.undo(p, world.player), 'a');
   equal([p.start, [world.player.scene, world.player.x, world.player.y]], [{ scene: 'a', x: 1, y: 1, look: 'girl' }, ['a', 1, 1]]);
   equal(readProject(JSON.parse(projectText(p))).start.look, 'girl');
+  // Who plays is a step too: undo and redo change the hero who walks, not only the file.
+  equal(history.changeStart(p, world.player, () => chooseHero(p, world.player, 'boy')), true);
+  history.end();
+  equal(chooseHero(p, world.player, 'boy'), false);
+  equal([p.start.look, world.player.look], ['boy', 'boy']);
+  history.undo(p, world.player);
+  equal([p.start.look, world.player.look], ['girl', 'girl']);
+  history.redo(p, world.player);
+  equal([p.start.look, world.player.look], ['boy', 'boy']);
 });
 test('doors: stepping onto one takes the hero where it leads; nowhere, it does nothing; no bouncing', () => {
   // Two rooms of grass, a door at a's (2,0) leading to b's (1,1), and one back from b's (1,1).
@@ -366,11 +444,15 @@ test('doors: stepping onto one takes the hero where it leads; nowhere, it does n
   history.undo(p, world.player);
   equal(p.scenes[0].actors[0].to, { scene: 'b', x: 1, y: 1 });
   equal(readProject(JSON.parse(projectText(p))).scenes[1].actors[0], { id: 'door-2', kind: 'door', x: 1, y: 1, to: { scene: 'a', x: 2, y: 0 } });
-  // A door to a scene that is gone does nothing.
-  equal(leadTo(p.scenes[0], 'door-1', { scene: 'gone', x: 0, y: 0 }), true);
-  world.player.scene = 'a'; world.player.x = 1; world.player.y = 0;
-  walk({ right: true });
-  equal([world.player.scene, world.player.x], ['a', 2]);
+  // A door to where the hero would be stuck does nothing: a scene that is gone, the void, a
+  // blocked cell.
+  p.scenes[1].blockade['2,1'] = 'block';
+  for (const to of [{ scene: 'gone', x: 0, y: 0 }, { scene: 'b', x: 40, y: 40 }, { scene: 'b', x: 2, y: 1 }]) {
+    equal(leadTo(p.scenes[0], 'door-1', to), true);
+    world.player.scene = 'a'; world.player.x = 1; world.player.y = 0;
+    walk({ right: true });
+    equal([world.player.scene, world.player.x], ['a', 2], JSON.stringify(to));
+  }
 });
 test('buildings: the bucket turns a joined group of one piece into another', () => {
   const p = readProject({ format: 3, scenes: [{ id: 's' }] });

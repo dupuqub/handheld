@@ -42,12 +42,13 @@ user (2026-12-21); what each part of the game gets next is still to be designed 
 
 | File | What it does |
 | --- | --- |
-| `index.html`, `main.js` | The engine's page. The console opens it as `engine/?project=games/<id>/` in the cartridge iframe, so pause, input, language and exit work as for any cartridge (`sdk/handheld.js`). Loads the project and the save, runs the loop. |
+| `index.html`, `main.js` | The engine's page. The console opens it as `engine/?project=games/<id>/` in the cartridge iframe, so pause, input, language and exit work as for any cartridge (`sdk/handheld.js`). Loads the project and the save, runs the loop. `/?debug` on the console adds a line with the scene, the cell and the real steps a second. |
 | `loop.js` | The clock: 30 steps a second, at most one per frame, slow motion on slow machines, no catch-up burst after a pause. |
 | `sim.js` | The rules: `step(world, project, input)`. No DOM, no time, no randomness without a seed. |
 | `render.js` | Paints the world. Reads, never writes. The ground, its edges (grass spilling over, shores, round corners), then everything that stands sorted by row. The game's camera stops at the painted box. |
 | `project.js` | Reads `project.json` (format, revision, scenes, layers, start) and upgrades older formats. `bounds()` of a scene, `BLOCKADES`, `projectText()` (the project as a file). Constants: `TILE`, `VIEW`. |
 | `save.js` | `makeSave` / `applySave`: a save by ids, tolerant of a project that changed. |
+| `store.js` | What a game keeps on the player's device (localStorage): their edited copy of the project, the projects that left the game (kept, so they can come back) and the save. Picks which project plays. |
 | `tiles.js` | The terrain tiles as pixel art in code (one letter per pixel, a palette), with weighted variants picked per cell from a hash (stable across loads): grass, dirt, stone, water. `edgeArt()`: the edges drawn over a cell from its neighbours. Tiles never block: the blockade layer does. |
 | `pieces.js` | The building kit, like Lego: one-cell pieces (their look: `art.js`; here, their pixel art in code, the fallback) that join their neighbours by themselves (wall, window, door, red and blue roofs, fence) and ready ones (tree, pine, bush, lamp, crate, rock, stump). One outline colour and light from the top left for all. Each says the `blockade` its cell gets. |
 | `art.js` | The kit's look from picture sheets (`engine/art/`: `sheets.json` and one colour PNG a sheet, cells of 16 px), drawn instead of the code's pixel art, which stays as the fallback. Pure tables say which parts of which boxes a cell shows: ground edges by quarters from an island and a hole sample per pair of grounds, the higher one making the edge (`ABOVE`: grass, stone, dirt, water; any shape: a lone cell, a path one cell wide; pairs still to come, `ARRIVING`, stay a straight cut), roofs cut by cell from a whole house, walls with the house's beams where it ends, fences from a post and rails, the hero (one cell, 16 x 16: a boy and a girl, `player.look`, 4 pictures a way it faces). Animations come from `sheets.json` (`replaces`). Nothing about the art is in `project.json`. |
@@ -97,7 +98,8 @@ the console's menu, Dev Mode and a hidden page stop the steps; the picture stays
   (`upgrade()` in `project.js`); an older engine refuses a newer file.
 - `revision`: goes up when the cartridge's own file changes for real (a new town). A
   player's edited copy (in their storage) made from an older revision gives way to the
-  file; that copy and its save are kept aside under `...-r<revision>` keys, not deleted.
+  file and is kept: Dev Mode brings it back. The save stays, so nobody starts over. Whoever
+  never edited has no copy, and always plays the file.
 - Positions are in cells, "x,y" keys. A missing layer is empty.
 - `start`: where a new game begins (`scene`, `x`, `y`) and who plays (`look`: a hero of
   `art.js`, `"boy"` or `"girl"`; a file without it plays the boy, so no format changed).
@@ -149,12 +151,15 @@ how**.
   picked one on the cursor's cell (the hero: the start, and the player with it; a door: a
   new one, leading nowhere), B takes a door away. The hand (C) on a door opens its sheet,
   the scenes it may lead to: picking one goes there, A (or a click) marks the arrival cell
-  and comes back, B cancels. Doors are marked in Actors (blue: leads somewhere; red:
+  and comes back, B cancels. Only a cell where the hero can be is taken: elsewhere the cursor
+  is red (and a door whose arrival was later blocked or erased does nothing). Doors are marked in Actors (blue: leads somewhere; red:
   nowhere), and with the cursor on one the hints say where it leads.
   Then a small button for the whole project: **Export project** (on a phone the share
   sheet, elsewhere a download of `<game>-project.json`, laid out like the cartridge's own
-  file by `projectText()`: one map row per line) and **Import project** (a file takes the
-  project's place; the one before is kept under `poketo-project-v1:<path>-before-import`).
+  file by `projectText()`: one map row per line), **Import project** (a file takes the
+  project's place) and, once a project has left the game (an import, a newer map), **Back to
+  the previous project**: the last one comes back and this one is kept in its turn (the last
+  5: `store.js`).
 - footer, one row: the part's material (terrain: the ground; blockade: "blocked", one
   kind for now, more may come; buildings: the piece, with its picture; the bucket turns a
   joined group of one piece into another, a red roof into a blue one) | the tools, a light face each with its real button and an
@@ -162,7 +167,7 @@ how**.
   **undo and redo** (their tabs show arrows instead of magnifiers while D is held); D alone
   does nothing. Tapping D's face undoes; Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redo. One
   undo is one action: a whole stroke (from pressing to letting go), a bucket, a piece, the
-  hero's place; a new action forgets what could be redone. The last 100, in any scene (undo goes there), for as long as the page is open.
+  hero (who, or where); a new action forgets what could be redone. The last 100, in any scene (undo goes there), for as long as the page is open.
 - zoom: tabs growing out of the footer in its corners (L with a magnifier −, a
   magnifier + with R); lying they hang from the header, where L and R are on the console.
   The tabs have the bars' margin and edge line and reach into the bar, so the space
@@ -205,7 +210,7 @@ The bucket fills the cell and every cell joined to it with the same terrain (`fi
 switching scenes was tried and removed; C reaching the header was tried and removed).
 
 Leaving returns to wherever the player is. Edits go to the player's own copy of the
-project, `localStorage['poketo-project-v1:games/<id>/']`, played from then on; the
+project, `localStorage['poketo-project-v1:games/<id>/']` (there is one only after an edit), played from then on; the
 cartridge's `project.json` stays the copy the game came with (restoring it: to come).
 Still missing: the right stick as a mouse, panning with touch, undo.
 
@@ -218,6 +223,9 @@ hides:
 { "format": 1, "step": 812, "player": { "scene": "inicio", "x": 4, "y": 9, "facing": "up" },
   "things": { "chest-12": { "open": true } } }
 ```
+
+The map may change under it (Dev Mode, a new revision): the player stays where they were
+while they can walk off that cell; with no way out they begin again at the start.
 
 ## Rules for agents
 

@@ -96,7 +96,7 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
     }));
     hintBadges.hidden = !hintBadges.childElementCount;
   }
-  addEventListener('poketo-caps-painted', () => { renderHints(); sendArt(); });
+  addEventListener('poketo-caps-painted', () => { renderHints(); renderShortcuts(); sendArt(); });
   // Pictures of the buttons for the cartridge's own page (Handheld.art), sent again whenever
   // they change: colour, model, profile, keys. Only the last round is sent.
   let artRound = 0;
@@ -204,9 +204,14 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
     button.onclick = run;
     const symbol = el.dataset.symbol || action.toUpperCase();
     button.setAttribute('aria-label', symbol + ' · ' + text);
+    button.dataset.action = action;
     button.append(keyArt(action), text);
     footer.append(button);
     return button;
+  }
+  // The colours may change with the menu open (custom.js): its buttons follow.
+  function renderShortcuts() {
+    for (const button of footer.children) button.querySelector('.key-art').replaceWith(keyArt(button.dataset.action));
   }
 
   let paused = false;
@@ -571,8 +576,10 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
   }
   // Where a cartridge runs: its own page, or (data cartridges, "engine" in info.json) the
   // Poketo engine with the cartridge's project.json.
+  // "debug" in the console's own address goes along: the engine then shows its numbers.
   function launchPath(game) {
-    return game.engine ? 'engine/?project=' + game.path : game.path;
+    const debug = new URLSearchParams(location.search).has('debug') ? '&debug' : '';
+    return game.engine ? 'engine/?project=' + game.path + debug : game.path;
   }
   // A small padlock for cartridges that can't be played yet (wip in info.json).
   function lock() {
@@ -607,5 +614,5 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
     badges = items.slice(0, 6);
     renderHints();
   }
-  return { handle, actionFor, intercept, openMenu, sendArt, giveSystemButtons, setDevMode, setHints, setBadges, get paused() { return paused; } };
+  return { handle, actionFor, intercept, openMenu, sendArt, giveSystemButtons, setDevMode, setHints, setBadges, get paused() { return paused; }, get isOpen() { return !panel.hidden; } };
 }

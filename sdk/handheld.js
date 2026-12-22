@@ -7,7 +7,9 @@
 //   Handheld.on('analog', (x, y) => ...)       x and y in -1..1, right and down positive;
 //                                              length at most 1, dead zone already applied,
 //                                              the same on touch, keyboard and gamepad
-//   Handheld.on('pause' | 'resume', () => ...) the console opened or closed its own panel
+//   Handheld.on('pause' | 'resume', () => ...) the console opened or closed its own panel (a
+//                                              pause said before the game listened, while it was
+//                                              still loading, reaches it as soon as it does)
 //   Handheld.on('theme', (colors) => ...)      current colours of the plastic and buttons
 //   Handheld.on('aim', (x, y, click, right) => ...)  the gamepad's right stick (x, y as the analog)
 //                                              and two mouse buttons: click = L2 or L3 (left),
@@ -40,7 +42,7 @@
 //   Handheld.on('art', (images) => ...)        they changed (colour, profile, keys, the phone turned):
 //                                              draw them again; images: { a, b, c, d, l, r, select, start }
 //   Handheld.offerDevMode(on)                  the game has a Dev Mode: the console's SYSTEM menu
-//                                              shows "Dev Mode" (or "Leave Dev Mode" while on is true)
+//                                              shows "Dev Mode" (or "Play Mode" while on is true)
 //   Handheld.on('dev', (on) => ...)            the player picked it in the SYSTEM menu
 //
 // Texts: give one dictionary per language (same keys in each; the first is the fallback)
@@ -64,6 +66,7 @@
   }
 
   let art = {};   // the buttons' pictures (Handheld.art)
+  let paused = false;
   let pointerHidden = false;
   window.addEventListener('mousemove', (e) => {
     if (pointerHidden && (e.movementX || e.movementY)) window.parent.postMessage({ type: 'pointer-moved' }, '*');
@@ -97,6 +100,7 @@
     } else if (message.type === 'theme') {
       emit('theme', message.colors || {});
     } else if (message.type === 'pause' || message.type === 'resume') {
+      paused = message.type === 'pause';
       emit(message.type);
     } else if (message.type === 'hint') {
       emit('hint', message.button);
@@ -169,6 +173,7 @@
     loadTexts,
     on(type, listener) {
       (listeners[type] = listeners[type] || []).push(listener);
+      if (type === 'pause' && paused) listener();
     },
   };
   window.parent.postMessage({ type: 'ready' }, '*');

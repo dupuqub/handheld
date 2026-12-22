@@ -75,7 +75,7 @@ export function clampCamera(scene, camera, view) {
 }
 
 // options: sceneId (default: the player's), camera (default: follows the player),
-// cursor { x, y, erase }, grid and blockade (Dev Mode: shows the blocked cells, over a
+// cursor { x, y, red }, grid and blockade (Dev Mode: shows the blocked cells, over a
 // dimmed terrain), debug (a line of text on top), time (seconds, for what moves: water,
 // trees...; none: everything still).
 // Returns the camera it used.
@@ -193,11 +193,11 @@ export function draw(context, world, project, options = {}) {
     }
   }
 
-  // Dev Mode: the cell under the cursor (white to paint, red to erase).
+  // Dev Mode: the cell under the cursor (white to paint; red to erase, or where a door can't lead).
   if (options.cursor) {
     const cx = options.cursor.x * TILE - camera.x;
     const cy = options.cursor.y * TILE - camera.y;
-    context.strokeStyle = options.cursor.erase ? '#ff6b5e' : '#fff5dd';
+    context.strokeStyle = options.cursor.red ? '#ff6b5e' : '#fff5dd';
     context.lineWidth = 1;
     context.strokeRect(cx + 0.5, cy + 0.5, TILE - 1, TILE - 1);
   }

@@ -2,12 +2,13 @@
 // the loop: each step reads the console's input (Handheld.state), advances the world
 // (sim.js) and paints it (render.js). Pause, the console's menu, Dev Mode (editor.js)
 // and a hidden page stop the steps. See engine/README.md.
-// The project played is the player's own copy (localStorage) once they edit it; the file
-// in the cartridge stays the copy the game came with.
+// The project played is the player's own copy (store.js) once they edit it; the file in the
+// cartridge stays the copy the game came with.
 
 import { readProject, VIEW } from './project.js';
 import { createWorld, readInput, step } from './sim.js';
 import { makeSave, applySave } from './save.js';
+import { createStore } from './store.js';
 import { createLoop, STEPS_PER_SECOND } from './loop.js';
 import { draw } from './render.js';
 import { createEditor } from './editor.js';
@@ -17,38 +18,25 @@ const canvas = document.querySelector('canvas');
 const context = canvas.getContext('2d');
 const Handheld = window.Handheld;
 
-// Only cartridges of this console: games/<id>/.
-const path = new URLSearchParams(location.search).get('project') || '';
+// Only cartridges of this console: games/<id>/. "debug" in the address shows a line of
+// numbers over the game (the console passes it on from its own address).
+const address = new URLSearchParams(location.search);
+const path = address.get('project') || '';
 if (!/^games\/[\w-]+\/$/.test(path)) fail('No project.');
-const saveKey = 'poketo-save-v1:' + path;
-const copyKey = 'poketo-project-v1:' + path;   // the player's edited copy of the project
+const debugging = address.has('debug');
 
-// The player's copy wins, unless the cartridge's own file is a newer revision (a new
-// town...): then the file is played, and the old copy and its save are kept aside under
-// '...-r<revision>' keys (nothing is deleted). Offline, the copy plays.
-let project = readCopy();
-let cartridge = null;
+const store = createStore(path);
+let file = null;   // the cartridge's own project; offline it may not come
+let problem = '';
 try {
   const response = await fetch('../' + path + 'project.json', { cache: 'no-cache' });
   if (!response.ok) throw new Error('project.json: ' + response.status);
-  cartridge = readProject(await response.json());
+  file = readProject(await response.json());
 } catch (error) {
-  if (!project) fail(String(error.message || error));
+  problem = String(error.message || error);
 }
-if (cartridge && (!project || project.revision < cartridge.revision)) {
-  if (project) {
-    const aside = (key) => {
-      try {
-        const value = localStorage.getItem(key);
-        if (value !== null) localStorage.setItem(key + '-r' + project.revision, value);
-        localStorage.removeItem(key);
-      } catch { /* storage off: the new file still plays */ }
-    };
-    aside(copyKey);
-    aside(saveKey);
-  }
-  project = cartridge;
-}
+const project = store.choose(file);
+if (!project) fail(problem);
 
 // The sheets' art (art.js); without it, the pixel art in code is drawn.
 try {
@@ -58,7 +46,7 @@ try {
 }
 
 const world = createWorld(project);
-const ignored = applySave(world, project, readSave());
+const ignored = applySave(world, project, store.readSave());
 if (ignored.length) console.info('engine: save entries with no thing in the project, ignored:', ignored);
 
 // Standing or lying: the project may force one; "any" follows the screen. `scale` is
@@ -90,9 +78,13 @@ const loop = createLoop({
 
 function paint() {
   if (editor.isOpen) return editor.render();
+  draw(context, world, project, { time: performance.now() / 1000, debug: debugging && debugLine() });
+}
+// Where the player is, and how many steps really run a second.
+function debugLine() {
   const scene = project.scenes.find(s => s.id === world.player.scene);
-  const rate = loop?.meter.stepsPerSecond || STEPS_PER_SECOND;
-  draw(context, world, project, { time: performance.now() / 1000, debug: `${scene?.name ?? '?'} · ${world.player.x},${world.player.y} · ${rate}/s` });
+  const rate = loop.meter.stepsPerSecond || STEPS_PER_SECOND;
+  return `${scene?.name ?? '?'} · ${world.player.x},${world.player.y} · ${rate}/s`;
 }
 
 // Runs only while the console lets it: the console says 'pause' and 'resume'.
@@ -109,15 +101,10 @@ function update() {
 // Dev Mode: the console's SYSTEM menu turns it on and off (Handheld.offerDevMode):
 // "Dev Mode" while playing, "Play Mode" while editing.
 const editor = createEditor({
-  canvas, context, world, project, Handheld,
+  canvas, context, world, project, Handheld, store,
   onChange: saveCopySoon,
   resizeView: (scale) => fitView(scale),
   fileName: path.split('/')[1] + '-project.json',
-  // Before an imported project takes this one's place, this one is kept aside (nothing
-  // is lost): under '...-before-import'.
-  beforeImport: () => {
-    try { localStorage.setItem(copyKey + '-before-import', JSON.stringify(project)); } catch { /* storage full or off */ }
-  },
 });
 function setDevMode(on) {
   devMode = on;
@@ -136,14 +123,8 @@ addEventListener('pagehide', writeSave);
 paint();
 update();
 
-function readCopy() {
-  try {
-    const copy = JSON.parse(localStorage.getItem(copyKey));
-    return copy ? readProject(copy) : null;
-  } catch {
-    return null;   // unreadable: play the cartridge's own file
-  }
-}
+// The player's copy is written only after an edit (editor.js calls this): a copy for
+// whoever only plays would hold back the cartridge's next map.
 let copyTimer = null;
 function saveCopySoon() {
   clearTimeout(copyTimer);
@@ -151,15 +132,13 @@ function saveCopySoon() {
 }
 function saveCopy() {
   clearTimeout(copyTimer);
-  try { localStorage.setItem(copyKey, JSON.stringify(project)); } catch { /* storage full or off */ }
+  copyTimer = null;
+  store.writeCopy(project);
 }
-addEventListener('pagehide', saveCopy);
+addEventListener('pagehide', () => { if (copyTimer !== null) saveCopy(); });   // an edit still waiting
 
-function readSave() {
-  try { return JSON.parse(localStorage.getItem(saveKey)); } catch { return null; }
-}
 function writeSave() {
-  try { localStorage.setItem(saveKey, JSON.stringify(makeSave(world))); } catch { /* storage full or off: the game goes on */ }
+  store.writeSave(makeSave(world));
 }
 
 function fail(message) {

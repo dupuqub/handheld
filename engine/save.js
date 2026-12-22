@@ -3,9 +3,9 @@
 // A save points to the project's things by id. An entry for an id the project no
 // longer has is ignored (the thing was deleted in Dev Mode: nothing to act on), and a
 // thing with no entry is as the project made it.
-// Saves live in the player's own storage (localStorage), one per project.
+// Saves live in the player's own storage (store.js), one per project.
 
-import { findScene } from './project.js';
+import { findScene, canEnter } from './project.js';
 
 export const SAVE_FORMAT = 1;
 
@@ -26,12 +26,15 @@ export function applySave(world, project, save) {
   world.step = Math.max(0, Math.floor(save.step) || 0);
   const scene = findScene(project, save.player?.scene);
   if (scene) {
-    // The ground may have been erased under the player in Dev Mode: they stay where they
-    // were, and can walk off onto any painted cell next to them.
-    world.player.scene = scene.id;
-    world.player.x = Math.floor(save.player.x) || 0;
-    world.player.y = Math.floor(save.player.y) || 0;
-    if (['up', 'down', 'left', 'right'].includes(save.player.facing)) world.player.facing = save.player.facing;
+    // The map may have changed under the player (Dev Mode, a new town in the cartridge):
+    // they stay where they were while they can walk off that cell. With no way out they
+    // would be stuck for good, so they begin again at the start.
+    const x = Math.floor(save.player.x) || 0;
+    const y = Math.floor(save.player.y) || 0;
+    if (canLeave(scene, x, y)) {
+      Object.assign(world.player, { scene: scene.id, x, y });
+      if (['up', 'down', 'left', 'right'].includes(save.player.facing)) world.player.facing = save.player.facing;
+    }
   } else if (save.player) ignored.push(String(save.player.scene));
   const known = thingIds(project);
   for (const [id, changes] of Object.entries(save.things || {})) {
@@ -39,6 +42,11 @@ export function applySave(world, project, save) {
     else ignored.push(id);
   }
   return ignored;
+}
+
+// Is there a cell next to this one to walk onto?
+function canLeave(scene, x, y) {
+  return canEnter(scene, x, y - 1) || canEnter(scene, x, y + 1) || canEnter(scene, x - 1, y) || canEnter(scene, x + 1, y);
 }
 
 // Every id of a thing in the project (actors and logic of every scene; building pieces

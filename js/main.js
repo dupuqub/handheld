@@ -109,13 +109,15 @@ update();
 // boot screen is still up is held paused until the logo is gone.
 let booting = true;
 let cartridgeReady = false;
+// The game runs only with nothing over it: the boot screen, the menu, a pause, the colours.
+const covered = () => booting || system.paused || system.isOpen || customizer.isOpen;
 const cartridge = createCartridge(dev.screen, null, {
   onReady: () => {
     cartridgeReady = true;
     cartridge.send({ type: 'theme', colors: settings.colors });
     cartridge.send({ type: 'language', language: language() });
     system.sendArt();   // pictures of the buttons (Handheld.art)
-    if (booting) cartridge.send({ type: 'pause' });
+    if (covered()) cartridge.send({ type: 'pause' });   // also one it was still loading for
   },
   onKey: (...args) => input.key(...args),
   // The game asked to leave (Handheld.exit()).
@@ -162,23 +164,23 @@ const bothModels = analogCaps ? ['h', 'v'].map((o) => loadModel(o).catch(() => n
 const loaded = Promise.all([firstPaint, ...bothModels, document.fonts.ready, dev.wordmark.decode().catch(() => {})]);
 showSplash(dev.screen, LAYERS + 'logo.png', openCurtain(loaded), bootChime).then(() => {
   booting = false;
-  input.setEnabled(true);
+  input.setEnabled(!customizer.isOpen);
   if (!cartridge.path) system.openMenu('home');
-  else if (cartridgeReady && !system.paused) cartridge.send({ type: 'resume' });
+  else if (cartridgeReady && !covered()) cartridge.send({ type: 'resume' });
 });
 
-createCustomizer({
+const customizer = createCustomizer({
   dev,
   settings,
   analogCaps,
   onOpen() {
     input.setEnabled(false);
-    if (!system.paused) cartridge.send({ type: 'pause' });
+    cartridge.send({ type: 'pause' });
   },
   onClose() {
     if (booting) return;   // the boot screen turns input and the cartridge back on itself
     input.setEnabled(true);
-    if (!system.paused) cartridge.send({ type: 'resume' });
+    if (!covered()) cartridge.send({ type: 'resume' });
   },
   onChange(what) {
     saveSettings(settings);

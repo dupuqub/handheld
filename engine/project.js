@@ -71,6 +71,12 @@ export function fades(kind) {
   return !kind || BLOCKADES[kind]?.fade !== false;
 }
 
+// May the hero be on a cell? Painted ground (the void beyond is the scene's edge) with no
+// blockade that stops walking. Walking, doors and saves all ask this.
+export function canEnter(scene, x, y) {
+  return Boolean(scene?.terrain[x + ',' + y]) && walkable(scene.blockade[x + ',' + y]);
+}
+
 function scene(data, index) {
   const id = String(data.id || `scene-${index + 1}`);
   return {
@@ -125,7 +131,7 @@ export function readProject(data) {
     format: FORMAT,
     title: String(data.title || ''),
     // Goes up when the cartridge's own file changes for real (a new town...): a player's
-    // edited copy made from an older revision gives way to it (main.js keeps it aside).
+    // edited copy made from an older revision gives way to it, and is kept (store.js).
     revision: Math.max(0, Math.floor(data.revision) || 0),
     orientation: ORIENTATIONS.includes(data.orientation) ? data.orientation : 'any',
     scenes,

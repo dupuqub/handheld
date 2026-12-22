@@ -19,6 +19,28 @@
   </main>
   <!-- Black until the device is painted (js/curtain.js). -->
   <div class="curtain shut" id="curtain"></div>
+  <!-- If the start fails (a file that never came), the black says so and a tap tries again.
+       It is written here, not in a file of its own or in i18n/: those may be what is missing. -->
+  <script>
+    (() => {
+      const curtain = document.getElementById('curtain');
+      const starting = () => curtain.classList.contains('shut');
+      const again = () => { if (starting()) location.reload(); };
+      function failed(event) {
+        // A script that didn't come, or stopped. A missing picture doesn't stop the start.
+        const script = event.target === window || event.target.tagName === 'SCRIPT';
+        if (!script || !starting() || curtain.classList.contains('failed')) return;
+        curtain.classList.add('failed');
+        curtain.textContent = navigator.language.startsWith('pt')
+          ? 'Não deu para abrir.\nToque para tentar de novo.'
+          : 'It could not open.\nTap to try again.';
+        curtain.addEventListener('pointerdown', again);
+        addEventListener('keydown', again);
+      }
+      addEventListener('error', failed, true);
+      addEventListener('unhandledrejection', failed);
+    })();
+  </script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

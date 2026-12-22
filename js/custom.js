@@ -1,5 +1,6 @@
 // custom.js: the player's colours and analog style, and the mode that edits them.
-// Hold a finger on the plastic for a moment to open it. There is no text yet (text
+// Hold a finger on the plastic for a moment to open it, in a game or in the menu (the
+// console starts in the menu). There is no text yet (text
 // comes later as overlays): the screen shows swatches, the two analog caps and two
 // icons (reset, done). Tap a part of the device to choose what to paint.
 
@@ -138,7 +139,6 @@ export function createCustomizer({ dev, settings, analogCaps, onOpen, onClose, o
   }
 
   function openPanel() {
-    if (dev.device.classList.contains("in-system")) return;
     holdTimer = null;
     open = true;
     panel.hidden = false;
@@ -181,6 +181,8 @@ export function createCustomizer({ dev, settings, analogCaps, onOpen, onClose, o
       if (analogCaps) tint(thumbs[style].thumb, analogCaps[style], settings.colors[style]);
     }
   }
+
+  return { get isOpen() { return open; } };
 }
 
 function icon(label, path) {

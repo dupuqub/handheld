@@ -135,7 +135,8 @@ The Poketo is becoming the engine: cartridges become data (`games/<id>/project.j
 `engine/` runs at 30 steps a second, and Dev Mode (SYSTEM → Dev Mode) edits them while
 playing: terrain, blockade and buildings (a kit of pieces that join) so far, on scenes
 with no size (project format 3). When a cartridge's own project.json changes for real,
-raise its `revision`, or players with an edited copy won't see it.
+raise its `revision`, or players with an edited copy won't see it (their copy is kept, and
+everybody's save stays: `engine/store.js`).
 **Read [engine/README.md](engine/README.md) first**: the decisions, the step order, the file
 formats, the rules for agents and the roadmap. `games/adventure/` is the first data
 cartridge (`"engine": 1` in its info.json). Tests: `node engine/tests/run.mjs`.
@@ -172,9 +173,9 @@ cartridge (`"engine": 1` in its info.json). Tests: `node engine/tests/run.mjs`.
 - Check: the device fills the screen without black bars; turning swaps the model and
   the cartridge keeps running; the analog moves and springs back; buttons press; holding
   the plastic opens customization; colours and style stay after a reload.
-- Engine: `node engine/tests/run.mjs` must pass; Library → Adventure → Play walks the
-  yellow square on the grass at 30 steps a second (the top line shows the rate); SYSTEM →
-  Dev Mode edits it.
+- Engine: `node engine/tests/run.mjs` must pass; Library → Adventure → Play walks the hero
+  at 30 steps a second (open the console as `/?debug` for a line with the scene, the cell and
+  the rate); SYSTEM → Dev Mode edits it.
 - The service worker and the browser's module cache can serve old files while testing:
   unregister the worker and clear caches, or serve on a new port.
 

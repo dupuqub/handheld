@@ -60,14 +60,14 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
   termina um passo dentro de uma célula que virou bloqueio ou perdeu o chão no Dev Mode, e
   apagar uma peça não apaga um bloqueio trocado à mão. Depois, os de desenho: a cerca tem
   sempre o tamanho de uma célula (não sai meio pixel do lugar), árvores na coluna logo fora
-  da tela ainda aparecem, e o quadriculado do editor usa `& 1` (`-1 % 2` é -1). Faltam: PAUSE
-  perdido enquanto a arte carrega, animações correndo na pausa.
+  da tela ainda aparecem, e o quadriculado do editor usa `& 1` (`-1 % 2` é -1). Falta: animações
+  correndo na pausa.
   Sugestões para depois: cache de `bounds()` e das imagens por célula, folhas carregadas uma
   a uma, mensagens de erro traduzidas, vizinhança compartilhada entre pieces.js e art.js.
 - **Exportar e importar** (21/12, pedido do usuário: o mapa editado ficava preso no aparelho):
   botão no cabeçalho do Dev Mode. Exportar compartilha (celular) ou baixa (computador)
-  `adventure-project.json`; importar troca o projeto e guarda o anterior em
-  `...-before-import`. Para o arquivo do usuário virar o do cartucho: copiar para
+  `adventure-project.json`; importar troca o projeto e guarda o anterior, que volta pelo
+  mesmo botão ("Voltar ao projeto anterior"). Para o arquivo do usuário virar o do cartucho: copiar para
   `games/adventure/project.json` e **subir `revision`**, senão os aparelhos com cópia
   da mesma revisão continuam na cópia deles.
 - **Passar atrás da casa** (22/12, pedido do usuário): a casa (telhados e paredes juntos) é
@@ -120,6 +120,17 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
   o menino): no Dev Mode, a parte Atores mostra a lista de heróis com figura (como a de
   chão), e o A põe o herói (o início do jogo, e o jogador junto) na célula do cursor; o C
   desfaz. Pedido do usuário: "um seletor de skin, como se tivesse selecionando um bloco".
+- **Consertos da releitura** (22/12, o usuário: "Conserta primeiro"): um mapa novo no
+  cartucho não faz mais ninguém recomeçar (o save fica; o mapa editado no aparelho é guardado
+  e volta pelo botão do projeto: `engine/store.js`); a mão funciona com mouse, toque e
+  analógico direito; porta para onde o herói ficaria preso não leva, e a chegada só aceita
+  chão livre (cursor vermelho no resto); escolher na lista com a borracha ligada volta a
+  pintar; importar e desfazer trocam o herói na hora; PAUSE e SYSTEM valem durante o
+  carregamento; as cores do console abrem também no menu; se um arquivo falta ao ligar, a
+  tela preta diz e um toque tenta de novo; a linha de teste só aparece com `/?debug`.
+  Vistos e não mexidos: A duas vezes em Play carrega o jogo duas vezes; os 8 brilhos
+  (`-gloss.png`) que não existem dão 404 a cada início; "Pausa" escrita no CSS fica em
+  português com o console em inglês; `bounds()` pesa em mapa grande (13 ms em 200×200).
 - **2.5D em desenho** (protótipo local em `engine/lab/`, ainda não enviado nem na engine): o chão é um plano, o que fica
   de pé vira carta, luz por hora do dia, sombras, noite com postes, e ao passar por trás
   as coisas ficam transparentes em 3 anéis (30%, 50%, 80%) em volta do herói, menos onde
@@ -213,8 +224,11 @@ python3 -m http.server 8000        # na raiz; abrir http://localhost:8000/
 - Armadilhas que custaram tempo:
   - o service worker (sw.js) e o cache de módulos do navegador servem código velho: depois de
     mudar arquivos, desregistre o worker e limpe os caches, ou suba o servidor numa porta nova;
-  - a engine salva a cópia do projeto no `pagehide`: apagar o localStorage e recarregar a mesma
-    página pode regravar a cópia antiga;
+  - a engine grava o save no `pagehide` (e a cópia do projeto, se havia edição por gravar):
+    apagar o localStorage e recarregar a mesma página pode regravar o antigo;
+  - o painel do navegador só clica como mouse: toque de verdade, só com o Chrome sem janela e
+    o protocolo do DevTools (`Input.dispatchTouchEvent`), que também bloqueia um arquivo para
+    testar falha (`Network.setBlockedURLs`);
   - `setPointerCapture` falha com eventos de ponteiro sintéticos: teste arrastos de verdade;
   - com o painel do navegador escondido, a animação de abertura trava.
 - Ao criar arquivo novo que o app precisa offline, inclua no `files` de sw.js.

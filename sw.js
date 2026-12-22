@@ -14,7 +14,7 @@ const files = [
   './', 'index.html', 'art/icons/qr.svg', 'manifest.webmanifest', 'css/console.css',
   ...['pt', 'en'].map(code => 'i18n/' + code + '.json'),
   'games/list.json', 'games/input-test/', 'games/input-test/index.html', 'games/input-test/info.json', 'games/adventure/info.json', 'games/adventure/project.json',
-  'engine/', 'engine/index.html', ...['main', 'loop', 'project', 'sim', 'save', 'render', 'tiles', 'pieces', 'art', 'edit', 'editor', 'dropdown'].map(name => 'engine/' + name + '.js'),
+  'engine/', 'engine/index.html', ...['main', 'loop', 'project', 'sim', 'save', 'store', 'render', 'tiles', 'pieces', 'art', 'edit', 'editor', 'dropdown'].map(name => 'engine/' + name + '.js'),
   'engine/art/sheets.json', ...['terrain', 'buildings', 'nature', 'hero', 'animations', 'items', 'crops'].map(name => 'engine/art/' + name + '_color.png'), 'sdk/handheld.js',
   ...['art', 'cartridge', 'curtain', 'custom', 'device', 'i18n', 'input', 'keyart', 'main', 'power', 'sound', 'splash', 'system'].map(name => 'js/' + name + '.js'),
   ...['192', '512', 'maskable'].map(name => 'art/icons/poketo-' + name + '.png'),

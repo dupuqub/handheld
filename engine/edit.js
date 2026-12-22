@@ -159,6 +159,13 @@ export function placeStart(project, player, sceneId, x, y) {
   Object.assign(player, { scene: sceneId, x, y, walking: null });
   return true;
 }
+// Who plays (look: a hero of art.js). Returns true if it changed.
+export function chooseHero(project, player, look) {
+  if (project.start.look === look) return false;
+  project.start = { ...project.start, look };
+  player.look = look;
+  return true;
+}
 
 // Doors (the actors part). placeDoor puts one on a cell that has no actor, with a new id
 // (unique in the project) and no destination yet; removeActor takes away the actor on a
@@ -193,7 +200,7 @@ export function restore(scene, saved) {
 }
 
 // What Dev Mode can undo and redo: one step per action (a whole stroke, a bucket, a
-// piece, the hero's place), the last `limit` of them. change() runs an edit and, if it is
+// piece, the hero: who and where), the last `limit` of them. change() runs an edit and, if it is
 // the first change of the action, keeps the scene as it was before; end() closes the
 // action (a button or finger let go). A new action forgets what could be redone.
 export function createHistory(limit = 100) {
@@ -208,7 +215,7 @@ export function createHistory(limit = 100) {
     if (step.kind === 'start') {
       const was = JSON.parse(step.saved);
       project.start = was.start;
-      if (player && was.player) Object.assign(player, was.player, { walking: null });
+      if (player && was.player) Object.assign(player, was.player, { look: was.start.look, walking: null });
       return was.start.scene;
     }
     const scene = project.scenes.find((s) => s.id === step.sceneId);
@@ -239,7 +246,7 @@ export function createHistory(limit = 100) {
       if (changed && before) keep(before);
       return changed;
     },
-    // The same for the start (placeStart): it and the player go back where they were.
+    // The same for the start (placeStart, chooseHero): it and the player go back as they were.
     changeStart(project, player, edit) {
       const before = acting ? null : take('start', project, player);
       const changed = edit();

@@ -25,6 +25,10 @@ export function createDropdown({ className, label, onPick, onToggle, icon }) {
   let items = [];
   let value = null;
   let active = 0;   // the highlighted option while open
+  // Only a press that began on the list picks from it: the hand opens one with the finger
+  // still down, and letting go over an option must not pick it.
+  let pressed = false;
+  list.addEventListener('pointerdown', () => { pressed = true; });
 
   function row(item, inButton) {
     const parts = [];
@@ -59,7 +63,7 @@ export function createDropdown({ className, label, onPick, onToggle, icon }) {
       option.classList.toggle('active', i === active);
       option.append(...row(item, false));
       option.onpointerenter = (e) => { if (e.pointerType === 'mouse' && !item.disabled) { active = i; highlight(); } };
-      option.onclick = () => { active = i; pick(); };
+      option.onclick = () => { if (pressed) { active = i; pick(); } };
       return option;
     }));
   }
@@ -69,6 +73,7 @@ export function createDropdown({ className, label, onPick, onToggle, icon }) {
   }
 
   function open() {
+    pressed = false;
     active = Math.max(0, items.findIndex(item => item.value === value));
     paint();
     list.hidden = false;
@@ -86,18 +91,22 @@ export function createDropdown({ className, label, onPick, onToggle, icon }) {
     const item = items[active];
     if (item?.disabled) return;
     close();
-    if (item && icon) onPick(item.value);
-    else if (item && item.value !== value) {
+    if (!item) return;
+    // The option already chosen counts as a pick too: with the eraser on, it means "back to
+    // painting with this".
+    if (!icon) {
       value = item.value;
       paint();
-      onPick(value);
     }
+    onPick(item.value);
   }
 
   button.onclick = () => (list.hidden ? open() : close());
   // Enter and Space belong to the console (SYSTEM, PAUSE), not to a focused button.
   button.addEventListener('keydown', (e) => e.preventDefault());
-  document.addEventListener('pointerdown', (e) => { if (!root.contains(e.target)) close(); });
+  // A press anywhere else closes the list, before what was pressed hears of it (capture):
+  // the hand's press on a door opens a list, and must not close it right after.
+  document.addEventListener('pointerdown', (e) => { if (!root.contains(e.target)) close(); }, true);
 
   return {
     root,
