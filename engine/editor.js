@@ -1,6 +1,8 @@
 // editor.js: Dev Mode. The game is stopped (no steps) while it is open.
 // The header drops from the top: the scene being edited | the part of the game being
-// edited (background, terrain, blockade, buildings, actors, logic), half and half.
+// edited (background, terrain, blockade, buildings, actors, logic), half and half, then a
+// small button for the whole project: export it (the phone's share sheet, or a download)
+// and import one (the current one is kept aside first).
 // The footer, in one row: the part's material (terrain: the ground to paint with) | the
 // tools, each a light face with its button and icon: A pencil, B eraser, D bucket, then
 // C undo (a whole stroke, a bucket or a piece at a time; Ctrl+Z on a keyboard too). The
@@ -25,7 +27,7 @@
 // Only the buttons above are used: every other binding is the user's to decide.
 // A first, provisional editor: its design is still to be agreed with the user.
 
-import { TILE, bounds, BLOCKADES } from './project.js';
+import { TILE, bounds, BLOCKADES, readProject, projectText } from './project.js';
 import { TILES } from './tiles.js';
 import { PIECES } from './pieces.js';
 import { paint, erase, fill, line, block, fillBlock, place, unplace, fillPieces, createHistory } from './edit.js';
@@ -48,21 +50,22 @@ const ICONS = {
   brush: '<path fill="currentColor" d="M11.3 1.3a1 1 0 0 1 1.4 0l2 2a1 1 0 0 1 0 1.4l-8.5 8.5-3.6 1.2a.5.5 0 0 1-.6-.6l1.2-3.6zM10 4.6l-6.6 6.6-.7 2.1 2.1-.7L11.4 6z"/>',
   eraser: '<path fill="currentColor" d="M9.2 1.8a1.5 1.5 0 0 1 2.1 0l3 3a1.5 1.5 0 0 1 0 2.1L8.6 12.6H14v1.6H5.6l-3.9-3.9a1.5 1.5 0 0 1 0-2.1zM6 6.1l-3.2 3.2 3.4 3.3h.1L9.5 9.6z"/>',
   undo: '<path fill="currentColor" d="M5.3 2.3a.8.8 0 0 1 1.1 1.1L4.6 5.2h5.2a4.4 4.4 0 0 1 0 8.8H6.5v-1.6h3.3a2.8 2.8 0 0 0 0-5.6H4.6l1.8 1.8a.8.8 0 0 1-1.1 1.1L2 6z"/>',
+  project: '<path fill="currentColor" d="M3 1.5h6.2L13 5.3v9.2H3zm1.6 1.6v9.8h6.8V6.2H8.3V3.1zM8 5.4l2.6 2.6-1.1 1.1-.7-.7v3.3H7.2V8.4l-.7.7-1.1-1.1z"/>',
   bucket: '<path fill="currentColor" d="M6.6 1.2 13 7.6a1 1 0 0 1 0 1.4l-4.6 4.6a1 1 0 0 1-1.4 0L2 8.6a1 1 0 0 1 0-1.4l3.3-3.3-1-1zm-.2 4L3.6 8h7.9L6.4 2.9zM13.8 10.4s1.7 1.9 1.7 3a1.7 1.7 0 0 1-3.4 0c0-1.1 1.7-3 1.7-3z"/>',
 };
 
-export function createEditor({ canvas, context, world, project, Handheld, onChange, resizeView }) {
+export function createEditor({ canvas, context, world, project, Handheld, onChange, resizeView, fileName = 'project.json', beforeImport = () => {} }) {
   const t = Handheld.texts({
     pt: {
       scene: 'Cena', part: 'Parte', ground: 'Chão', piece: 'Peça',
       background: 'Fundo', terrain: 'Terreno', blockade: 'Bloqueio', buildings: 'Construções', actors: 'Atores', logic: 'Lógica',
-      paint: 'Pintar', erase: 'Apagar', fill: 'Balde', undo: 'Desfazer', open: 'Abrir', choose: 'Escolher', close: 'Fechar',
+      paint: 'Pintar', erase: 'Apagar', fill: 'Balde', undo: 'Desfazer', project: 'Projeto', export: 'Exportar projeto', import: 'Importar projeto', importFailed: 'Esse arquivo não é um projeto que esta versão lê.', open: 'Abrir', choose: 'Escolher', close: 'Fechar',
       blocked: 'Bloqueado', solid: 'Sólido', opaque: 'Opaco', block: 'Bloquear', free: 'Liberar', zoom: 'Zoom',
     },
     en: {
       scene: 'Scene', part: 'Part', ground: 'Ground', piece: 'Piece',
       background: 'Background', terrain: 'Terrain', blockade: 'Blockade', buildings: 'Buildings', actors: 'Actors', logic: 'Logic',
-      paint: 'Paint', erase: 'Erase', fill: 'Bucket', undo: 'Undo', open: 'Open', choose: 'Choose', close: 'Close',
+      paint: 'Paint', erase: 'Erase', fill: 'Bucket', undo: 'Undo', project: 'Project', export: 'Export project', import: 'Import project', importFailed: 'That file is not a project this version reads.', open: 'Open', choose: 'Choose', close: 'Close',
       blocked: 'Blocked', solid: 'Solid', opaque: 'Opaque', block: 'Block', free: 'Free', zoom: 'Zoom',
     },
   });
@@ -123,7 +126,18 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   const blockMenu = createDropdown({ className: 'ground', label: () => t('blockade'), onToggle: () => hints(), onPick: (kind) => { blockKind = kind; if (tool === 'eraser') tool = 'brush'; texts(); render(); } });
   // Buildings: the kit's pieces (pieces.js), each with its picture.
   const pieceMenu = createDropdown({ className: 'ground', label: () => t('piece'), onToggle: () => hints(), onPick: (name) => { piece = name; if (tool === 'eraser') tool = 'brush'; texts(); render(); } });
-  top.append(sceneMenu.root, partMenu.root);
+  const projectMenu = createDropdown({ className: 'project', label: () => t('project'), onToggle: () => hints(), icon: ICONS.project, onPick: (action) => (action === 'export' ? exportProject() : importInput.click()) });
+  top.append(sceneMenu.root, partMenu.root, projectMenu.root);
+  const importInput = document.createElement('input');
+  importInput.type = 'file';
+  importInput.accept = '.json,application/json';
+  importInput.hidden = true;
+  importInput.onchange = () => {
+    const file = importInput.files[0];
+    importInput.value = '';
+    if (file) file.text().then(importProject);
+  };
+  header.append(importInput);
   groundTab.append(groundMenu.root, blockMenu.root, pieceMenu.root);
   // The tools: a light face each, room for its button (the console draws it) and an icon.
   const toolFaces = Object.entries(TOOL_OF).map(([button, name]) => {
@@ -253,11 +267,12 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   });
 
   // The drop-downs: one open list at a time; console buttons choose in it (up, down, A, B).
-  const menus = [sceneMenu, partMenu, groundMenu, blockMenu, pieceMenu];
+  const menus = [sceneMenu, partMenu, projectMenu, groundMenu, blockMenu, pieceMenu];
   const openMenu = () => menus.find((menu) => menu.isOpen) ?? null;
 
   function texts() {
     sceneMenu.set(project.scenes.map((scene) => ({ value: scene.id, label: scene.name })), sceneId);
+    projectMenu.set([{ value: 'export', label: t('export') }, { value: 'import', label: t('import') }], null);
     partMenu.set(PARTS.map((name) => ({ value: name, label: t(name), disabled: !WORKING.has(name) })), part);
     groundMenu.set(Object.entries(TILES).map(([name, { label }]) => ({
       value: name,
@@ -421,6 +436,45 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     });
     if (changed) onChange();
     return changed;
+  }
+
+  // Export: the project as a file, like the cartridge's own project.json. On a phone, the
+  // share sheet (Files, Drive, a message...); elsewhere, or if sharing can't, a download.
+  async function exportProject() {
+    const file = new File([projectText(project)], fileName, { type: 'application/json' });
+    if (matchMedia('(any-pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: fileName });
+        return;
+      } catch (error) {
+        if (error.name === 'AbortError') return;   // the player closed the share sheet
+      }
+    }
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(file);
+    link.download = fileName;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+  // Import: a project file takes this one's place (kept aside first, by the page). The
+  // player starts over at its start; undo starts empty.
+  function importProject(text) {
+    let next;
+    try {
+      next = readProject(JSON.parse(text));
+    } catch (error) {
+      console.warn('editor: not a project this engine reads:', error);
+      alert(t('importFailed'));
+      return;
+    }
+    beforeImport();
+    for (const key of Object.keys(project)) delete project[key];
+    Object.assign(project, next);
+    history.clear();
+    Object.assign(world.player, { scene: project.start.scene, x: project.start.x, y: project.start.y, facing: 'down', walking: null });
+    world.things = {};
+    onChange();
+    goToScene(project.start.scene, { x: project.start.x, y: project.start.y });
   }
 
   // Undo: the last action comes off, in its scene (the editor goes there if it is not

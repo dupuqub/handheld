@@ -78,7 +78,9 @@
       max-height: calc(var(--gp) * 90); overflow-y: auto; padding: calc(var(--gp) * 2); border-radius: calc(var(--gp) * 3);
       background: #14232b; box-shadow: 0 calc(var(--gp) * 3) calc(var(--gp) * 8) #000a; border: calc(var(--gp) * .5) solid #ffffff21; }
     .dd-list[hidden] { display: none; }
-    header.dev .dd.part .dd-list { left: auto; right: 0; }   /* the rightmost opens inward */
+    header.dev .dd.part .dd-list, header.dev .dd.project .dd-list { left: auto; right: 0; }   /* the right ones open inward */
+    header.dev .dd.project { flex: none; }
+    header.dev .dd.project .dd-list { min-width: max-content; }
     .dd-option { display: flex; align-items: center; gap: calc(var(--gp) * 3); height: calc(var(--gp) * 14);
       padding: 0 calc(var(--gp) * 4); border-radius: calc(var(--gp) * 2); white-space: nowrap; cursor: pointer; }
     .dd-option + .dd-option { margin-top: calc(var(--gp) * 1); }

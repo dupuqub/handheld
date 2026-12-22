@@ -53,6 +53,12 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
   perdido enquanto a arte carrega, animações correndo na pausa.
   Sugestões para depois: cache de `bounds()` e das imagens por célula, folhas carregadas uma
   a uma, mensagens de erro traduzidas, vizinhança compartilhada entre pieces.js e art.js.
+- **Exportar e importar** (21/12, pedido do usuário: o mapa editado ficava preso no aparelho):
+  botão no cabeçalho do Dev Mode. Exportar compartilha (celular) ou baixa (computador)
+  `adventure-project.json`; importar troca o projeto e guarda o anterior em
+  `...-before-import`. Para o arquivo do usuário virar o do cartucho: copiar para
+  `games/adventure/project.json` e **subir `revision`**, senão os aparelhos com cópia
+  da mesma revisão continuam na cópia deles.
 - **2.5D em desenho** (protótipo local em `engine/lab/`, ainda não enviado nem na engine): o chão é um plano, o que fica
   de pé vira carta, luz por hora do dia, sombras, noite com postes, e ao passar por trás
   as coisas ficam transparentes em 3 anéis (30%, 50%, 80%) em volta do herói, menos onde

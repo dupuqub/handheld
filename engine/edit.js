@@ -178,6 +178,7 @@ export function createHistory(limit = 100) {
       return changed;
     },
     end() { acting = false; },
+    clear() { steps.length = 0; acting = false; },
     // Puts the last step's scene back as it was; returns its id (null: nothing to undo).
     undo(project) {
       acting = false;

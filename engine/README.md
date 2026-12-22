@@ -46,7 +46,7 @@ user (2026-12-21); what each part of the game gets next is still to be designed 
 | `loop.js` | The clock: 30 steps a second, at most one per frame, slow motion on slow machines, no catch-up burst after a pause. |
 | `sim.js` | The rules: `step(world, project, input)`. No DOM, no time, no randomness without a seed. |
 | `render.js` | Paints the world. Reads, never writes. The ground, its edges (grass spilling over, shores, round corners), then everything that stands sorted by row. The game's camera stops at the painted box. |
-| `project.js` | Reads `project.json` (format, revision, scenes, layers, start) and upgrades older formats. `bounds()` of a scene, `BLOCKADES`. Constants: `TILE`, `VIEW`. |
+| `project.js` | Reads `project.json` (format, revision, scenes, layers, start) and upgrades older formats. `bounds()` of a scene, `BLOCKADES`, `projectText()` (the project as a file). Constants: `TILE`, `VIEW`. |
 | `save.js` | `makeSave` / `applySave`: a save by ids, tolerant of a project that changed. |
 | `tiles.js` | The terrain tiles as pixel art in code (one letter per pixel, a palette), with weighted variants picked per cell from a hash (stable across loads): grass, dirt, stone, water. `edgeArt()`: the edges drawn over a cell from its neighbours. Tiles never block: the blockade layer does. |
 | `pieces.js` | The building kit, like Lego: one-cell pieces (their look: `art.js`; here, their pixel art in code, the fallback) that join their neighbours by themselves (wall, window, door, red and blue roofs, fence) and ready ones (tree, pine, bush, lamp, crate). One outline colour and light from the top left for all. Each says the `blockade` its cell gets. |
@@ -135,6 +135,10 @@ how**.
 
 - header: the scene | the part of the game (background, terrain, blockade, buildings,
   actors, logic: terrain, blockade and buildings work yet, the others are greyed out), half and half.
+  Then a small button for the whole project: **Export project** (on a phone the share
+  sheet, elsewhere a download of `<game>-project.json`, laid out like the cartridge's own
+  file by `projectText()`: one map row per line) and **Import project** (a file takes the
+  project's place; the one before is kept under `poketo-project-v1:<path>-before-import`).
 - footer, one row: the part's material (terrain: the ground; blockade: "blocked", one
   kind for now, more may come; buildings: the piece, with its picture; the bucket turns a
   joined group of one piece into another, a red roof into a blue one) | the tools, a light face each with its real button and an

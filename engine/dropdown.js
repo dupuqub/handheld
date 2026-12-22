@@ -7,7 +7,9 @@ const CHEVRON = '<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><pa
 
 // items: [{ value, label, swatch? (a function that paints a canvas), disabled? }]
 // onToggle: called after the list opens or closes.
-export function createDropdown({ className, label, onPick, onToggle }) {
+// icon (svg contents): a menu of actions instead of a choice: the button shows only the
+// icon, and every pick calls onPick (nothing stays picked).
+export function createDropdown({ className, label, onPick, onToggle, icon }) {
   const root = document.createElement('div');
   root.className = 'dd ' + className;
   const button = document.createElement('button');
@@ -41,8 +43,13 @@ export function createDropdown({ className, label, onPick, onToggle }) {
 
   function paint() {
     const current = items.find(item => item.value === value) ?? items[0];
-    button.replaceChildren(...(current ? row(current, true) : []));
-    button.setAttribute('aria-label', label() + ': ' + (current?.label ?? ''));
+    if (icon) {
+      button.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${icon}</svg>`;
+      button.setAttribute('aria-label', label());
+    } else {
+      button.replaceChildren(...(current ? row(current, true) : []));
+      button.setAttribute('aria-label', label() + ': ' + (current?.label ?? ''));
+    }
     list.replaceChildren(...items.map((item, i) => {
       const option = document.createElement('div');
       option.className = 'dd-option';
@@ -79,7 +86,8 @@ export function createDropdown({ className, label, onPick, onToggle }) {
     const item = items[active];
     if (item?.disabled) return;
     close();
-    if (item && item.value !== value) {
+    if (item && icon) onPick(item.value);
+    else if (item && item.value !== value) {
       value = item.value;
       paint();
       onPick(value);

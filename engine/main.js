@@ -112,6 +112,12 @@ const editor = createEditor({
   canvas, context, world, project, Handheld,
   onChange: saveCopySoon,
   resizeView: (scale) => fitView(scale),
+  fileName: path.split('/')[1] + '-project.json',
+  // Before an imported project takes this one's place, this one is kept aside (nothing
+  // is lost): under '...-before-import'.
+  beforeImport: () => {
+    try { localStorage.setItem(copyKey + '-before-import', JSON.stringify(project)); } catch { /* storage full or off */ }
+  },
 });
 function setDevMode(on) {
   devMode = on;

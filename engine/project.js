@@ -136,3 +136,27 @@ export function findScene(project, id) {
 export function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
+
+// The project as a file, laid out like the cartridge's own project.json: a scene's cells
+// one row of the map per line, so a change shows as a small diff. Read back with
+// readProject(JSON.parse(text)).
+const CELL_LAYERS = new Set(['terrain', 'blockade', 'buildings']);
+export function projectText(project) {
+  const cells = (map, indent) => {
+    const keys = Object.keys(map);
+    if (!keys.length) return '{}';
+    const at = (key) => key.split(',').map(Number);
+    keys.sort((a, b) => at(a)[1] - at(b)[1] || at(a)[0] - at(b)[0]);
+    const rows = [];
+    for (const key of keys) {
+      const y = at(key)[1];
+      if (rows.at(-1)?.y !== y) rows.push({ y, items: [] });
+      rows.at(-1).items.push(JSON.stringify(key) + ': ' + JSON.stringify(map[key]));
+    }
+    return '{\n' + rows.map((row) => indent + '  ' + row.items.join(', ')).join(',\n') + '\n' + indent + '}';
+  };
+  const scene = (s) => '    {\n' + Object.entries(s).map(([key, value]) =>
+    '      ' + JSON.stringify(key) + ': ' + (CELL_LAYERS.has(key) ? cells(value, '      ') : JSON.stringify(value))).join(',\n') + '\n    }';
+  return '{\n' + Object.entries(project).map(([key, value]) =>
+    '  ' + JSON.stringify(key) + ': ' + (key === 'scenes' ? '[\n' + value.map(scene).join(',\n') + '\n  ]' : JSON.stringify(value))).join(',\n') + '\n}\n';
+}

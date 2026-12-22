@@ -7,7 +7,7 @@ export function createCartridge(screen, path, { onReady, onKey, onExit, onSystem
   const frame = document.createElement('iframe');
   frame.className = 'cartridge';
   frame.title = 'cartridge';
-  frame.allow = 'autoplay; fullscreen; gamepad';
+  frame.allow = 'autoplay; fullscreen; gamepad; web-share';   // web-share: Dev Mode exports a project
   frame.src = path || 'about:blank';
   screen.append(frame);
 

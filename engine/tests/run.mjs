@@ -4,7 +4,7 @@
 
 import { readFileSync } from 'node:fs';
 import { createLoop, STEPS_PER_SECOND } from '../loop.js';
-import { readProject, FORMAT, bounds, BLOCKADES, walkable, fades } from '../project.js';
+import { readProject, FORMAT, bounds, BLOCKADES, walkable, fades, projectText } from '../project.js';
 import { createWorld, readInput, step, WALK_STEPS } from '../sim.js';
 import { makeSave, applySave } from '../save.js';
 import { TILES, PALETTE, variantOf } from '../tiles.js';
@@ -253,6 +253,14 @@ test('blockade: the bucket blocks a whole lake and nothing around it', () => {
 });
 test('blockade: a file without it reads as nothing blocked', () => {
   equal(readProject({ format: 3, scenes: [{ id: 's' }] }).scenes[0].blockade, {});
+});
+test('project: exported as a file and read back, the same project; one map row per line', () => {
+  const p = readProject(adventure);
+  const text = projectText(p);
+  equal(readProject(JSON.parse(text)), p);
+  const lines = text.split('\n');
+  equal(lines.some((line) => line.trim().startsWith('"0,3": "grass", "1,3"')), true);
+  equal(projectText(readProject({ format: 3, scenes: [{ id: 's' }] })).includes('"terrain": {}'), true);
 });
 test('project: format 2 comes up to 3: the buildings list becomes pieces on cells', () => {
   const p = readProject({ format: 2, scenes: [{ id: 'a', buildings: [] }] });
