@@ -25,6 +25,17 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
 - Biblioteca: L/R (ou o analógico para os lados) trocam de cartucho; cartucho `wip` com cadeado quando não é da engine.
 - Engine (pré-fatia): loop de 30 steps, fases do step, formato de projeto e de save, testes.
 - Grama, terra e água em pixel art escrita em código (engine/tiles.js), com variantes.
+- **Borda preta da tela** (22/12, pedido do usuário): uma moldura preta em CSS (`.bezel`,
+  js/device.js e css/console.css) por cima da carenagem, crescendo para fora da janela pela
+  própria espessura (não invade a tela, pedido do usuário): o lado de dentro é a forma da
+  tela, com as quinas arredondadas. Para não aparecer uma linha clara entre a tela e o
+  preto (o plástico da arte, reduzido, vazava ~1 px na borda da janela), `drawShell` recorta
+  a janela do corpo um pouco mais larga que a tela (0,6% do lado curto), sob a moldura. A arte do corpo não mudou (a camada `fixed` deitada está
+  vazia). O usuário achou a tela deitada baixa: a janela subiu 12 px na arte (uns 4 px
+  na tela), com `tools/move_window.py h -12`, que refaz a faixa de plástico e recorta a
+  janela de novo com a mesma borda; o chanfro de cima que ela alcança fica sob a moldura.
+  Em pé, a janela subiu 13 px (`tools/move_window.py v -13`): fica à mesma distância da
+  borda de cima do corpo e das laterais.
 - **Construções** (21/12, formato 3): kit tipo Lego em engine/pieces.js, peças de uma célula
   que se juntam sozinhas (parede, janela, porta, telhado vermelho e azul, cerca) e prontas
   (árvore, pinheiro, arbusto, poste, caixote). Mesmo contorno escuro e luz de cima à esquerda
@@ -96,7 +107,7 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
   - topo = **o que** se edita: cena | parte (fundo, terreno, bloqueio, construções, atores, lógica;
     só terreno e bloqueio funcionam, os outros aparecem apagados);
   - rodapé = **como**: o material (o chão, ou "bloqueado") | ferramentas em quadradinhos claros com
-    a arte real do botão e um ícone: **A lápis · B borracha · C balde · D** (22/12: C e D trocados para a ordem A B C D; na parte Atores o C é a **mão**, pedido do usuário 22/12: no herói abre a escolha do herói; a ideia é a mão abrir a ficha de cada coisa. **Portas serão atores**, porque a ficha da porta diz para qual cena e célula ela leva; é o próximo passo combinado. A mão não usa o D segurado porque no controle o analógico direito é o mouse);
+    a arte real do botão e um ícone: **A lápis · B borracha · C balde · D** (22/12: C e D trocados para a ordem A B C D; na parte Atores o C é a **mão**, pedido do usuário 22/12: no herói abre a escolha do herói; a ideia é a mão abrir a ficha de cada coisa. **Portas são atores** (22/12, formato 4): na lista de Atores, depois dos heróis, vem a Porta; o A põe uma porta na célula, o B tira, e a mão abre a ficha dela (a lista de cenas; escolhida a cena, o A marca a célula de chegada e volta, o B cancela). Pisar na porta leva o herói (pedido do usuário: a porta é um recesso no bloqueio, por isso a peça porta é "opaque", andável). A porta-ator é separada da peça porta, então serve para passagem sem desenho. Ainda nenhuma porta no project.json do Adventure. A mão não usa o D segurado porque no controle o analógico direito é o mouse);
   - zoom: abas saindo dos cantos do rodapé (L com lupa −, lupa + com R); deitado, saem do topo,
     porque lá o L e o R ficam em cima do aparelho. As abas entram na barra para sobrar **uma**
     margem entre a lupa e os controles da barra, não duas (o usuário insistiu nisso);

@@ -17,6 +17,8 @@ const PLACEHOLDER = { analog: [100, 100], button: [100, 100], pill: [260, 100], 
 export function buildDevice(stage) {
   const device = make('div', 'device');
   const screen = make('div', 'screen');
+  // A black frame over the screen's edge (and its corners), on top of the body art.
+  const bezel = make('div', 'bezel');
   const plastic = make('canvas', 'layer body-plastic');
   const source = document.createElement('canvas');
   // The logo sits on its plate in the plastic, never coloured (layout.json "logo" rect).
@@ -29,7 +31,7 @@ export function buildDevice(stage) {
   for (const action of 'cbda') mark.append(make('span', action));
   logo.append(wordmark, mark);
   logo.hidden = true;
-  device.append(screen, plastic, logo);
+  device.append(screen, plastic, bezel, logo);
 
   const controls = {};
   for (const name of ['analog', ...CAPS]) {
@@ -54,7 +56,7 @@ export function buildDevice(stage) {
     controls[name] = { el, cap, gloss, hit };
   }
   stage.append(device);
-  return { device, screen, plastic, source, logo, wordmark, controls };
+  return { device, screen, bezel, plastic, source, logo, wordmark, controls };
 }
 
 // spec: one orientation of layout.json. x and y (the centre of a part) are fractions
@@ -69,6 +71,13 @@ export function placeDevice(dev, spec) {
   const s = spec.screen;
   Object.assign(dev.screen.style, { left: percent(s.x), top: percent(s.y), width: percent(s.w), height: percent(s.h) });
   dev.screen.style.setProperty('--r', s.r * 100);
+  // The bezel is the window grown by its own thickness (--bezel): its inside is the window.
+  const out = 'var(--bezel)';
+  Object.assign(dev.bezel.style, {
+    left: `calc(${percent(s.x)} - ${out})`, top: `calc(${percent(s.y)} - ${out})`,
+    width: `calc(${percent(s.w)} + 2 * ${out})`, height: `calc(${percent(s.h)} + 2 * ${out})`,
+  });
+  dev.bezel.style.setProperty('--r', s.r * 100);   // the screen's corner radius
 
   if (spec.logo) {
     const l = spec.logo;
@@ -107,7 +116,21 @@ export function drawShell(dev) {
   const canvas = dev.plastic;
   canvas.width = dev.source.width;
   canvas.height = dev.source.height;
-  canvas.getContext('2d').drawImage(dev.source, 0, 0);
+  const context = canvas.getContext('2d');
+  context.drawImage(dev.source, 0, 0);
+  // The window, cut a little wider than the screen (under the bezel, which covers that
+  // ring): scaled down, the plastic at the window's edge would leave a light line on the
+  // screen's edge.
+  const spec = dev.layout;
+  if (!spec?.screen) return;
+  const [w, h] = spec.size;
+  const s = spec.screen;
+  const grow = Math.min(w, h) * .006;   // art pixels: the lip and its blur, well inside the bezel
+  context.globalCompositeOperation = 'destination-out';
+  context.beginPath();
+  context.roundRect(s.x * w - grow, s.y * h - grow, s.w * w + grow * 2, s.h * h + grow * 2, s.r * Math.min(w, h) + grow);
+  context.fill();
+  context.globalCompositeOperation = 'source-over';
 }
 
 function make(tag, className) {
