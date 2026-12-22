@@ -65,7 +65,7 @@ Every step runs the same phases in the same order (`sim.js`):
 
 1. **input**: what is held now, and what was just pressed (`readInput`)
 2. **behaviors**: each thing's behaviors, in id order (none yet)
-3. **logic**: triggers, keys, doors (none yet)
+3. **logic**: triggers, keys, doors (doors: the step after the hero walks onto one, it takes them where it leads; arriving by a door doesn't trigger the door there)
 4. **movement**: things move (the player walks one cell in `WALK_STEPS` = 8 steps)
 5. **collision**: what may not overlap is put back (the scene's edges and the blockade;
    checked when a walk starts and again when it ends, since Dev Mode can change the cell)
@@ -78,7 +78,7 @@ the console's menu, Dev Mode and a hidden page stop the steps; the picture stays
 
 ```json
 {
-  "format": 3,
+  "format": 4,
   "revision": 1,
   "title": "Adventure",
   "orientation": "any",
@@ -120,6 +120,11 @@ the console's menu, Dev Mode and a hidden page stop the steps; the picture stays
   the piece says (walls solid, a door opaque, roofs and trees block), and the blockade
   stays editable by hand. Taking the piece off frees the cell only if its blockade is still
   the piece's own kind: one changed by hand stays.
+- `actors` (format 4): a list of things with an id and a place. For now doors:
+  `{ "id": "door-1", "kind": "door", "x": 15, "y": 12, "to": { "scene": "cena-2", "x": 7, "y": 7 } }`
+  (`to` is null while it leads nowhere). A door is apart from the door piece: the piece is
+  the drawing and the walkable recess (opaque), the actor is where it leads, so a passage
+  without a drawing (the edge of a map) works too. Format 3 reads as it is.
   A piece may be taller than its cell (a tree): its bottom sits on the cell's bottom.
   Things are drawn by the row they stand on, a house by its front (`standingRow`): take
   the blockade off a roof's top row and the player walks behind the house.
@@ -140,8 +145,12 @@ how**.
 
 - header: the scene | the part of the game (background, terrain, blockade, buildings,
   actors, logic: terrain, blockade, buildings and actors work yet, the others are greyed out), half and half.
-  Actors, for now the hero: the footer lists the heroes with their pictures; A puts the
-  hero (the start, and the player with it) on the cursor's cell.
+  Actors: the footer lists the heroes with their pictures, then the door. A puts the
+  picked one on the cursor's cell (the hero: the start, and the player with it; a door: a
+  new one, leading nowhere), B takes a door away. The hand (C) on a door opens its sheet,
+  the scenes it may lead to: picking one goes there, A (or a click) marks the arrival cell
+  and comes back, B cancels. Doors are marked in Actors (blue: leads somewhere; red:
+  nowhere), and with the cursor on one the hints say where it leads.
   Then a small button for the whole project: **Export project** (on a phone the share
   sheet, elsewhere a download of `<game>-project.json`, laid out like the cartridge's own
   file by `projectText()`: one map row per line) and **Import project** (a file takes the

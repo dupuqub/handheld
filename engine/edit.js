@@ -3,7 +3,7 @@
 
 import { TILES } from './tiles.js';
 import { PIECES } from './pieces.js';
-import { bounds } from './project.js';
+import { bounds, actorAt } from './project.js';
 
 export function cellKey(x, y) {
   return x + ',' + y;
@@ -160,8 +160,31 @@ export function placeStart(project, player, sceneId, x, y) {
   return true;
 }
 
+// Doors (the actors part). placeDoor puts one on a cell that has no actor, with a new id
+// (unique in the project) and no destination yet; removeActor takes away the actor on a
+// cell; leadTo sets where a door goes. Each returns true if anything changed.
+export function placeDoor(project, scene, x, y) {
+  if (actorAt(scene, x, y)) return false;
+  const used = new Set(project.scenes.flatMap((s) => s.actors.map((a) => a.id)));
+  let n = 1;
+  while (used.has('door-' + n)) n++;
+  scene.actors = [...scene.actors, { id: 'door-' + n, kind: 'door', x, y, to: null }];
+  return true;
+}
+export function removeActor(scene, x, y) {
+  const before = scene.actors.length;
+  scene.actors = scene.actors.filter((a) => a.x !== x || a.y !== y);
+  return scene.actors.length !== before;
+}
+export function leadTo(scene, id, to) {
+  const door = scene.actors.find((a) => a.id === id);
+  if (!door || JSON.stringify(door.to) === JSON.stringify(to)) return false;
+  scene.actors = scene.actors.map((a) => (a === door ? { ...a, to } : a));
+  return true;
+}
+
 // Undo. A scene's editable layers as they are now, and back to them.
-const LAYERS = ['terrain', 'blockade', 'buildings'];
+const LAYERS = ['terrain', 'blockade', 'buildings', 'actors'];
 export function snapshot(scene) {
   return JSON.stringify(LAYERS.map((layer) => scene[layer]));
 }

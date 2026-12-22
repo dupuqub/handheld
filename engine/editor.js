@@ -17,7 +17,8 @@
 // The drop-downs are our own (dropdown.js). Leaving is the console's: SYSTEM → Play Mode.
 // - console buttons: the analog or D-pad moves the cursor a cell at a time (held, it
 //   repeats); A paints, B erases (hold them while moving to keep going), C fills with the
-//   bucket (in Actors, the hand: C on the hero opens who plays); D held: L undoes, R redoes; L / R zoom out / in, both held go back to the normal zoom and to the player;
+//   bucket (in Actors, the hand: C on the hero opens who plays, on a door where it leads;
+//   A puts the hero or a door, B takes a door away); D held: L undoes, R redoes; L / R zoom out / in, both held go back to the normal zoom and to the player;
 //   in an open list up / down choose, A picks, B closes;
 // - mouse: left button uses the tool picked in the footer (the pencil at first), right
 //   erases, the wheel zooms, the middle button drags the scene around (a hand);
@@ -30,10 +31,10 @@
 // Only the buttons above are used: every other binding is the user's to decide.
 // A first, provisional editor: its design is still to be agreed with the user.
 
-import { TILE, bounds, BLOCKADES, readProject, projectText } from './project.js';
+import { TILE, bounds, BLOCKADES, readProject, projectText, actorAt } from './project.js';
 import { TILES } from './tiles.js';
 import { PIECES } from './pieces.js';
-import { paint, erase, fill, line, block, fillBlock, place, unplace, fillPieces, placeStart, createHistory } from './edit.js';
+import { paint, erase, fill, line, block, fillBlock, place, unplace, fillPieces, placeStart, createHistory, placeDoor, removeActor, leadTo } from './edit.js';
 import { LOOKS } from './art.js';
 import { draw, pieceImage, groundImage, heroImage, drawMark } from './render.js';
 import { createDropdown } from './dropdown.js';
@@ -67,13 +68,13 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     pt: {
       scene: 'Cena', part: 'Parte', ground: 'Chão', piece: 'Peça',
       background: 'Fundo', terrain: 'Terreno', blockade: 'Bloqueio', buildings: 'Construções', actors: 'Atores', logic: 'Lógica',
-      paint: 'Pintar', erase: 'Apagar', fill: 'Balde', hand: 'Mão', undo: 'Desfazer', hero: 'Herói', boy: 'Menino', girl: 'Menina', project: 'Projeto', export: 'Exportar projeto', import: 'Importar projeto', importFailed: 'Esse arquivo não é um projeto que esta versão lê.', open: 'Abrir', choose: 'Escolher', close: 'Fechar',
+      paint: 'Pintar', erase: 'Apagar', fill: 'Balde', hand: 'Mão', door: 'Porta', leadsTo: 'Leva para', nowhere: 'Não leva a lugar nenhum', arrival: 'Chegada', cancel: 'Cancelar', undo: 'Desfazer', hero: 'Herói', boy: 'Menino', girl: 'Menina', project: 'Projeto', export: 'Exportar projeto', import: 'Importar projeto', importFailed: 'Esse arquivo não é um projeto que esta versão lê.', open: 'Abrir', choose: 'Escolher', close: 'Fechar',
       blocked: 'Bloqueado', solid: 'Sólido', opaque: 'Opaco', block: 'Bloquear', free: 'Liberar', zoom: 'Zoom',
     },
     en: {
       scene: 'Scene', part: 'Part', ground: 'Ground', piece: 'Piece',
       background: 'Background', terrain: 'Terrain', blockade: 'Blockade', buildings: 'Buildings', actors: 'Actors', logic: 'Logic',
-      paint: 'Paint', erase: 'Erase', fill: 'Bucket', hand: 'Hand', undo: 'Undo', hero: 'Hero', boy: 'Boy', girl: 'Girl', project: 'Project', export: 'Export project', import: 'Import project', importFailed: 'That file is not a project this version reads.', open: 'Open', choose: 'Choose', close: 'Close',
+      paint: 'Paint', erase: 'Erase', fill: 'Bucket', hand: 'Hand', door: 'Door', leadsTo: 'Leads to', nowhere: 'Leads nowhere', arrival: 'Arrival', cancel: 'Cancel', undo: 'Undo', hero: 'Hero', boy: 'Boy', girl: 'Girl', project: 'Project', export: 'Export project', import: 'Import project', importFailed: 'That file is not a project this version reads.', open: 'Open', choose: 'Choose', close: 'Close',
       blocked: 'Blocked', solid: 'Solid', opaque: 'Opaque', block: 'Block', free: 'Free', zoom: 'Zoom',
     },
   });
@@ -86,6 +87,9 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   let blockKind = 'block';   // the blockade the pencil and the bucket put (project.js BLOCKADES)
   let piece = 'wall';        // the building piece placed by the pencil
   let tool = 'brush';        // mouse and touch: 'brush', 'eraser' or 'bucket' (buttons pick directly)
+  let actorKind = 'hero';    // what A puts in Actors: the hero (the start) or a door
+  let sheetDoor = null;      // the door whose sheet the hand opened: { door (its id), from (its scene), at (its cell) }
+  let arrival = null;        // the same, while choosing the cell it leads to (in the scene picked)
   let using = matchMedia('(any-pointer: coarse)').matches ? 'touch' : 'mouse';   // 'pad', 'mouse' or 'touch'
   let stroke = null;         // the mouse or finger painting now: { id, tool, last }
   const history = createHistory();   // what D with L / R undoes and redoes, for as long as the page is open
@@ -152,6 +156,9 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   // Actors: the hero for now. Picking one changes who plays; A puts the hero (where a new
   // game begins) on the cursor's cell.
   const heroMenu = createDropdown({ className: 'ground', label: () => t('hero'), onToggle: () => hints(), onPick: (look) => {
+    if (look === 'door') { actorKind = 'door'; texts(); render(); return; }
+    actorKind = 'hero';
+    if (look === project.start.look) { texts(); render(); return; }
     project.start = { ...project.start, look };
     world.player.look = look;
     if (tool === 'eraser') tool = 'brush';
@@ -159,7 +166,14 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     texts();
     render();
   } });
-  groundTab.append(groundMenu.root, blockMenu.root, pieceMenu.root, heroMenu.root);
+  // A door's sheet, opened by the hand: the scenes it may lead to. Picking one goes there,
+  // and A (or a click) marks the cell it leads to.
+  const doorMenu = createDropdown({ className: 'ground', label: () => t('leadsTo'), onPick: (id) => chooseArrival(id), onToggle: () => {
+    if (!doorMenu.isOpen && !arrival) texts();   // closed without a pick: back to the actors' list
+    hints();
+  } });
+  doorMenu.root.hidden = true;
+  groundTab.append(groundMenu.root, blockMenu.root, pieceMenu.root, heroMenu.root, doorMenu.root);
   // The tools: a light face each, room for its button (the console draws it) and an icon.
   const toolFaces = Object.entries(TOOL_OF).map(([button, name]) => {
     const face = document.createElement('button');
@@ -288,7 +302,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   });
 
   // The drop-downs: one open list at a time; console buttons choose in it (up, down, A, B).
-  const menus = [sceneMenu, partMenu, projectMenu, groundMenu, blockMenu, pieceMenu, heroMenu];
+  const menus = [sceneMenu, partMenu, projectMenu, groundMenu, blockMenu, pieceMenu, heroMenu, doorMenu];
   const openMenu = () => menus.find((menu) => menu.isOpen) ?? null;
 
   function texts() {
@@ -312,13 +326,16 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     })), piece);
     groundMenu.root.hidden = part !== 'terrain';
     blockMenu.root.hidden = part !== 'blockade';
-    heroMenu.set(Object.keys(LOOKS).map((look) => ({
+    heroMenu.set([...Object.keys(LOOKS).map((look) => ({
       value: look,
       label: t(look),
       swatch: (c) => c.getContext('2d').drawImage(heroImage(look), 0, 0),
-    })), project.start.look);
+    })), { value: 'door', label: t('door'), swatch: (c) => paintPiece(c, 'door') }], actorKind === 'door' ? 'door' : project.start.look);
+    doorMenu.set(project.scenes.map((s) => ({ value: s.id, label: s.name })), null);
     pieceMenu.root.hidden = part !== 'buildings';
-    heroMenu.root.hidden = part !== 'actors';
+    const sheet = doorMenu.isOpen;   // the door's sheet takes the actors' list's place while open
+    heroMenu.root.hidden = part !== 'actors' || sheet;
+    doorMenu.root.hidden = part !== 'actors' || !sheet;
     hints();
   }
   Handheld.on('language', texts);
@@ -359,7 +376,18 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
       face.setAttribute('aria-label', t({ brush: blockade ? 'block' : 'paint', eraser: blockade ? 'free' : 'erase', bucket: 'fill', hand: 'hand' }[shown]));
     }
     undoFace.setAttribute('aria-label', t('undo'));
-    Handheld.hints(using === 'pad' && openMenu() ? [{ button: 'a', text: t('choose') }, { button: 'b', text: t('close') }] : []);
+    let shown = [];
+    if (using === 'pad' && openMenu()) shown = [{ button: 'a', text: t('choose') }, { button: 'b', text: t('close') }];
+    else if (arrival) shown = [{ button: 'a', text: t('arrival') }, { button: 'b', text: t('cancel') }];
+    else if (part === 'actors') {
+      // A door under the cursor says where it leads (the hand, C, changes it).
+      const door = actorAt(scene(), cursor.x, cursor.y);
+      if (door?.kind === 'door') {
+        const to = door.to && project.scenes.find((s) => s.id === door.to.scene);
+        shown = [{ button: 'c', text: to ? t('leadsTo') + ' ' + to.name : t('nowhere') }];
+      }
+    }
+    Handheld.hints(shown);
   }
   function use(kind) {
     if (kind === using) return;
@@ -460,12 +488,25 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   function apply(using, x, y) {
     const s = scene();
     if (part === 'actors') {
-      // The hand (C): on the hero, open who plays. Changes nothing by itself.
+      // The hand (C): on the hero, open who plays; on a door, its sheet (where it leads).
+      // Changes nothing by itself.
       if (using === 'bucket') {
-        if (sceneId === project.start.scene && x === project.start.x && y === project.start.y) heroMenu.open();
+        const door = actorAt(s, x, y);
+        if (door?.kind === 'door') {
+          sheetDoor = { door: door.id, from: sceneId, at: { x, y } };
+          doorMenu.root.hidden = false;
+          heroMenu.root.hidden = true;
+          doorMenu.open();
+        } else if (sceneId === project.start.scene && x === project.start.x && y === project.start.y) heroMenu.open();
         return false;
       }
-      // A (the pencil) puts the hero on the cell; B does nothing here.
+      // A door: A puts one, B takes the actor on the cell away.
+      if (actorKind === 'door' || using === 'eraser') {
+        const changed = history.change(s, () => (using === 'eraser' ? removeActor(s, x, y) : using === 'brush' && placeDoor(project, s, x, y)));
+        if (changed) onChange();
+        return changed;
+      }
+      // A (the pencil) puts the hero on the cell.
       const moved = using === 'brush' && history.changeStart(project, world.player, () => placeStart(project, world.player, sceneId, x, y));
       if (moved) onChange();
       return moved;
@@ -520,6 +561,28 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
 
   // Undo: the last action comes off, in its scene (the editor goes there if it is not
   // the one open).
+  // Where a door leads: its sheet picked a scene; the editor goes there and A (or a click)
+  // marks the cell, then comes back to the door. B cancels.
+  function chooseArrival(id) {
+    if (!sheetDoor) return;
+    arrival = sheetDoor;
+    sheetDoor = null;
+    const door = project.scenes.find((x) => x.id === arrival.from)?.actors.find((a) => a.id === arrival.door);
+    goToScene(id, door?.to?.scene === id ? { x: door.to.x, y: door.to.y } : undefined);
+  }
+  function endArrival(mark) {
+    if (!arrival) return;
+    const { door, from, at } = arrival;
+    arrival = null;
+    if (mark) {
+      const origin = project.scenes.find((x) => x.id === from);
+      const changed = origin && history.change(origin, () => leadTo(origin, door, { scene: sceneId, x: cursor.x, y: cursor.y }));
+      history.end();
+      if (changed) onChange();
+    }
+    goToScene(from, at);
+  }
+
   function undo() { travel(history.undo(project, world.player)); }
   function redo() { travel(history.redo(project, world.player)); }
   function travel(id) {
@@ -542,7 +605,8 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   }
   function render() {
     if (!open) return;
-    draw(context, world, project, { sceneId, camera, grid: true, blockade: part === 'blockade', cursor: { ...cursor, erase: erasing() } });
+    draw(context, world, project, { sceneId, camera, grid: true, blockade: part === 'blockade', actors: part === 'actors' || Boolean(arrival), cursor: { ...cursor, erase: erasing() } });
+    hints();   // what the cell under the cursor says (a door: where it leads)
   }
 
   // Mouse and touch on the canvas.
@@ -623,6 +687,10 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     e.preventDefault();
     const mouse = e.pointerType === 'mouse';
     use(mouse ? 'mouse' : 'touch');
+    if (arrival) {   // a click marks where the door leads (the right button cancels)
+      if (pointAt(e)) endArrival(!(mouse && e.button === 2));
+      return;
+    }
     stroke = { id: e.pointerId, tool: mouse && e.button === 2 ? 'eraser' : tool, last: null };
     canvas.setPointerCapture(e.pointerId);
     if (pointAt(e)) {
@@ -685,6 +753,8 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     use('pad');
     const menu = openMenu();
     if (menu) return listPress(menu, button);
+    // Choosing where a door leads: A marks the cell, B goes back without changing it.
+    if (arrival && (button === 'a' || button === 'b')) return endArrival(button === 'a');
     if (STEP[button]) {
       aimPointed = false;
       moveCursor(button);
@@ -745,6 +815,8 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
       open = false;
       stroke = null;
       held = null;
+      sheetDoor = null;
+      arrival = null;
       arrows(false);
       document.body.classList.remove('dev-mode');
       Handheld.hints([]);

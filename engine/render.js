@@ -176,6 +176,23 @@ export function draw(context, world, project, options = {}) {
     }
   }
 
+  // Dev Mode, actors: each door's mark (blue when it leads somewhere, red when nowhere).
+  if (options.actors) {
+    for (const actor of scene.actors) {
+      if (actor.kind !== 'door') continue;
+      const color = actor.to ? '#7fd3ff' : '#ff6b5e';
+      const sx = actor.x * TILE - camera.x;
+      const sy = actor.y * TILE - camera.y;
+      context.fillStyle = '#0e1b22aa';
+      context.fillRect(sx + 4, sy + 2, 8, 12);
+      context.strokeStyle = color;
+      context.lineWidth = 1;
+      context.strokeRect(sx + 4.5, sy + 2.5, 7, 11);
+      context.fillStyle = color;
+      context.fillRect(sx + 9, sy + 8, 1, 1);   // the knob
+    }
+  }
+
   // Dev Mode: the cell under the cursor (white to paint, red to erase).
   if (options.cursor) {
     const cx = options.cursor.x * TILE - camera.x;

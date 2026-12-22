@@ -8,7 +8,7 @@ import { readProject, FORMAT, bounds, BLOCKADES, walkable, fades, projectText } 
 import { createWorld, readInput, step, WALK_STEPS } from '../sim.js';
 import { makeSave, applySave } from '../save.js';
 import { TILES, PALETTE, variantOf } from '../tiles.js';
-import { paint, erase, line, fill, block, fillBlock, place, unplace, fillPieces, placeStart, createHistory } from '../edit.js';
+import { paint, erase, line, fill, block, fillBlock, place, unplace, fillPieces, placeStart, createHistory, placeDoor, removeActor, leadTo } from '../edit.js';
 import { PIECES, PIECE_PALETTE, pieceLook, standingRow } from '../pieces.js';
 import { groundOps, pieceOps, heroOps, refsUsed, moving, pictureSize, ARRIVING, ABOVE } from '../art.js';
 
@@ -262,9 +262,9 @@ test('project: exported as a file and read back, the same project; one map row p
   equal(lines.some((line) => line.trim().startsWith('"0,3": "grass", "1,3"')), true);
   equal(projectText(readProject({ format: 3, scenes: [{ id: 's' }] })).includes('"terrain": {}'), true);
 });
-test('project: format 2 comes up to 3: the buildings list becomes pieces on cells', () => {
+test('project: format 2 comes up to 3 (and on): the buildings list becomes pieces on cells', () => {
   const p = readProject({ format: 2, scenes: [{ id: 'a', buildings: [] }] });
-  equal([p.format, p.scenes[0].buildings], [3, {}]);
+  equal([p.format, p.scenes[0].buildings], [FORMAT, {}]);
   equal(readProject({ format: 3, revision: 2.7, scenes: [{ id: 'a' }] }).revision, 2);
 });
 test('buildings: placing a piece sets its cell\'s blockade as the piece says; taking it off frees it', () => {
@@ -337,6 +337,40 @@ test('actors: the hero is the start: who plays and where; A moves it (and the pl
   equal(history.undo(p, world.player), 'a');
   equal([p.start, [world.player.scene, world.player.x, world.player.y]], [{ scene: 'a', x: 1, y: 1, look: 'girl' }, ['a', 1, 1]]);
   equal(readProject(JSON.parse(projectText(p))).start.look, 'girl');
+});
+test('doors: stepping onto one takes the hero where it leads; nowhere, it does nothing; no bouncing', () => {
+  // Two rooms of grass, a door at a's (2,0) leading to b's (1,1), and one back from b's (1,1).
+  const p = readProject({ format: 3, scenes: [
+    { id: 'a', terrain: { '0,0': 'grass', '1,0': 'grass', '2,0': 'grass' } },
+    { id: 'b', terrain: { '0,1': 'grass', '1,1': 'grass', '2,1': 'grass' } },
+  ], start: { scene: 'a', x: 1, y: 0 } });
+  equal(p.format, FORMAT);
+  const [a, b] = p.scenes;
+  equal([placeDoor(p, a, 2, 0), placeDoor(p, a, 2, 0), placeDoor(p, b, 1, 1)], [true, false, true]);
+  equal([a.actors[0].id, b.actors[0].id, a.actors[0].to], ['door-1', 'door-2', null]);
+  const world = createWorld(p);
+  const walk = (input) => { for (let i = 0; i <= WALK_STEPS + 1; i++) step(world, p, readInput(i === 0 ? input : {})); };   // + 1: the door acts the step after
+  walk({ right: true });   // onto the door, which leads nowhere yet
+  equal([world.player.scene, world.player.x, world.player.y], ['a', 2, 0]);
+  walk({ left: true });
+  equal(leadTo(a, 'door-1', { scene: 'b', x: 1, y: 1 }), true);
+  equal(leadTo(b, 'door-2', { scene: 'a', x: 2, y: 0 }), true);   // straight back: must not bounce
+  walk({ right: true });
+  equal([world.player.scene, world.player.x, world.player.y], ['b', 1, 1]);
+  for (let i = 0; i < 30; i++) step(world, p, readInput({}));
+  equal([world.player.scene, world.player.x, world.player.y], ['b', 1, 1]);
+  // Undo covers the actors; a door is taken away by its cell; the file keeps them.
+  const history = createHistory();
+  history.change(a, () => removeActor(a, 2, 0)); history.end();
+  equal(a.actors.length, 0);
+  history.undo(p, world.player);
+  equal(p.scenes[0].actors[0].to, { scene: 'b', x: 1, y: 1 });
+  equal(readProject(JSON.parse(projectText(p))).scenes[1].actors[0], { id: 'door-2', kind: 'door', x: 1, y: 1, to: { scene: 'a', x: 2, y: 0 } });
+  // A door to a scene that is gone does nothing.
+  equal(leadTo(p.scenes[0], 'door-1', { scene: 'gone', x: 0, y: 0 }), true);
+  world.player.scene = 'a'; world.player.x = 1; world.player.y = 0;
+  walk({ right: true });
+  equal([world.player.scene, world.player.x], ['a', 2]);
 });
 test('buildings: the bucket turns a joined group of one piece into another', () => {
   const p = readProject({ format: 3, scenes: [{ id: 's' }] });

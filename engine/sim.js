@@ -6,7 +6,8 @@
 // Order inside a step, always the same:
 //   1. input      what is held this step (and what was just pressed)
 //   2. behaviors  each thing's behaviors, in id order            (nothing yet)
-//   3. logic      triggers, keys, doors                          (nothing yet)
+//   3. logic      triggers, keys, doors      (doors: stepping onto one takes the hero to
+//                 where it leads, in the step after arriving on it)
 //   4. movement   things move
 //   5. collision  what may not overlap is put back      (only painted ground, and no
 //                 blockade that stops walking; checked when a walk starts and again
@@ -14,7 +15,7 @@
 //   6. the step counter goes up
 // Empty phases stay in place on purpose: new rules go into their phase, never between.
 
-import { findScene, walkable } from './project.js';
+import { findScene, walkable, actorAt } from './project.js';
 
 export const WALK_STEPS = 8;   // steps to walk one cell: 16 px in 8 steps = 2 px a step
 
@@ -32,6 +33,7 @@ export function createWorld(project) {
       facing: 'down',
       look: project.start.look,    // the hero's picture (art.js), from the project
       walking: null,               // { dx, dy, progress } while between two cells
+      arrived: false,              // just walked onto a cell (this step): its door may take them
     },
     // Changes to the project's things, by id ("chest-12": { open: true }). Saved.
     things: {},
@@ -64,7 +66,8 @@ function wanted(input) {
 export function step(world, project, input) {
   // 1. input: read by the phases below.
   // 2. behaviors: none yet.
-  // 3. logic: none yet.
+  // 3. logic
+  doors(world.player, project);
   // 4. movement
   move(world.player, project, input);
   // 5. collision: the scene's edges (checked when a walk starts, in move()).
@@ -82,6 +85,7 @@ function move(player, project, input) {
     if (canEnter(findScene(project, player.scene), x, y)) {
       player.x = x;
       player.y = y;
+      player.arrived = true;
     }
     player.walking = null;
   }
@@ -91,6 +95,17 @@ function move(player, project, input) {
   const [dx, dy] = DIRECTIONS[direction];
   if (!canEnter(findScene(project, player.scene), player.x + dx, player.y + dy)) return;   // only turn
   player.walking = { dx, dy, progress: 0 };
+}
+
+// A door takes the hero who has just walked onto it to where it leads (if that scene still
+// exists). Arriving by a door is not walking onto one, so two doors that lead to each
+// other don't bounce the hero back and forth.
+function doors(player, project) {
+  if (!player.arrived) return;
+  player.arrived = false;
+  const door = actorAt(findScene(project, player.scene), player.x, player.y);
+  if (door?.kind !== 'door' || !door.to || !findScene(project, door.to.scene)) return;
+  Object.assign(player, { scene: door.to.scene, x: door.to.x, y: door.to.y, walking: null });
 }
 
 // A cell the player may stand on: painted ground (not the scene's edge) and no blockade

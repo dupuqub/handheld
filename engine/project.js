@@ -4,6 +4,8 @@
 // knows how to run all of it; the project only remembers what exists.
 // A scene has no size (format 2): it is what is painted, as far as it goes.
 // Buildings are pieces on cells, like terrain (format 3): "x,y" -> a piece (pieces.js).
+// Actors are things with an id and a place (format 4): a door { id, kind: 'door', x, y,
+// to: { scene, x, y } or null } takes the hero who steps on it to its destination.
 // Rules:
 // - `format` is the version of this shape. Every file carries it; a newer engine
 //   reads every older format (add a step to upgrade() when the shape changes).
@@ -11,7 +13,7 @@
 // - Missing layers are empty, so a file only needs what it uses.
 // - Plain JSON with readable names: meant to be read and edited by hand too.
 
-export const FORMAT = 3;
+export const FORMAT = 4;
 export const TILE = 16;   // pixels per grid cell
 // Internal screen in pixels: 11.25 × 15 cells standing, 15 × 11.25 lying, scaled 2×.
 export const VIEW = { standing: { width: 180, height: 240 }, lying: { width: 240, height: 180 } };
@@ -43,6 +45,11 @@ function upgrade(data) {
       if (Array.isArray(scene.buildings)) scene.buildings = {};
     }
     data.format = 3;
+  }
+  if (data.format === 3) {
+    // 3 → 4: actors get their shape (doors). Format 3 had a list nothing could fill: it
+    // reads as it is.
+    data.format = 4;
   }
   return data;
 }
@@ -80,9 +87,25 @@ function scene(data, index) {
     // name (pieces.js). Placing one also sets its cell's blockade (its own default), and the
     // blockade can still be changed by hand.
     buildings: data.buildings && typeof data.buildings === 'object' && !Array.isArray(data.buildings) ? data.buildings : {},
-    actors: Array.isArray(data.actors) ? data.actors : [],
+    // The things with an id and a place (doors for now): a list, see actor().
+    actors: Array.isArray(data.actors) ? data.actors.map(actor).filter(Boolean) : [],
     logic: Array.isArray(data.logic) ? data.logic : [],
   };
+}
+
+// An actor as the engine uses it. A door: where it is, and where it leads (to: a scene and
+// a cell, or null while it leads nowhere). A kind this engine doesn't know is kept as it is.
+function actor(data) {
+  if (!data || typeof data !== 'object' || !data.id) return null;
+  if (data.kind !== 'door') return data;
+  const to = data.to && typeof data.to === 'object' && data.to.scene
+    ? { scene: String(data.to.scene), x: Math.floor(data.to.x) || 0, y: Math.floor(data.to.y) || 0 }
+    : null;
+  return { id: String(data.id), kind: 'door', x: Math.floor(data.x) || 0, y: Math.floor(data.y) || 0, to };
+}
+// The actor on a cell of a scene, or null.
+export function actorAt(scene, x, y) {
+  return scene?.actors.find((a) => a.x === x && a.y === y) ?? null;
 }
 
 // Reads a project file into the shape the engine uses. Throws on a file it can't read.
