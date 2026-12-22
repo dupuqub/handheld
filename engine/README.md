@@ -149,9 +149,11 @@ how**.
 - footer, one row: the part's material (terrain: the ground; blockade: "blocked", one
   kind for now, more may come; buildings: the piece, with its picture; the bucket turns a
   joined group of one piece into another, a red roof into a blue one) | the tools, a light face each with its real button and an
-  icon: **A pencil · B eraser · C bucket**, then **D undo** (also a tap on its face, or
-  Ctrl+Z). One undo is one action: a whole stroke (from pressing to letting go), a bucket,
-  a piece. The last 100, in any scene (undo goes there), for as long as the page is open.
+  icon: **A pencil · B eraser · C bucket**, then **D**: held, it turns L and R into
+  **undo and redo** (their tabs show arrows instead of magnifiers while D is held); D alone
+  does nothing. Tapping D's face undoes; Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redo. One
+  undo is one action: a whole stroke (from pressing to letting go), a bucket, a piece, the
+  hero's place; a new action forgets what could be redone. The last 100, in any scene (undo goes there), for as long as the page is open.
 - zoom: tabs growing out of the footer in its corners (L with a magnifier −, a
   magnifier + with R); lying they hang from the header, where L and R are on the console.
   The tabs have the bars' margin and edge line and reach into the bar, so the space
@@ -175,7 +177,7 @@ fill forever. Zoom: 4 steps (the canvas gets 2× more pixels, the same,
 half, a quarter).
 
 - console buttons: the analog or D-pad moves the cursor a cell at a time (held, it
-  repeats); A paints, B erases (hold them while moving to keep going), C fills, D undoes; L / R zoom;
+  repeats); A paints, B erases (hold them while moving to keep going), C fills; L / R zoom, and with D held undo / redo;
   **L and R held together (0.4 s): back to the normal zoom, the cursor on the player**;
   in an open list up / down choose, A picks, B closes.
 - mouse: the left button uses the tool picked in the footer, the right one erases, the

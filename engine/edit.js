@@ -169,51 +169,65 @@ export function restore(scene, saved) {
   JSON.parse(saved).forEach((value, i) => { scene[LAYERS[i]] = value; });
 }
 
-// What Dev Mode can undo: one step per action (a whole stroke, a bucket, a piece), the
-// last `limit` of them. change() runs an edit and, if it is the first change of the action,
-// keeps the scene as it was before; end() closes the action (a button or finger let go).
+// What Dev Mode can undo and redo: one step per action (a whole stroke, a bucket, a
+// piece, the hero's place), the last `limit` of them. change() runs an edit and, if it is
+// the first change of the action, keeps the scene as it was before; end() closes the
+// action (a button or finger let go). A new action forgets what could be redone.
 export function createHistory(limit = 100) {
-  const steps = [];
+  const back = [];      // what undo puts back
+  const forward = [];   // what redo puts back
   let acting = false;
+  // A step: what one scene (or the start and the player) was like.
+  const take = (kind, project, player, sceneId) => kind === 'start'
+    ? { kind, sceneId: project.start.scene, saved: JSON.stringify({ start: project.start, player: player && { scene: player.scene, x: player.x, y: player.y } }) }
+    : { kind, sceneId, saved: snapshot(project.scenes.find((s) => s.id === sceneId)) };
+  function put(step, project, player) {
+    if (step.kind === 'start') {
+      const was = JSON.parse(step.saved);
+      project.start = was.start;
+      if (player && was.player) Object.assign(player, was.player, { walking: null });
+      return was.start.scene;
+    }
+    const scene = project.scenes.find((s) => s.id === step.sceneId);
+    if (!scene) return null;
+    restore(scene, step.saved);
+    return scene.id;
+  }
+  function keep(step) {
+    back.push(step);
+    if (back.length > limit) back.shift();
+    forward.length = 0;
+    acting = true;
+  }
+  // Moves one step from one stack to the other, keeping what is there now to come back to.
+  function travel(from, to, project, player) {
+    acting = false;
+    const step = from.pop();
+    if (!step) return null;
+    to.push(take(step.kind, project, player, step.sceneId));
+    return put(step, project, player);
+  }
   return {
-    get size() { return steps.length; },
+    get size() { return back.length; },
+    get redoable() { return forward.length; },
     change(scene, edit) {
-      const before = acting ? null : snapshot(scene);
+      const before = acting ? null : { kind: 'scene', sceneId: scene.id, saved: snapshot(scene) };
       const changed = edit();
-      if (changed && before !== null) {
-        steps.push({ sceneId: scene.id, before });
-        if (steps.length > limit) steps.shift();
-        acting = true;
-      }
+      if (changed && before) keep(before);
       return changed;
     },
     // The same for the start (placeStart): it and the player go back where they were.
     changeStart(project, player, edit) {
-      const before = acting ? null : JSON.stringify({ start: project.start, player: { scene: player.scene, x: player.x, y: player.y } });
+      const before = acting ? null : take('start', project, player);
       const changed = edit();
-      if (changed && before !== null) {
-        steps.push({ sceneId: project.start.scene, start: before });
-        if (steps.length > limit) steps.shift();
-        acting = true;
-      }
+      if (changed && before) keep(before);
       return changed;
     },
     end() { acting = false; },
-    clear() { steps.length = 0; acting = false; },
-    // Puts the last step's scene back as it was; returns its id (null: nothing to undo).
-    undo(project, player) {
-      acting = false;
-      const step = steps.pop();
-      if (step?.start) {
-        const was = JSON.parse(step.start);
-        project.start = was.start;
-        if (player) Object.assign(player, was.player, { walking: null });
-        return was.start.scene;
-      }
-      const scene = step && project.scenes.find((s) => s.id === step.sceneId);
-      if (!scene) return null;
-      restore(scene, step.before);
-      return scene.id;
-    },
+    clear() { back.length = 0; forward.length = 0; acting = false; },
+    // Undo puts the last step's scene back as it was, redo puts it back as it became; both
+    // return the scene's id (null: nothing to undo, or to redo).
+    undo(project, player) { return travel(back, forward, project, player); },
+    redo(project, player) { return travel(forward, back, project, player); },
   };
 }

@@ -80,7 +80,7 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
   - topo = **o que** se edita: cena | parte (fundo, terreno, bloqueio, construções, atores, lógica;
     só terreno e bloqueio funcionam, os outros aparecem apagados);
   - rodapé = **como**: o material (o chão, ou "bloqueado") | ferramentas em quadradinhos claros com
-    a arte real do botão e um ícone: **A lápis · B borracha · C balde · D desfazer** (22/12: C e D trocados para a ordem A B C D);
+    a arte real do botão e um ícone: **A lápis · B borracha · C balde · D** (22/12: C e D trocados para a ordem A B C D);
   - zoom: abas saindo dos cantos do rodapé (L com lupa −, lupa + com R); deitado, saem do topo,
     porque lá o L e o R ficam em cima do aparelho. As abas entram na barra para sobrar **uma**
     margem entre a lupa e os controles da barra, não duas (o usuário insistiu nisso);
@@ -108,9 +108,11 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
 - **Botões são escassos.** Só ligar o que o usuário pediu; qualquer outra ligação, propor antes.
   Já foram tentadas e removidas: L/R trocando de cena, C levando o foco ao topo.
   - Ligações atuais do Dev Mode: direções movem o cursor de célula; A pinta, B apaga, C balde
-    (segurar A/B enquanto anda continua pintando); **D desfaz** (21/12, pedido do usuário: uma
-    ação por vez, um traço inteiro, um balde ou uma peça; também a face no rodapé e Ctrl+Z; sem
-    refazer por enquanto); L/R zoom; **segurar L e R juntos (0,4 s)
+    (segurar A/B enquanto anda continua pintando); **D segurado: L desfaz, R refaz** (22/12,
+    pedido do usuário; as abas de L e R mostram setas enquanto o D está apertado; o D
+    sozinho não faz nada; tocar na face do D desfaz). Desfazer (21/12, pedido do usuário: uma
+    ação por vez, um traço inteiro, um balde ou uma peça; também a face no rodapé e Ctrl+Z;
+    refazer com Ctrl+Shift+Z ou Ctrl+Y); L/R zoom; **segurar L e R juntos (0,4 s)
     volta ao zoom normal e põe o cursor no personagem** (pedido do usuário); com uma lista aberta, cima/baixo
     escolhem, A confirma, B fecha; analógico direito move a seta, L2/L3 clique esquerdo,
     R2/R3 clique direito (apaga na grade, nada num controle); A clica quando a seta está sobre

@@ -305,6 +305,25 @@ test('undo: one step per action (a stroke, a bucket, a piece), in its own scene'
   equal(a.terrain['0,0'], 'grass');
   equal(JSON.parse(before).scenes[0].terrain, {});
 });
+test('redo: what undo took off comes back, until a new action', () => {
+  const p = readProject({ format: 3, scenes: [{ id: 'a' }] });
+  const [a] = p.scenes;
+  const world = createWorld(p);
+  const history = createHistory();
+  history.change(a, () => paint(a, 0, 0, 'grass')); history.end();
+  history.change(a, () => paint(a, 1, 0, 'dirt')); history.end();
+  history.changeStart(p, world.player, () => placeStart(p, world.player, 'a', 1, 0)); history.end();
+  equal([history.undo(p, world.player), history.undo(p, world.player)], ['a', 'a']);
+  equal([a.terrain, p.start.x, history.redoable], [{ '0,0': 'grass' }, 0, 2]);
+  equal(history.redo(p, world.player), 'a');
+  equal(a.terrain['1,0'], 'dirt');
+  equal(history.redo(p, world.player), 'a');
+  equal([p.start.x, world.player.x], [1, 1]);
+  equal(history.redo(p, world.player), null);
+  history.undo(p, world.player);
+  history.change(a, () => paint(a, 5, 5, 'water')); history.end();   // a new action
+  equal([history.redoable, history.redo(p, world.player)], [0, null]);
+});
 test('actors: the hero is the start: who plays and where; A moves it (and the player), undo puts it back', () => {
   equal(readProject({ format: 3, scenes: [{ id: 'a' }] }).start.look, 'boy');   // a file without it
   const p = readProject({ format: 3, scenes: [{ id: 'a' }, { id: 'b' }], start: { scene: 'a', x: 1, y: 1, look: 'girl' } });
