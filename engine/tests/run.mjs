@@ -9,7 +9,7 @@ import { createWorld, readInput, step, WALK_STEPS } from '../sim.js';
 import { makeSave, applySave } from '../save.js';
 import { TILES, PALETTE, variantOf } from '../tiles.js';
 import { paint, erase, line, fill, block, fillBlock, place, unplace, fillPieces, createHistory } from '../edit.js';
-import { PIECES, PIECE_PALETTE, pieceLook } from '../pieces.js';
+import { PIECES, PIECE_PALETTE, pieceLook, standingRow } from '../pieces.js';
 import { groundOps, pieceOps, heroOps, refsUsed, moving, pictureSize } from '../art.js';
 
 let failed = 0;
@@ -313,6 +313,12 @@ test('buildings: the bucket turns a joined group of one piece into another', () 
   equal(fillPieces(s, 1, 0, 'roof-blue'), 3);
   equal([s.buildings['0,0'], s.buildings['4,0']], ['roof-blue', 'roof-red']);
   equal(fillPieces(s, 7, 7, 'tree'), 1);   // an empty cell: just one
+});
+test('pieces: a house stands on its front, so what walks behind its roof is drawn behind it', () => {
+  const cells = { '0,0': 'roof-red', '0,1': 'roof-red', '0,2': 'wall', '0,3': 'door', '1,0': 'tree', '1,1': 'roof-red' };
+  const at = (x, y) => cells[x + ',' + y];
+  equal([0, 1, 2, 3].map((y) => standingRow(at, 0, y)), [3, 3, 3, 3]);
+  equal([standingRow(at, 1, 0), standingRow(at, 1, 1), standingRow(at, 5, 5)], [0, 1, 5]);   // a tree, a lone roof, nothing
 });
 test('pieces: every piece draws rows of one width, in colours it knows, and joins look at neighbours', () => {
   for (const name of Object.keys(PIECES)) {

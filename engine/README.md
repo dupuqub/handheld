@@ -118,6 +118,8 @@ the console's menu, Dev Mode and a hidden page stop the steps; the picture stays
   stays editable by hand. Taking the piece off frees the cell only if its blockade is still
   the piece's own kind: one changed by hand stays.
   A piece may be taller than its cell (a tree): its bottom sits on the cell's bottom.
+  Things are drawn by the row they stand on, a house by its front (`standingRow`): take
+  the blockade off a roof's top row and the player walks behind the house.
 - The layers are listed in **building order**, the tabs of the editor: background
   (layers of colour, image or tiles, with parallax), terrain (tiles, autotile recipes,
   variants), buildings (the kit's pieces), actors (any thing; standing still or walking is

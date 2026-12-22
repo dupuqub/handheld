@@ -59,6 +59,9 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
   `...-before-import`. Para o arquivo do usuário virar o do cartucho: copiar para
   `games/adventure/project.json` e **subir `revision`**, senão os aparelhos com cópia
   da mesma revisão continuam na cópia deles.
+- **Passar atrás da casa** (22/12, pedido do usuário): a casa (telhados e paredes juntos) é
+  desenhada pela fileira da frente, então, sem o bloqueio no topo do telhado, o herói anda
+  atrás dela e some (a cabeça aparece acima da beirada, ele tem 2 blocos de altura).
 - **2.5D em desenho** (protótipo local em `engine/lab/`, ainda não enviado nem na engine): o chão é um plano, o que fica
   de pé vira carta, luz por hora do dia, sombras, noite com postes, e ao passar por trás
   as coisas ficam transparentes em 3 anéis (30%, 50%, 80%) em volta do herói, menos onde

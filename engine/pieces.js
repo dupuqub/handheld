@@ -268,6 +268,17 @@ export const PIECES = {
 // What a piece on a cell looks like: its art and a key for caching the picture (the same
 // key, the same art), and what it was chosen from (the pieces around, its variant), for
 // the sheets' art (art.js). pieceAt(dx, dy) gives the piece next to it.
+// A house (its roofs and walls, joined) stands on its front: the lowest row of house
+// below a piece. Drawn in that row's turn, the whole house goes over whatever is behind
+// it, the player walking behind its roof too. at(x, y): the piece on a cell.
+export function standingRow(at, x, y) {
+  const house = (name) => HOUSE.has(name) || ROOFS.has(name);
+  if (!house(at(x, y))) return y;
+  let row = y;
+  while (house(at(x, row + 1))) row++;
+  return row;
+}
+
 export function pieceLook(sceneId, x, y, name, pieceAt) {
   const piece = PIECES[name];
   const around = piece.join ? { up: pieceAt(0, -1), down: pieceAt(0, 1), left: pieceAt(-1, 0), right: pieceAt(1, 0) } : {};

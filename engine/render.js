@@ -8,7 +8,7 @@ import { TILE, findScene, bounds } from './project.js';
 import { playerPixel, WALK_STEPS } from './sim.js';
 import { picture as sheetPicture, groundOps, pieceOps, heroOps } from './art.js';
 import { TILES, PALETTE, variantOf, edgeArt, cellHash } from './tiles.js';
-import { PIECES, PIECE_PALETTE, pieceLook } from './pieces.js';
+import { PIECES, PIECE_PALETTE, pieceLook, standingRow } from './pieces.js';
 
 const COLORS = {
   outside: '#0e1b22',             // where nothing is painted
@@ -119,16 +119,17 @@ export function draw(context, world, project, options = {}) {
     for (let y = first.y; y <= last.y + 1; y++) context.fillRect(first.x * TILE - camera.x, y * TILE - camera.y, (last.x - first.x + 1) * TILE, 1);
   }
 
-  // Standing things, sorted by where they touch the ground (their cell's bottom), so the
-  // lower one is in front. Pieces bigger than a cell reach up into the cells above and
+  // Standing things, sorted by where they touch the ground (their cell's bottom; a house's
+  // pieces, its front: standingRow), so the lower one is in front. Pieces bigger than a cell reach up into the cells above and
   // half a cell to each side (a tree is 2 × 3), so a few rows below the screen and a
   // column on each side are looked at too.
   const standing = [];
+  const at = (x, y) => scene.buildings[x + ',' + y];
   for (let y = first.y; y <= last.y + 2; y++) {
     for (let x = first.x - 1; x <= last.x + 1; x++) {
       const name = scene.buildings[x + ',' + y];
       if (!name) continue;
-      standing.push({ ground: (y + 1) * TILE, order: 0, x, y, name });
+      standing.push({ ground: (standingRow(at, x, y) + 1) * TILE, order: 0, x, y, name });
     }
   }
   const playerHere = world.player.scene === scene.id;
