@@ -149,7 +149,7 @@ how**.
 - footer, one row: the part's material (terrain: the ground; blockade: "blocked", one
   kind for now, more may come; buildings: the piece, with its picture; the bucket turns a
   joined group of one piece into another, a red roof into a blue one) | the tools, a light face each with its real button and an
-  icon: **A pencil · B eraser · D bucket**, then **C undo** (also a tap on its face, or
+  icon: **A pencil · B eraser · C bucket**, then **D undo** (also a tap on its face, or
   Ctrl+Z). One undo is one action: a whole stroke (from pressing to letting go), a bucket,
   a piece. The last 100, in any scene (undo goes there), for as long as the page is open.
 - zoom: tabs growing out of the footer in its corners (L with a magnifier −, a
@@ -157,7 +157,7 @@ how**.
   The tabs have the bars' margin and edge line and reach into the bar, so the space
   between a tab and the bar's controls is one margin.
 
-L, R, A, B, D, C are the console's pictures of the buttons (`Handheld.art()`: the player's
+L, R, A, B, C, D are the console's pictures of the buttons (`Handheld.art()`: the player's
 colours and gamepad profile), placed in the editor's own page, so an open list goes over
 them; the console's hints (`Handheld.hints()`) show only while a list is open.
 
@@ -175,7 +175,7 @@ fill forever. Zoom: 4 steps (the canvas gets 2× more pixels, the same,
 half, a quarter).
 
 - console buttons: the analog or D-pad moves the cursor a cell at a time (held, it
-  repeats); A paints, B erases (hold them while moving to keep going), D fills; L / R zoom;
+  repeats); A paints, B erases (hold them while moving to keep going), C fills, D undoes; L / R zoom;
   **L and R held together (0.4 s): back to the normal zoom, the cursor on the player**;
   in an open list up / down choose, A picks, B closes.
 - mouse: the left button uses the tool picked in the footer, the right one erases, the

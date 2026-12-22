@@ -4,17 +4,18 @@
 // small button for the whole project: export it (the phone's share sheet, or a download)
 // and import one (the current one is kept aside first).
 // The footer, in one row: the part's material (terrain: the ground to paint with) | the
-// tools, each a light face with its button and icon: A pencil, B eraser, D bucket, then
-// C undo (a whole stroke, a bucket or a piece at a time; Ctrl+Z on a keyboard too). The
+// tools, each a light face with its button and icon, A B C D in order: A pencil, B eraser,
+// C bucket, then D undo (a whole stroke, a bucket or a piece at a time; Ctrl+Z on a
+// keyboard too). The
 // zoom grows out of the footer as tabs in the corners (L and a magnifier −, a magnifier +
 // and R; lying, the tabs hang from the header, where L and R are on the console).
-// L, R, A, B, D are the console's pictures of the real buttons (Handheld.art), in this page,
+// L, R, A, B, C, D are the console's pictures of the real buttons (Handheld.art), in this page,
 // so an open list goes over them; the console's hints show only while a list is open
 // (A choose, B close).
 // The drop-downs are our own (dropdown.js). Leaving is the console's: SYSTEM → Play Mode.
 // - console buttons: the analog or D-pad moves the cursor a cell at a time (held, it
-//   repeats); A paints, B erases (hold them while moving to keep going), D fills with the
-//   bucket, C undoes; L / R zoom out / in, both held go back to the normal zoom and to the player;
+//   repeats); A paints, B erases (hold them while moving to keep going), C fills with the
+//   bucket, D undoes; L / R zoom out / in, both held go back to the normal zoom and to the player;
 //   in an open list up / down choose, A picks, B closes;
 // - mouse: left button uses the tool picked in the footer (the pencil at first), right
 //   erases, the wheel zooms, the middle button drags the scene around (a hand);
@@ -45,8 +46,8 @@ const ZOOMS = [0.5, 1, 2, 4];
 const HOME_HOLD = 400;      // ms holding L and R together: back to the normal zoom and to the player
 const REACH = 8;            // cells the cursor may go past what is painted (so nobody gets lost in the void)
 
-// The tools are buttons: A paints, B erases, D fills (the bucket).
-const TOOL_OF = { a: 'brush', b: 'eraser', d: 'bucket' };
+// The tools are buttons: A paints, B erases, C fills (the bucket). D undoes.
+const TOOL_OF = { a: 'brush', b: 'eraser', c: 'bucket' };
 const ICONS = {
   brush: '<path fill="currentColor" d="M11.3 1.3a1 1 0 0 1 1.4 0l2 2a1 1 0 0 1 0 1.4l-8.5 8.5-3.6 1.2a.5.5 0 0 1-.6-.6l1.2-3.6zM10 4.6l-6.6 6.6-.7 2.1 2.1-.7L11.4 6z"/>',
   eraser: '<path fill="currentColor" d="M9.2 1.8a1.5 1.5 0 0 1 2.1 0l3 3a1.5 1.5 0 0 1 0 2.1L8.6 12.6H14v1.6H5.6l-3.9-3.9a1.5 1.5 0 0 1 0-2.1zM6 6.1l-3.2 3.2 3.4 3.3h.1L9.5 9.6z"/>',
@@ -81,7 +82,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   let tool = 'brush';        // mouse and touch: 'brush', 'eraser' or 'bucket' (buttons pick directly)
   let using = matchMedia('(any-pointer: coarse)').matches ? 'touch' : 'mouse';   // 'pad', 'mouse' or 'touch'
   let stroke = null;         // the mouse or finger painting now: { id, tool, last }
-  const history = createHistory();   // what C undoes, for as long as the page is open
+  const history = createHistory();   // what D undoes, for as long as the page is open
   let held = null;           // the direction held on the console: { name, next }
   let zoom = 1;              // index in ZOOMS
   let bothSince = null;      // when L and R began to be held together
@@ -170,7 +171,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     groundTab.append(face);
     return { button, name, face, key };
   });
-  // Undo: C, or a tap on its face (it is not a tool: it acts at once).
+  // Undo: D, or a tap on its face (it is not a tool: it acts at once).
   const undoFace = document.createElement('button');
   undoFace.type = 'button';
   undoFace.className = 'tool-face';
@@ -315,9 +316,9 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   // Turning the phone moves the bars: the zoom tabs follow them once the new layout is in.
   addEventListener('resize', () => requestAnimationFrame(hints));
 
-  // The pictures of the buttons on the zoom tabs and the tools (L, R, A, B, D, C), from the
+  // The pictures of the buttons on the zoom tabs and the tools (L, R, A, B, C, D), from the
   // console; drawn again when they change (colour, profile, the phone turned).
-  const keySlots = [{ key: zoomOut, button: 'l' }, { key: zoomIn, button: 'r' }, ...toolFaces, { key: undoKey, button: 'c' }];
+  const keySlots = [{ key: zoomOut, button: 'l' }, { key: zoomIn, button: 'r' }, ...toolFaces, { key: undoKey, button: 'd' }];
   function keyArt() {
     for (const { key, button } of keySlots) {
       const src = Handheld.art(button);
@@ -669,7 +670,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     } else if (TOOL_OF[button] && WORKING.has(part)) {
       apply(TOOL_OF[button], cursor.x, cursor.y);
       render();
-    } else if (button === 'c') {
+    } else if (button === 'd') {
       undo();
     } else if (button === 'l' || button === 'r') {
       setZoom(zoom + (button === 'l' ? 1 : -1));
@@ -677,7 +678,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   });
   Handheld.on('release', (button) => {
     if (held?.name === button) held = null;
-    if (TOOL_OF[button]) history.end();   // A, B or D let go: the action is over
+    if (TOOL_OF[button]) history.end();   // A, B or C let go: the action is over
     if (open && button === 'b') render();
   });
   function tick(now) {
