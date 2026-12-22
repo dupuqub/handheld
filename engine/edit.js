@@ -119,13 +119,14 @@ export function place(scene, x, y, piece) {
   return was !== piece || blocked;
 }
 
-// Takes the piece off a cell, and the blockade it brought. Returns true if it changed.
+// Takes the piece off a cell, and the blockade it brought: only if the cell still has the
+// piece's own kind (one changed by hand stays). Returns true if it changed.
 export function unplace(scene, x, y) {
   const key = cellKey(x, y);
   if (!inside(scene, x, y) || !(key in scene.buildings)) return false;
   const piece = PIECES[scene.buildings[key]];
   delete scene.buildings[key];
-  if (piece?.blockade) block(scene, x, y, null);
+  if (piece?.blockade && scene.blockade[key] === piece.blockade) block(scene, x, y, null);
   return true;
 }
 

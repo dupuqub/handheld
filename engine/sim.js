@@ -9,7 +9,8 @@
 //   3. logic      triggers, keys, doors                          (nothing yet)
 //   4. movement   things move
 //   5. collision  what may not overlap is put back      (only painted ground, and no
-//                 blockade that stops walking; checked when a walk starts)
+//                 blockade that stops walking; checked when a walk starts and again
+//                 when it ends, since Dev Mode can change the cell in between)
 //   6. the step counter goes up
 // Empty phases stay in place on purpose: new rules go into their phase, never between.
 
@@ -74,20 +75,27 @@ function move(player, project, input) {
   if (player.walking) {
     player.walking.progress += 1;
     if (player.walking.progress < WALK_STEPS) return;
-    player.x += player.walking.dx;
-    player.y += player.walking.dy;
+    const x = player.x + player.walking.dx;
+    const y = player.y + player.walking.dy;
+    // The cell may have changed during the walk (Dev Mode): if so, stay where it began.
+    if (canEnter(findScene(project, player.scene), x, y)) {
+      player.x = x;
+      player.y = y;
+    }
     player.walking = null;
   }
   const direction = wanted(input);
   if (!direction) return;
   player.facing = direction;
   const [dx, dy] = DIRECTIONS[direction];
-  const scene = findScene(project, player.scene);
-  const x = player.x + dx;
-  const y = player.y + dy;
-  if (!scene || !scene.terrain[x + ',' + y]) return;   // no ground there (the scene's edge): only turn
-  if (!walkable(scene.blockade[x + ',' + y])) return;   // blocked: only turn
+  if (!canEnter(findScene(project, player.scene), player.x + dx, player.y + dy)) return;   // only turn
   player.walking = { dx, dy, progress: 0 };
+}
+
+// A cell the player may stand on: painted ground (not the scene's edge) and no blockade
+// that stops walking.
+function canEnter(scene, x, y) {
+  return Boolean(scene?.terrain[x + ',' + y]) && walkable(scene.blockade[x + ',' + y]);
 }
 
 // Where the player is drawn, in pixels of the scene (between cells while walking).

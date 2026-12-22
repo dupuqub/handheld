@@ -67,7 +67,8 @@ Every step runs the same phases in the same order (`sim.js`):
 2. **behaviors**: each thing's behaviors, in id order (none yet)
 3. **logic**: triggers, keys, doors (none yet)
 4. **movement**: things move (the player walks one cell in `WALK_STEPS` = 8 steps)
-5. **collision**: what may not overlap is put back (only the scene's edges yet)
+5. **collision**: what may not overlap is put back (the scene's edges and the blockade;
+   checked when a walk starts and again when it ends, since Dev Mode can change the cell)
 6. the step counter goes up
 
 New rules go into their phase, never between phases. Then the page draws once. Pause,
@@ -114,7 +115,8 @@ the console's menu, Dev Mode and a hidden page stop the steps; the picture stays
 - `buildings` (format 3): "x,y" → a piece of the kit (`pieces.js`). Format 2 had a list
   that nothing could fill; it reads as empty. Placing a piece sets the cell's blockade as
   the piece says (walls solid, a door opaque, roofs and trees block), and the blockade
-  stays editable by hand.
+  stays editable by hand. Taking the piece off frees the cell only if its blockade is still
+  the piece's own kind: one changed by hand stays.
   A piece may be taller than its cell (a tree): its bottom sits on the cell's bottom.
 - The layers are listed in **building order**, the tabs of the editor: background
   (layers of colour, image or tiles, with parallax), terrain (tiles, autotile recipes,

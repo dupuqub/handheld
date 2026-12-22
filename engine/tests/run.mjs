@@ -227,6 +227,19 @@ test('blockade: the kinds: block and solid stop the walk, opaque lets it through
   step(world, p, readInput(hold('right')));
   equal(world.player.walking?.dx, 1);
 });
+test('blockade: a cell blocked or erased during a walk keeps the player out', () => {
+  for (const change of ['block', 'solid', 'opaque', 'erase']) {
+    const p = readProject(adventure);
+    const world = createWorld(p);
+    const s = p.scenes.find(sc => sc.id === world.player.scene);
+    const [x, y] = [world.player.x, world.player.y];
+    step(world, p, readInput(hold('right')));
+    if (change === 'erase') erase(s, x + 1, y);
+    else block(s, x + 1, y, change);
+    for (let i = 0; i < WALK_STEPS; i++) step(world, p, readInput({ x: 0, y: 0 }));
+    equal([change, world.player.x, world.player.y, world.player.walking], [change, change === 'opaque' ? x + 1 : x, y, null]);
+  }
+});
 test('blockade: the bucket blocks a whole lake and nothing around it', () => {
   const p = readProject({ format: 2, scenes: [{ id: 's' }] });
   const s = p.scenes[0];
@@ -257,6 +270,10 @@ test('buildings: placing a piece sets its cell\'s blockade as the piece says; ta
   equal(place(s, 1, 1, 'nothing'), false);
   equal(unplace(s, 1, 1), true);
   equal([s.buildings['1,1'], s.blockade['1,1'], unplace(s, 1, 1)], [undefined, undefined, false]);
+  place(s, 4, 1, 'wall');
+  block(s, 4, 1, 'block');   // changed by hand: taking the wall off keeps it
+  unplace(s, 4, 1);
+  equal(s.blockade['4,1'], 'block');
 });
 test('buildings: the bucket turns a joined group of one piece into another', () => {
   const p = readProject({ format: 3, scenes: [{ id: 's' }] });

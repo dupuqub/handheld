@@ -44,6 +44,14 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
   Água, lago, árvores, arbustos, tufo e chama do poste animados. Normal, glow e wind ficam
   na branch da entrega, para o 2.5D. Ainda sem as peças novas (pedra, toco, tronco caído).
   O usuário teve medo do salto para o 2.5D: o caminho é o 2D, com passos pequenos.
+- **Revisão da Astra** (21/12): 8 bugs e 5 sugestões, todos conferidos. Corrigidos os três
+  graves: o Adventure abre offline (o sw.js acha páginas sem o `?project=`), o herói não
+  termina um passo dentro de uma célula que virou bloqueio ou perdeu o chão no Dev Mode, e
+  apagar uma peça não apaga um bloqueio trocado à mão. Faltam: cerca com tamanho variável
+  (meio pixel fora), árvores somem cedo nas laterais, quadriculado do editor em coordenadas
+  negativas (`-1 % 2`), PAUSE perdido enquanto a arte carrega, animações correndo na pausa.
+  Sugestões para depois: cache de `bounds()` e das imagens por célula, folhas carregadas uma
+  a uma, mensagens de erro traduzidas, vizinhança compartilhada entre pieces.js e art.js.
 - **2.5D em desenho** (protótipo local em `engine/lab/`, ainda não enviado nem na engine): o chão é um plano, o que fica
   de pé vira carta, luz por hora do dia, sombras, noite com postes, e ao passar por trás
   as coisas ficam transparentes em 3 anéis (30%, 50%, 80%) em volta do herói, menos onde

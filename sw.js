@@ -31,7 +31,11 @@ self.addEventListener('activate', event => {
 });
 self.addEventListener('fetch', event => {
   const request = event.request;
-  if (request.method !== 'GET' || !urls.has(request.url)) return;
+  // A page opened with a query is still the same file: the console opens the engine as
+  // engine/?project=games/adventure/. Keep and find pages by their address without it.
+  const url = new URL(request.url);
+  const key = request.mode === 'navigate' ? url.origin + url.pathname : request.url;
+  if (request.method !== 'GET' || !urls.has(key)) return;
   // Prefer published updates. Never replace a cached file with an error page.
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
@@ -41,12 +45,12 @@ self.addEventListener('fetch', event => {
       // A navigation request can't be copied with new options: fetch its URL instead.
       const response = await fetch(request.mode === 'navigate' ? request.url : request, { cache: 'no-cache' });
       if (response.ok) {
-        await cache.put(request, response.clone()).catch(() => {});
+        await cache.put(key, response.clone()).catch(() => {});
         return response;
       }
-      return (await cache.match(request)) || response;
+      return (await cache.match(key)) || response;
     } catch {
-      return (await cache.match(request)) || Response.error();
+      return (await cache.match(key)) || Response.error();
     }
   })());
 });
