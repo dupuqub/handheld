@@ -8,7 +8,7 @@ import { readProject, FORMAT, bounds, BLOCKADES, walkable, fades, projectText } 
 import { createWorld, readInput, step, WALK_STEPS } from '../sim.js';
 import { makeSave, applySave } from '../save.js';
 import { TILES, PALETTE, variantOf } from '../tiles.js';
-import { paint, erase, line, fill, block, fillBlock, place, unplace, fillPieces, createHistory } from '../edit.js';
+import { paint, erase, line, fill, block, fillBlock, place, unplace, fillPieces, placeStart, createHistory } from '../edit.js';
 import { PIECES, PIECE_PALETTE, pieceLook, standingRow } from '../pieces.js';
 import { groundOps, pieceOps, heroOps, refsUsed, moving, pictureSize } from '../art.js';
 
@@ -304,6 +304,20 @@ test('undo: one step per action (a stroke, a bucket, a piece), in its own scene'
   history.undo(p);
   equal(a.terrain['0,0'], 'grass');
   equal(JSON.parse(before).scenes[0].terrain, {});
+});
+test('actors: the hero is the start: who plays and where; A moves it (and the player), undo puts it back', () => {
+  equal(readProject({ format: 3, scenes: [{ id: 'a' }] }).start.look, 'boy');   // a file without it
+  const p = readProject({ format: 3, scenes: [{ id: 'a' }, { id: 'b' }], start: { scene: 'a', x: 1, y: 1, look: 'girl' } });
+  const world = createWorld(p);
+  equal(world.player.look, 'girl');
+  const history = createHistory();
+  equal(history.changeStart(p, world.player, () => placeStart(p, world.player, 'b', 4, 5)), true);
+  history.end();
+  equal([p.start, [world.player.scene, world.player.x, world.player.y]], [{ scene: 'b', x: 4, y: 5, look: 'girl' }, ['b', 4, 5]]);
+  equal(placeStart(p, world.player, 'b', 4, 5), false);
+  equal(history.undo(p, world.player), 'a');
+  equal([p.start, [world.player.scene, world.player.x, world.player.y]], [{ scene: 'a', x: 1, y: 1, look: 'girl' }, ['a', 1, 1]]);
+  equal(readProject(JSON.parse(projectText(p))).start.look, 'girl');
 });
 test('buildings: the bucket turns a joined group of one piece into another', () => {
   const p = readProject({ format: 3, scenes: [{ id: 's' }] });

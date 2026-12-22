@@ -30,6 +30,7 @@ export function createWorld(project) {
       x: project.start.x,          // cell
       y: project.start.y,
       facing: 'down',
+      look: project.start.look,    // the hero's picture (art.js), from the project
       walking: null,               // { dx, dy, progress } while between two cells
     },
     // Changes to the project's things, by id ("chest-12": { open: true }). Saved.

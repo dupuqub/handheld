@@ -99,6 +99,9 @@ the console's menu, Dev Mode and a hidden page stop the steps; the picture stays
   player's edited copy (in their storage) made from an older revision gives way to the
   file; that copy and its save are kept aside under `...-r<revision>` keys, not deleted.
 - Positions are in cells, "x,y" keys. A missing layer is empty.
+- `start`: where a new game begins (`scene`, `x`, `y`) and who plays (`look`: a hero of
+  `art.js`, `"boy"` or `"girl"`; a file without it plays the boy, so no format changed).
+  Dev Mode's actors part picks the hero and places it.
 - **A scene has no size** (format 2): it is what is painted, as far as it goes, and it
   grows as it is built (negative cells too). Its bounds are the painted cells' box
   (`bounds()` in `project.js`): the game's camera stops there. The player walks only onto
@@ -136,7 +139,9 @@ stop. The layout follows one idea: **the header is what is being edited, the foo
 how**.
 
 - header: the scene | the part of the game (background, terrain, blockade, buildings,
-  actors, logic: terrain, blockade and buildings work yet, the others are greyed out), half and half.
+  actors, logic: terrain, blockade, buildings and actors work yet, the others are greyed out), half and half.
+  Actors, for now the hero: the footer lists the heroes with their pictures; A puts the
+  hero (the start, and the player with it) on the cursor's cell.
   Then a small button for the whole project: **Export project** (on a phone the share
   sheet, elsewhere a download of `<game>-project.json`, laid out like the cartridge's own
   file by `projectText()`: one map row per line) and **Import project** (a file takes the

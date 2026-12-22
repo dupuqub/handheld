@@ -40,6 +40,18 @@ function picture(key, art, palette) {
 }
 const tileImage = (name, variant) => picture('tile|' + name + '#' + variant, () => TILES[name].variants[variant].art, PALETTE);
 // A ground or a piece alone (nothing around), for the editor's lists.
+// A hero's picture, facing down (the actors part's list).
+export function heroImage(look) {
+  const hero = sheetPicture(heroOps({ facing: 'down', look, x: 0, y: 0, walking: null }, WALK_STEPS));
+  if (hero) return hero;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = TILE;
+  const c = canvas.getContext('2d');
+  c.fillStyle = COLORS.player;
+  c.fillRect(2, 1, TILE - 4, TILE - 2);
+  return canvas;
+}
+
 export function groundImage(name) {
   return sheetPicture(groundOps(name, {}, 0)) ?? tileImage(name, 0);
 }

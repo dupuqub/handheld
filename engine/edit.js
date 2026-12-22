@@ -150,6 +150,16 @@ export function fillPieces(scene, x, y, piece) {
   return changed;
 }
 
+// The hero (the actors part): where a new game begins, and the player goes there too, so
+// playing on starts from it. Returns true if it changed.
+export function placeStart(project, player, sceneId, x, y) {
+  const { start } = project;
+  if (start.scene === sceneId && start.x === x && start.y === y) return false;
+  project.start = { ...start, scene: sceneId, x, y };
+  Object.assign(player, { scene: sceneId, x, y, walking: null });
+  return true;
+}
+
 // Undo. A scene's editable layers as they are now, and back to them.
 const LAYERS = ['terrain', 'blockade', 'buildings'];
 export function snapshot(scene) {
@@ -177,12 +187,29 @@ export function createHistory(limit = 100) {
       }
       return changed;
     },
+    // The same for the start (placeStart): it and the player go back where they were.
+    changeStart(project, player, edit) {
+      const before = acting ? null : JSON.stringify({ start: project.start, player: { scene: player.scene, x: player.x, y: player.y } });
+      const changed = edit();
+      if (changed && before !== null) {
+        steps.push({ sceneId: project.start.scene, start: before });
+        if (steps.length > limit) steps.shift();
+        acting = true;
+      }
+      return changed;
+    },
     end() { acting = false; },
     clear() { steps.length = 0; acting = false; },
     // Puts the last step's scene back as it was; returns its id (null: nothing to undo).
-    undo(project) {
+    undo(project, player) {
       acting = false;
       const step = steps.pop();
+      if (step?.start) {
+        const was = JSON.parse(step.start);
+        project.start = was.start;
+        if (player) Object.assign(player, was.player, { walking: null });
+        return was.start.scene;
+      }
       const scene = step && project.scenes.find((s) => s.id === step.sceneId);
       if (!scene) return null;
       restore(scene, step.before);

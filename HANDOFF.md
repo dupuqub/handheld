@@ -65,8 +65,10 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
 - **Herói de 1 bloco** (22/12): chegaram dois heróis de 16 × 16 (menino de boné e menina),
   4 direções × 4 quadros, com a direita desenhada (sem espelhar). Estão em
   `engine/art/hero_color.png` (menino nas 4 fileiras de cima, menina nas de baixo). O jogo
-  começa com o menino; `player.look` ('boy' ou 'girl') escolhe, e **como o jogador escolhe
-  ainda está para decidir** com o usuário.
+  começa com o menino. **Quem joga é do projeto** (`start.look`, 'boy' ou 'girl'; sem ele,
+  o menino): no Dev Mode, a parte Atores mostra a lista de heróis com figura (como a de
+  chão), e o A põe o herói (o início do jogo, e o jogador junto) na célula do cursor; o C
+  desfaz. Pedido do usuário: "um seletor de skin, como se tivesse selecionando um bloco".
 - **2.5D em desenho** (protótipo local em `engine/lab/`, ainda não enviado nem na engine): o chão é um plano, o que fica
   de pé vira carta, luz por hora do dia, sombras, noite com postes, e ao passar por trás
   as coisas ficam transparentes em 3 anéis (30%, 50%, 80%) em volta do herói, menos onde

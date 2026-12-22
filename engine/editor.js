@@ -30,14 +30,15 @@
 import { TILE, bounds, BLOCKADES, readProject, projectText } from './project.js';
 import { TILES } from './tiles.js';
 import { PIECES } from './pieces.js';
-import { paint, erase, fill, line, block, fillBlock, place, unplace, fillPieces, createHistory } from './edit.js';
-import { draw, pieceImage, groundImage, drawMark } from './render.js';
+import { paint, erase, fill, line, block, fillBlock, place, unplace, fillPieces, placeStart, createHistory } from './edit.js';
+import { LOOKS } from './art.js';
+import { draw, pieceImage, groundImage, heroImage, drawMark } from './render.js';
 import { createDropdown } from './dropdown.js';
 
 const REPEAT_DELAY = 250;   // ms before a held direction repeats...
 const REPEAT_EVERY = 90;    // ...and between repeats
 const PARTS = ['background', 'terrain', 'blockade', 'buildings', 'actors', 'logic'];
-const WORKING = new Set(['terrain', 'blockade', 'buildings']);   // the parts that can be edited yet
+const WORKING = new Set(['terrain', 'blockade', 'buildings', 'actors']);   // the parts that can be edited yet
 // Zoom (L out, R in; the mouse wheel): how many screens of the game fit on the screen.
 // The canvas just gets more (or fewer) pixels; the CSS keeps it the screen's size.
 const ZOOMS = [0.5, 1, 2, 4];
@@ -59,13 +60,13 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     pt: {
       scene: 'Cena', part: 'Parte', ground: 'Chão', piece: 'Peça',
       background: 'Fundo', terrain: 'Terreno', blockade: 'Bloqueio', buildings: 'Construções', actors: 'Atores', logic: 'Lógica',
-      paint: 'Pintar', erase: 'Apagar', fill: 'Balde', undo: 'Desfazer', project: 'Projeto', export: 'Exportar projeto', import: 'Importar projeto', importFailed: 'Esse arquivo não é um projeto que esta versão lê.', open: 'Abrir', choose: 'Escolher', close: 'Fechar',
+      paint: 'Pintar', erase: 'Apagar', fill: 'Balde', undo: 'Desfazer', hero: 'Herói', boy: 'Menino', girl: 'Menina', project: 'Projeto', export: 'Exportar projeto', import: 'Importar projeto', importFailed: 'Esse arquivo não é um projeto que esta versão lê.', open: 'Abrir', choose: 'Escolher', close: 'Fechar',
       blocked: 'Bloqueado', solid: 'Sólido', opaque: 'Opaco', block: 'Bloquear', free: 'Liberar', zoom: 'Zoom',
     },
     en: {
       scene: 'Scene', part: 'Part', ground: 'Ground', piece: 'Piece',
       background: 'Background', terrain: 'Terrain', blockade: 'Blockade', buildings: 'Buildings', actors: 'Actors', logic: 'Logic',
-      paint: 'Paint', erase: 'Erase', fill: 'Bucket', undo: 'Undo', project: 'Project', export: 'Export project', import: 'Import project', importFailed: 'That file is not a project this version reads.', open: 'Open', choose: 'Choose', close: 'Close',
+      paint: 'Paint', erase: 'Erase', fill: 'Bucket', undo: 'Undo', hero: 'Hero', boy: 'Boy', girl: 'Girl', project: 'Project', export: 'Export project', import: 'Import project', importFailed: 'That file is not a project this version reads.', open: 'Open', choose: 'Choose', close: 'Close',
       blocked: 'Blocked', solid: 'Solid', opaque: 'Opaque', block: 'Block', free: 'Free', zoom: 'Zoom',
     },
   });
@@ -138,7 +139,17 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     if (file) file.text().then(importProject);
   };
   header.append(importInput);
-  groundTab.append(groundMenu.root, blockMenu.root, pieceMenu.root);
+  // Actors: the hero for now. Picking one changes who plays; A puts the hero (where a new
+  // game begins) on the cursor's cell.
+  const heroMenu = createDropdown({ className: 'ground', label: () => t('hero'), onToggle: () => hints(), onPick: (look) => {
+    project.start = { ...project.start, look };
+    world.player.look = look;
+    if (tool === 'eraser') tool = 'brush';
+    onChange();
+    texts();
+    render();
+  } });
+  groundTab.append(groundMenu.root, blockMenu.root, pieceMenu.root, heroMenu.root);
   // The tools: a light face each, room for its button (the console draws it) and an icon.
   const toolFaces = Object.entries(TOOL_OF).map(([button, name]) => {
     const face = document.createElement('button');
@@ -267,7 +278,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   });
 
   // The drop-downs: one open list at a time; console buttons choose in it (up, down, A, B).
-  const menus = [sceneMenu, partMenu, projectMenu, groundMenu, blockMenu, pieceMenu];
+  const menus = [sceneMenu, partMenu, projectMenu, groundMenu, blockMenu, pieceMenu, heroMenu];
   const openMenu = () => menus.find((menu) => menu.isOpen) ?? null;
 
   function texts() {
@@ -291,7 +302,13 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     })), piece);
     groundMenu.root.hidden = part !== 'terrain';
     blockMenu.root.hidden = part !== 'blockade';
+    heroMenu.set(Object.keys(LOOKS).map((look) => ({
+      value: look,
+      label: t(look),
+      swatch: (c) => c.getContext('2d').drawImage(heroImage(look), 0, 0),
+    })), project.start.look);
     pieceMenu.root.hidden = part !== 'buildings';
+    heroMenu.root.hidden = part !== 'actors';
     hints();
   }
   Handheld.on('language', texts);
@@ -429,6 +446,12 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   // What a tool does to one cell, in the part being edited. Returns true if anything changed.
   function apply(using, x, y) {
     const s = scene();
+    if (part === 'actors') {
+      // Only A (the pencil) does something here: it puts the hero on the cell.
+      const moved = using === 'brush' && history.changeStart(project, world.player, () => placeStart(project, world.player, sceneId, x, y));
+      if (moved) onChange();
+      return moved;
+    }
     const changed = history.change(s, () => {
       if (part === 'blockade') return using === 'eraser' ? block(s, x, y, null) : using === 'bucket' ? fillBlock(s, x, y, blockKind) > 0 : block(s, x, y, blockKind);
       if (part === 'buildings') return using === 'eraser' ? unplace(s, x, y) : using === 'bucket' ? fillPieces(s, x, y, piece) > 0 : place(s, x, y, piece);
@@ -481,7 +504,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   // the one open).
   function undo() {
     if (!open) return;
-    const id = history.undo(project);
+    const id = history.undo(project, world.player);
     if (id === null) return;
     if (id !== sceneId) goToScene(id);
     onChange();

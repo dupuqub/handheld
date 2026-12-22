@@ -106,8 +106,10 @@ export function readProject(data) {
     revision: Math.max(0, Math.floor(data.revision) || 0),
     orientation: ORIENTATIONS.includes(data.orientation) ? data.orientation : 'any',
     scenes,
-    // Where a new game begins. The save, not the project, knows where the player is now.
-    start: { scene: startScene.id, x: Math.floor(start.x) || 0, y: Math.floor(start.y) || 0 },
+    // Where a new game begins, and who plays (look: the hero's picture, art.js; the boy
+    // if none, so files without it read the same). The save, not the project, knows
+    // where the player is now.
+    start: { scene: startScene.id, x: Math.floor(start.x) || 0, y: Math.floor(start.y) || 0, look: typeof start.look === 'string' && start.look ? start.look : 'boy' },
   };
 }
 
