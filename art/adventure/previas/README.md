@@ -27,5 +27,6 @@ Plano (22/12, combinado com o usuário, um passo de cada vez):
    peça; força, para cada item.
 3. As abas de verdade.
 4. Inventário embaixo da tela, tipo Minecraft; L e R trocam o item.
-5. Golpes: segurar A bate na célula da frente; árvore vira toco, pedra some; fica no save.
+5. Golpes: segurar A bate na célula da frente; árvore vira toco, pedra some; fica no save
+   (o save já sabe guardar isso, feito 22/12: `engine/cells.js`).
 6. Cultivo, com a folha `cultivo.png`.

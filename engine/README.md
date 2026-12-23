@@ -47,7 +47,8 @@ user (2026-12-21); what each part of the game gets next is still to be designed 
 | `sim.js` | The rules: `step(world, project, input)`. No DOM, no time, no randomness without a seed. |
 | `render.js` | Paints the world. Reads, never writes. The ground, its edges (grass spilling over, shores, round corners), then everything that stands sorted by row. The game's camera stops at the painted box. |
 | `project.js` | Reads `project.json` (format, revision, scenes, layers, start) and upgrades older formats. `bounds()` of a scene, `BLOCKADES`, `projectText()` (the project as a file). Constants: `TILE`, `VIEW`. |
-| `save.js` | `makeSave` / `applySave`: a save by ids, tolerant of a project that changed. |
+| `cells.js` | The map's pieces as a game left them (a tree cut, a rock gone), by cell: `pieceAt` and `canEnter` say what is on a cell in this game, `changePiece` changes it. The project is not touched. |
+| `save.js` | `makeSave` / `applySave`: a save by ids (pieces, by cell), tolerant of a project that changed. Upgrades older formats. |
 | `store.js` | What a game keeps on the player's device (localStorage): their edited copy of the project, the projects that left the game (kept, so they can come back) and the save. Picks which project plays. |
 | `tiles.js` | The terrain tiles as pixel art in code (one letter per pixel, a palette), with weighted variants picked per cell from a hash (stable across loads): grass, dirt, stone, water. `edgeArt()`: the edges drawn over a cell from its neighbours. Tiles never block: the blockade layer does. |
 | `pieces.js` | The building kit, like Lego: one-cell pieces (their look: `art.js`; here, their pixel art in code, the fallback) that join their neighbours by themselves (wall, window, door, red and blue roofs, fence) and ready ones (tree, pine, bush, lamp, crate, rock, stump). One outline colour and light from the top left for all. Each says the `blockade` its cell gets. |
@@ -220,9 +221,21 @@ Still missing: the right stick as a mouse, panning with touch, undo.
 hides:
 
 ```json
-{ "format": 1, "step": 812, "player": { "scene": "inicio", "x": 4, "y": 9, "facing": "up" },
-  "things": { "chest-12": { "open": true } } }
+{ "format": 2, "step": 812, "player": { "scene": "inicio", "x": 4, "y": 9, "facing": "up" },
+  "things": { "chest-12": { "open": true } },
+  "cells": { "inicio": { "9,15": { "was": "tree", "now": "stump" }, "7,13": { "was": "rock", "now": null } } } }
 ```
+
+- `things`: what happened to things, by id.
+- `cells` (format 2; format 1 reads as nothing changed): what happened to the map's pieces,
+  which have no ids, by scene and cell: the piece the project has there (`was`) and what
+  stands there in this game (`now`; null: nothing). A piece's blockade goes with it and the
+  next one brings its own, so the hero walks where a rock was and a stump blocks; a
+  blockade changed by hand stays.
+- The project never changes: Dev Mode shows the map as it was built (the user's choice).
+  Where another piece is built, what happened there is forgotten: a tree erased and put
+  again stands whole in the game.
+- Nothing in the game changes a piece yet: hits will (`changePiece` in `cells.js`).
 
 The map may change under it (Dev Mode, a new revision): the player stays where they were
 while they can walk off that cell; with no way out they begin again at the start.
@@ -234,6 +247,8 @@ while they can walk off that cell; with no way out they begin again at the start
   project (terrain variants too, or the flowers would move on every load).
 - Same world + same inputs = same world. A test checks it; keep it passing.
 - Point to things by id. An order for an id that doesn't exist does nothing.
+- In a rule of the game, ask `cells.js` what is on a cell: `scene.buildings` and
+  `scene.blockade` are the map as it was built, not as the game left it.
 - Any change to the shape of `project.json` or of a save bumps its `format` and adds
   an upgrade step. Old files must keep loading.
 - Time is counted in steps, never in milliseconds, inside the game.

@@ -131,6 +131,15 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
   Vistos e não mexidos: A duas vezes em Play carrega o jogo duas vezes; os 8 brilhos
   (`-gloss.png`) que não existem dão 404 a cada início; "Pausa" escrita no CSS fica em
   português com o console em inglês; `bounds()` pesa em mapa grande (13 ms em 200×200).
+- **Save das árvores e pedras** (22/12, o passo antes dos golpes): o save (formato 2) guarda,
+  por célula, a peça que era e o que está lá agora: árvore cortada é toco, pedra quebrada é
+  nada, e a célula dela fica livre para andar (`engine/cells.js`). O mapa do Dev Mode não
+  muda (escolha do usuário): lá a árvore aparece inteira, e apagar e pôr de novo a deixa
+  inteira no jogo também. Saves antigos entram sem perder nada. **Nada no jogo quebra uma
+  peça ainda**: o golpe só precisa chamar `changePiece`. Decidir com o usuário, nos golpes:
+  se a vida que falta (árvore com 4 de 7) também fica no save. Visto e não mexido: a água
+  bloqueia com o mesmo tipo da pedra (`block`), então tirar uma pedra de dentro do lago
+  deixa aquela água andável (já é assim ao apagar no Dev Mode).
 - **2.5D em desenho** (protótipo local em `engine/lab/`, ainda não enviado nem na engine): o chão é um plano, o que fica
   de pé vira carta, luz por hora do dia, sombras, noite com postes, e ao passar por trás
   as coisas ficam transparentes em 3 anéis (30%, 50%, 80%) em volta do herói, menos onde

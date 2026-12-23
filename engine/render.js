@@ -6,6 +6,7 @@
 
 import { TILE, findScene, bounds } from './project.js';
 import { playerPixel, WALK_STEPS } from './sim.js';
+import { pieceAt, AS_BUILT } from './cells.js';
 import { picture as sheetPicture, groundOps, pieceOps, heroOps, hasBox } from './art.js';
 import { TILES, PALETTE, variantOf, edgeArt, cellHash } from './tiles.js';
 import { PIECES, PIECE_PALETTE, pieceLook, standingRow } from './pieces.js';
@@ -75,9 +76,10 @@ export function clampCamera(scene, camera, view) {
 }
 
 // options: sceneId (default: the player's), camera (default: follows the player),
-// cursor { x, y, red }, grid and blockade (Dev Mode: shows the blocked cells, over a
-// dimmed terrain), debug (a line of text on top), time (seconds, for what moves: water,
-// trees...; none: everything still).
+// cursor { x, y, red }, grid (Dev Mode: its lines, and the map as it was built instead of
+// as the game left it), blockade (Dev Mode: the blocked cells, over a dimmed terrain),
+// debug (a line of text on top), time (seconds, for what moves: water, trees...; none:
+// everything still).
 // Returns the camera it used.
 export function draw(context, world, project, options = {}) {
   const { width, height } = context.canvas;
@@ -136,10 +138,11 @@ export function draw(context, world, project, options = {}) {
   // half a cell to each side (a tree is 2 × 3), so a few rows below the screen and a
   // column on each side are looked at too.
   const standing = [];
-  const at = (x, y) => scene.buildings[x + ',' + y];
+  const game = options.grid ? AS_BUILT : world;
+  const at = (x, y) => pieceAt(game, scene, x, y);
   for (let y = first.y; y <= last.y + 2; y++) {
     for (let x = first.x - 1; x <= last.x + 1; x++) {
-      const name = scene.buildings[x + ',' + y];
+      const name = at(x, y);
       if (!name) continue;
       standing.push({ ground: (standingRow(at, x, y) + 1) * TILE, order: 0, x, y, name });
     }
@@ -147,7 +150,6 @@ export function draw(context, world, project, options = {}) {
   const playerHere = world.player.scene === scene.id;
   if (playerHere) standing.push({ ground: Math.round(me.y) + TILE, order: 1, player: true });
   standing.sort((a, b) => a.ground - b.ground || a.order - b.order);
-  const pieceAt = (x, y) => (dx, dy) => scene.buildings[(x + dx) + ',' + (y + dy)];
   for (const thing of standing) {
     if (thing.player) { drawPlayer(context, world.player, me, camera, time); continue; }
     const sx = thing.x * TILE - camera.x;
@@ -157,7 +159,7 @@ export function draw(context, world, project, options = {}) {
       context.fillRect(sx + 4, sy + 4, TILE - 8, TILE - 8);
       continue;
     }
-    const look = pieceLook(scene.id, thing.x, thing.y, thing.name, pieceAt(thing.x, thing.y));
+    const look = pieceLook(scene.id, thing.x, thing.y, thing.name, (dx, dy) => at(thing.x + dx, thing.y + dy));
     // Each one a little out of step (from its cell), so trees don't all sway together.
     const own = time + (cellHash(scene.id, thing.x, thing.y) % 16) / 16;
     const image = sheetPicture(pieceOps(thing.name, look.around, look.variant), own) ?? picture('piece|' + look.key, look.art, PIECE_PALETTE);

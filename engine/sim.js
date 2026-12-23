@@ -15,7 +15,8 @@
 //   6. the step counter goes up
 // Empty phases stay in place on purpose: new rules go into their phase, never between.
 
-import { findScene, canEnter, actorAt } from './project.js';
+import { findScene, actorAt } from './project.js';
+import { canEnter } from './cells.js';
 
 export const WALK_STEPS = 8;   // steps to walk one cell: 16 px in 8 steps = 2 px a step
 
@@ -37,6 +38,8 @@ export function createWorld(project) {
     },
     // Changes to the project's things, by id ("chest-12": { open: true }). Saved.
     things: {},
+    // Changes to the map's pieces, by scene and cell (cells.js). Saved.
+    cells: {},
   };
 }
 
@@ -67,22 +70,24 @@ export function step(world, project, input) {
   // 1. input: read by the phases below.
   // 2. behaviors: none yet.
   // 3. logic
-  doors(world.player, project);
+  doors(world, project);
   // 4. movement
-  move(world.player, project, input);
+  move(world, project, input);
   // 5. collision: the scene's edges (checked when a walk starts, in move()).
   // 6.
   world.step += 1;
 }
 
-function move(player, project, input) {
+function move(world, project, input) {
+  const { player } = world;
+  const scene = findScene(project, player.scene);
   if (player.walking) {
     player.walking.progress += 1;
     if (player.walking.progress < WALK_STEPS) return;
     const x = player.x + player.walking.dx;
     const y = player.y + player.walking.dy;
     // The cell may have changed during the walk (Dev Mode): if so, stay where it began.
-    if (canEnter(findScene(project, player.scene), x, y)) {
+    if (canEnter(world, scene, x, y)) {
       player.x = x;
       player.y = y;
       player.arrived = true;
@@ -93,7 +98,7 @@ function move(player, project, input) {
   if (!direction) return;
   player.facing = direction;
   const [dx, dy] = DIRECTIONS[direction];
-  if (!canEnter(findScene(project, player.scene), player.x + dx, player.y + dy)) return;   // only turn
+  if (!canEnter(world, scene, player.x + dx, player.y + dy)) return;   // only turn
   player.walking = { dx, dy, progress: 0 };
 }
 
@@ -101,12 +106,13 @@ function move(player, project, input) {
 // a scene that is gone, the void or a blocked cell would leave them stuck, so it does
 // nothing. Arriving by a door is not walking onto one, so two doors that lead to each other
 // don't bounce the hero back and forth.
-function doors(player, project) {
+function doors(world, project) {
+  const { player } = world;
   if (!player.arrived) return;
   player.arrived = false;
   const door = actorAt(findScene(project, player.scene), player.x, player.y);
   if (door?.kind !== 'door' || !door.to) return;
-  if (!canEnter(findScene(project, door.to.scene), door.to.x, door.to.y)) return;
+  if (!canEnter(world, findScene(project, door.to.scene), door.to.x, door.to.y)) return;
   Object.assign(player, { scene: door.to.scene, x: door.to.x, y: door.to.y, walking: null });
 }
 

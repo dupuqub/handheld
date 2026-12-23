@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs';
 import { createLoop, STEPS_PER_SECOND } from '../loop.js';
 import { readProject, FORMAT, bounds, BLOCKADES, walkable, fades, projectText } from '../project.js';
 import { createWorld, readInput, step, WALK_STEPS } from '../sim.js';
-import { makeSave, applySave } from '../save.js';
+import { pieceAt, canEnter, changePiece, forgetReplaced, AS_BUILT } from '../cells.js';
+import { makeSave, applySave, SAVE_FORMAT } from '../save.js';
 import { createStore } from '../store.js';
 import { TILES, PALETTE, variantOf } from '../tiles.js';
 import { paint, erase, line, fill, block, fillBlock, place, unplace, fillPieces, placeStart, chooseHero, createHistory, placeDoor, removeActor, leadTo } from '../edit.js';
@@ -151,6 +152,104 @@ test('save: the player stays where saved while they can walk off; stuck, they be
   equal(placeAfter(50, 50), [0, 0], 'in the void');
   p.scenes[0].blockade['0,0'] = 'block';
   equal(placeAfter(1, 0), [0, 0], 'next to a blocked cell only');
+});
+
+// A strip of four cells of grass: free, a rock, free, a tree. The hero starts at the third.
+function strip() {
+  const p = readProject({ format: FORMAT, scenes: [{ id: 'a' }], start: { scene: 'a', x: 2, y: 0 } });
+  for (let x = 0; x < 4; x++) paint(p.scenes[0], x, 0, 'grass');
+  place(p.scenes[0], 1, 0, 'rock');
+  place(p.scenes[0], 3, 0, 'tree');
+  return p;
+}
+// What the hero meets along the strip: each cell's piece, and whether they may walk there.
+const along = (world, p) => [0, 1, 2, 3].map((x) => [pieceAt(world, p.scenes[0], x, 0), canEnter(world, p.scenes[0], x, 0)]);
+const BUILT = [[null, true], ['rock', false], [null, true], ['tree', false]];
+test('cells: in a game a rock goes away and a tree becomes a stump; the project stays as it was built', () => {
+  const p = strip();
+  const before = JSON.stringify(p);
+  const world = createWorld(p);
+  equal(along(world, p), BUILT);
+  changePiece(world, p.scenes[0], 1, 0, null);
+  changePiece(world, p.scenes[0], 3, 0, 'stump');
+  equal(along(world, p), [[null, true], [null, true], [null, true], ['stump', false]]);
+  equal([along(AS_BUILT, p), JSON.stringify(p)], [BUILT, before], 'the project');
+  changePiece(world, p.scenes[0], 3, 0, 'tree');   // the tree is back: nothing to remember
+  equal(world.cells, { a: { '1,0': { was: 'rock', now: null } } });
+});
+test('cells: the hero walks where a rock was, and a door may lead there', () => {
+  const p = strip();
+  const [a] = p.scenes;
+  placeDoor(p, a, 0, 0);
+  leadTo(a, 'door-1', { scene: 'a', x: 3, y: 0 });   // onto the tree
+  const world = createWorld(p);
+  const walkLeft = () => { for (let i = 0; i <= WALK_STEPS + 1; i++) step(world, p, readInput(i ? {} : hold('left'))); return world.player.x; };   // + 1: the door acts the step after
+  equal(walkLeft(), 2, 'the rock');
+  changePiece(world, a, 1, 0, null);
+  equal(walkLeft(), 1, 'no rock');
+  changePiece(world, a, 3, 0, null);
+  equal(walkLeft(), 3, 'the door, no tree');
+});
+test('cells: a piece brings its blockade and takes it away; one changed by hand stays', () => {
+  const p = strip();
+  const [a] = p.scenes;
+  const world = createWorld(p);
+  changePiece(world, a, 2, 0, 'fence');   // on an empty cell
+  equal(canEnter(world, a, 2, 0), false, 'a new fence');
+  changePiece(world, a, 2, 0, null);
+  equal([canEnter(world, a, 2, 0), world.cells.a], [true, {}], 'the fence gone');
+  block(a, 1, 0, 'solid');
+  changePiece(world, a, 1, 0, null);
+  equal(canEnter(world, a, 1, 0), false, 'closed by hand');
+  block(a, 3, 0, null);
+  changePiece(world, a, 3, 0, 'stump');
+  equal(canEnter(world, a, 3, 0), true, 'freed by hand');
+});
+test('cells: a tree erased and put again in Dev Mode stands whole; the others stay as the game left them', () => {
+  const p = strip();
+  const [a] = p.scenes;
+  const world = createWorld(p);
+  changePiece(world, a, 1, 0, null);
+  changePiece(world, a, 3, 0, 'stump');
+  equal(forgetReplaced(world, p), [], 'nothing edited');
+  unplace(a, 3, 0);
+  equal(forgetReplaced(world, p), ['a 3,0']);
+  place(a, 3, 0, 'tree');
+  equal([pieceAt(world, a, 3, 0), pieceAt(world, a, 1, 0)], ['tree', null]);
+});
+test('save: what happened to the pieces comes back; where another piece stands now, it is ignored', () => {
+  const p = strip();
+  const [a] = p.scenes;
+  const world = createWorld(p);
+  changePiece(world, a, 1, 0, null);
+  changePiece(world, a, 3, 0, 'stump');
+  const save = JSON.parse(JSON.stringify(makeSave(world)));
+  const again = createWorld(p);
+  equal([applySave(again, p, save), again.cells], [[], world.cells]);
+  place(a, 1, 0, 'wall');   // a newer map: a wall where the rock was
+  const newer = createWorld(p);
+  equal(applySave(newer, p, save), ['a 1,0']);
+  equal([pieceAt(newer, a, 1, 0), pieceAt(newer, a, 3, 0)], ['wall', 'stump']);
+  equal(applySave(createWorld(project), project, save), ['a 1,0', 'a 3,0', 'a'], 'the scene is gone');
+});
+test('save: the player stays where the only way out is where a rock was', () => {
+  const p = strip();
+  const world = createWorld(p);
+  world.player.x = 0;
+  const comeBack = () => { const again = createWorld(p); applySave(again, p, makeSave(world)); return again.player.x; };
+  equal(comeBack(), 2, 'closed in by the rock: back to the start');
+  changePiece(world, p.scenes[0], 1, 0, null);
+  equal(comeBack(), 0, 'no rock');
+});
+test('save: format 1 (no pieces) comes up to 2 with all it had; one from a newer engine is not read', () => {
+  const old = { format: 1, step: 40, player: { scene: 'inicio', x: 11, y: 12, facing: 'left' }, things: {} };
+  const world = createWorld(project);
+  equal(applySave(world, project, old), []);
+  equal([world.step, world.player.x, world.player.facing, world.cells], [40, 11, 'left', {}]);
+  equal(makeSave(world).format, 2);
+  const fresh = createWorld(project);
+  applySave(fresh, project, { ...makeSave(world), format: SAVE_FORMAT + 1 });
+  equal(fresh.player.x, project.start.x);
 });
 
 // A localStorage for the tests: takes `keys` as they are found on a device; `full` refuses

@@ -8,6 +8,7 @@
 import { readProject, VIEW } from './project.js';
 import { createWorld, readInput, step } from './sim.js';
 import { makeSave, applySave } from './save.js';
+import { forgetReplaced } from './cells.js';
 import { createStore } from './store.js';
 import { createLoop, STEPS_PER_SECOND } from './loop.js';
 import { draw } from './render.js';
@@ -47,7 +48,7 @@ try {
 
 const world = createWorld(project);
 const ignored = applySave(world, project, store.readSave());
-if (ignored.length) console.info('engine: save entries with no thing in the project, ignored:', ignored);
+if (ignored.length) console.info('engine: save entries with nothing to match in the project, ignored:', ignored);
 
 // Standing or lying: the project may force one; "any" follows the screen. `scale` is
 // Dev Mode's zoom: more canvas pixels on the same screen.
@@ -102,7 +103,7 @@ function update() {
 // "Dev Mode" while playing, "Play Mode" while editing.
 const editor = createEditor({
   canvas, context, world, project, Handheld, store,
-  onChange: saveCopySoon,
+  onChange() { forgetReplaced(world, project); saveCopySoon(); },
   resizeView: (scale) => fitView(scale),
   fileName: path.split('/')[1] + '-project.json',
 });

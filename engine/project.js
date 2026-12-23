@@ -9,7 +9,8 @@
 // Rules:
 // - `format` is the version of this shape. Every file carries it; a newer engine
 //   reads every older format (add a step to upgrade() when the shape changes).
-// - Every thing has an id. Saves and logic point to things by id, never by position.
+// - Every thing has an id. Saves and logic point to things by id, never by position. (A
+//   piece is not a thing, it is its cell: saves point to it by the cell, cells.js.)
 // - Missing layers are empty, so a file only needs what it uses.
 // - Plain JSON with readable names: meant to be read and edited by hand too.
 
@@ -69,12 +70,6 @@ export function walkable(kind) {
 // May a cell with this blockade turn see-through? An unknown kind may.
 export function fades(kind) {
   return !kind || BLOCKADES[kind]?.fade !== false;
-}
-
-// May the hero be on a cell? Painted ground (the void beyond is the scene's edge) with no
-// blockade that stops walking. Walking, doors and saves all ask this.
-export function canEnter(scene, x, y) {
-  return Boolean(scene?.terrain[x + ',' + y]) && walkable(scene.blockade[x + ',' + y]);
 }
 
 function scene(data, index) {

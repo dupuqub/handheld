@@ -31,7 +31,8 @@
 // Only the buttons above are used: every other binding is the user's to decide.
 // A first, provisional editor: its design is still to be agreed with the user.
 
-import { TILE, bounds, BLOCKADES, readProject, projectText, actorAt, canEnter } from './project.js';
+import { TILE, bounds, BLOCKADES, readProject, projectText, actorAt } from './project.js';
+import { canEnter, AS_BUILT } from './cells.js';
 import { TILES } from './tiles.js';
 import { PIECES } from './pieces.js';
 import { paint, erase, fill, line, block, fillBlock, place, unplace, fillPieces, placeStart, chooseHero, createHistory, placeDoor, removeActor, leadTo } from './edit.js';
@@ -572,6 +573,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     const { scene: id, x, y, look } = project.start;
     Object.assign(world.player, { scene: id, x, y, look, facing: 'down', walking: null });
     world.things = {};
+    world.cells = {};
     onChange();
     goToScene(id, { x, y });
   }
@@ -586,7 +588,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     const door = project.scenes.find((x) => x.id === arrival.from)?.actors.find((a) => a.id === arrival.door);
     goToScene(id, door?.to?.scene === id ? { x: door.to.x, y: door.to.y } : undefined);
   }
-  const canArrive = () => canEnter(scene(), cursor.x, cursor.y);
+  const canArrive = () => canEnter(AS_BUILT, scene(), cursor.x, cursor.y);
   function endArrival(mark) {
     if (!arrival) return;
     if (mark && !canArrive()) return render();
