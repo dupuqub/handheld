@@ -4,7 +4,7 @@
 
 import { readFileSync } from 'node:fs';
 import { createLoop, STEPS_PER_SECOND } from '../loop.js';
-import { readProject, FORMAT, bounds, BLOCKADES, walkable, fades, projectText } from '../project.js';
+import { readProject, FORMAT, bounds, BLOCKADES, walkable, fades, projectText, HOUSE_PIECES, houseBlockades } from '../project.js';
 import { createWorld, readInput, step, WALK_STEPS } from '../sim.js';
 import { pieceAt, canEnter, changePiece, forgetReplaced, AS_BUILT } from '../cells.js';
 import { makeSave, applySave, SAVE_FORMAT } from '../save.js';
@@ -439,12 +439,12 @@ test('project: format 2 comes up to 3 (and on): the buildings list becomes piece
   equal([p.format, p.scenes[0].buildings], [FORMAT, {}]);
   equal(readProject({ format: 3, revision: 2.7, scenes: [{ id: 'a' }] }).revision, 2);
 });
-test('project: format 5 comes up to 6: block dies, veil is walkable', () => {
+test('project: format 5 comes up to 7: block dies, veil is walkable', () => {
   const p = readProject({ format: 5, scenes: [{ id: 's',
     buildings: { '1,1': 'roof-red', '2,1': 'tree', '3,1': 'fence' },
     blockade: { '1,1': 'block', '2,1': 'block', '3,1': 'block', '4,1': 'block', '5,1': 'veil', '6,1': 'solid' } }] });
   equal([p.format, p.scenes[0].blockade],
-    [6, { '1,1': 'veil', '2,1': 'veil', '3,1': 'solid', '4,1': 'solid', '5,1': 'veil', '6,1': 'solid' }]);
+[FORMAT, { '1,1': 'veil', '2,1': 'veil', '3,1': 'solid', '4,1': 'solid', '5,1': 'veil', '6,1': 'solid' }]);
   const old = readProject({ format: 4, scenes: [{ id: 's', buildings: { '1,1': 'door' },
     blockade: { '1,1': 'opaque', '2,1': 'block' } }] });
   equal(old.scenes[0].blockade, { '2,1': 'solid' });   // opaque free, block solid
@@ -455,14 +455,15 @@ test('buildings: placing a piece sets its cell\'s blockade as the piece says; ta
   equal(place(s, 1, 1, 'wall'), true);
   equal(place(s, 2, 1, 'door'), true);
   equal(place(s, 3, 1, 'roof-red'), true);
-  equal([s.blockade['1,1'], s.blockade['2,1'], s.blockade['3,1']], ['solid', undefined, 'veil']);
+  // A lone wall is its column's top row, so veil; a door none; a lone roof veil.
+  equal([s.blockade['1,1'], s.blockade['2,1'], s.blockade['3,1']], ['veil', undefined, 'veil']);
   equal([PIECES.tree.blockade, PIECES.pine.blockade, PIECES.door.blockade], ['veil', 'veil', undefined]);
   for (const piece of Object.values(PIECES)) equal(piece.blockade === undefined || piece.blockade in BLOCKADES, true);
   equal(place(s, 1, 1, 'nothing'), false);
   equal(unplace(s, 1, 1), true);
   equal([s.buildings['1,1'], s.blockade['1,1'], unplace(s, 1, 1)], [undefined, undefined, false]);
-  place(s, 4, 1, 'wall');
-  block(s, 4, 1, 'veil');   // changed by hand: taking the wall off keeps it
+  place(s, 4, 1, 'rock');
+  block(s, 4, 1, 'veil');   // changed by hand: taking the rock off keeps it
   unplace(s, 4, 1);
   equal(s.blockade['4,1'], 'veil');
 });
@@ -596,12 +597,16 @@ test('pieces: every piece draws rows of one width, in colours it knows, and join
   const joined = pieceLook('s', 0, 0, 'wall', () => 'wall').key;
   equal(lone === joined, false);
 });
-test('adventure: every piece\'s cell has the piece\'s blockade, water blocks, and the start is free', () => {
+test('adventure: house cells follow the top-row rule, other pieces theirs, water blocks, start free', () => {
   const p = readProject(adventure);
   const s = p.scenes.find((x) => x.id === p.start.scene);
   const at = p.start.x + ',' + p.start.y;
   equal([s.blockade[at], s.buildings[at]], [undefined, undefined]);
-  for (const [key, name] of Object.entries(s.buildings)) equal(s.blockade[key] ?? null, PIECES[name].blockade ?? null, key);
+  const want = { ...s.blockade };
+  houseBlockades(s.buildings, want);   // already exact: only the top house row is veil
+  equal(want, s.blockade);
+  for (const [key, name] of Object.entries(s.buildings))
+    if (!HOUSE_PIECES.has(name)) equal(s.blockade[key] ?? null, PIECES[name].blockade ?? null, key);
   for (const [key, ground] of Object.entries(s.terrain)) if (ground === 'water') equal(s.blockade[key], 'solid', key);
 });
 
@@ -689,7 +694,7 @@ test('veil: migration: opaque dies free, roofs and trees become veil, hand-paint
     blockade: { '1,1': 'opaque', '2,1': 'block', '3,1': 'block', '4,1': 'solid', '5,1': 'solid', '6,1': 'opaque' } }] };
   const p = readProject(old);
   equal(p.format, FORMAT);
-  equal(p.scenes[0].blockade, { '2,1': 'veil', '3,1': 'veil', '4,1': 'solid', '5,1': 'solid' });
+  equal(p.scenes[0].blockade, { '2,1': 'veil', '3,1': 'veil', '4,1': 'veil', '5,1': 'veil' });   // lone house pieces are top rows
 });
 test('veil: dither rings: 20% at the hero, whole by halfway through the next cell', () => {
   equal(VEIL_CENTER, 0.2);
@@ -699,6 +704,41 @@ test('veil: dither rings: 20% at the hero, whole by halfway through the next cel
   equal(kept(0) / 64 >= 0.15 && kept(0) / 64 <= 0.25, true);   // about a fifth stays
   equal(kept(VEIL_RADIUS / 2) > kept(0), true);                  // rings thicken outward
   equal(kept(VEIL_RADIUS), 64);                                  // fully opaque again
+});
+test('house: only the topmost row is veil, building either way; removing the top promotes', () => {
+  const scene = () => readProject({ format: FORMAT, scenes: [{ id: 's' }] }).scenes[0];
+  const col = (s, x = 0) => [0, 1, 2, 3].map((y) => s.blockade[x + ',' + y] ?? null);
+  // Bottom-up: wall, wall, roof, roof — each new top demotes the one below.
+  let s = scene();
+  place(s, 0, 3, 'wall'); equal(col(s), [null, null, null, 'veil']);
+  place(s, 0, 2, 'window'); equal(col(s), [null, null, 'veil', 'solid']);
+  place(s, 0, 1, 'roof-red'); equal(col(s), [null, 'veil', 'solid', 'solid']);
+  place(s, 0, 0, 'roof-red'); equal(col(s), ['veil', 'solid', 'solid', 'solid']);
+  // Removing the top promotes the new top; removing a middle piece splits the run,
+  // so the lower run gets its own veil top.
+  unplace(s, 0, 0); equal(col(s), [null, 'veil', 'solid', 'solid']);
+  unplace(s, 0, 2); equal(col(s), [null, 'veil', null, 'veil']);
+  // Top-down: same end state.
+  s = scene();
+  place(s, 0, 0, 'roof-blue'); place(s, 0, 1, 'roof-blue'); place(s, 0, 2, 'wall'); place(s, 0, 3, 'door');
+  equal(col(s), ['veil', 'solid', 'solid', null]);   // a door never carries a blockade
+  // A tree above a house is not a house piece: the house top stays veil, tree veil.
+  place(s, 1, 1, 'wall'); place(s, 1, 0, 'tree');
+  equal([s.blockade['1,0'], s.blockade['1,1']], ['veil', 'veil']);
+  // Hand-painted on a house piece: the next house edit in the column overwrites it.
+  block(s, 0, 1, 'veil'); place(s, 0, 0, 'roof-red');
+  equal(col(s), ['veil', 'solid', 'solid', null]);
+  // Migration: format 6 lower roof rows veil -> solid, trees unchanged.
+  const old = readProject({ format: 6, scenes: [{ id: 's',
+    buildings: { '0,0': 'roof-red', '0,1': 'roof-red', '0,2': 'wall', '0,3': 'door', '1,0': 'tree', '1,1': 'pine' },
+    blockade: { '0,0': 'veil', '0,1': 'veil', '0,2': 'solid', '1,0': 'veil', '1,1': 'veil' } }] });
+  equal([old.format, old.scenes[0].blockade],
+    [FORMAT, { '0,0': 'veil', '0,1': 'solid', '0,2': 'solid', '1,0': 'veil', '1,1': 'veil' }]);
+  // Adventure counts after the rule: inicio 64 veil, 129 solid.
+  const adv = readProject(adventure).scenes[0];
+  const counts = {};
+  for (const kind of Object.values(adv.blockade)) counts[kind] = (counts[kind] || 0) + 1;
+  equal(counts, { veil: 64, solid: 129 });
 });
 test('structures: joined pieces and veil pieces stand on their front, others on their row', () => {
   equal([isStructure('wall'), isStructure('roof-red'), isStructure('tree'), isStructure('fence'), isStructure('rock'), isStructure('nothing')],

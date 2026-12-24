@@ -55,9 +55,18 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
   morto em 24/12: era inútil, a célula da porta não precisa de bloqueio nenhum (o herói
   pisa e vai para outra cena). Um tipo "block", idêntico ao sólido, morreu no mesmo
   dia. Formato 6: arquivos antigos leem "opaque" livre, telhado/árvore que eram
-  "block" como "veil" e o resto do "block" como "solid". Estruturas são gerais (não
+  "block" como "veil" e o resto do "block" como "solid". **Só a fileira do topo de
+  uma casa é véu** (24/12, depois): na coluna, a peça de casa mais alta (parede,
+  janela, porta, telhados, em sequência) é véu e as de baixo são sólidas, exceto a
+  porta, que não tem bloqueio. O editor recalcula a cada colocar/tirar peça de casa
+  (`houseBlockades`): colocar acima rebaixa o antigo topo a sólido, tirar o topo
+  promove o novo topo a véu. A regra automática manda nas peças de casa (bloqueio
+  pintado à mão numa delas é sobrescrito na próxima edição de casa na coluna).
+  Árvore/pinheiro não são peças de casa: continuam véu inteiros. Formato 7 migra as
+  colunas (fileiras baixas de telhado viram sólidas); Adventure revisão 4: 64 véu,
+  129 sólido no início. Estruturas são gerais (não
   só casas): peças que se juntam e peças véu numa coluna desenham como uma coisa só,
-  pela frente (`standingRow`). A cidade está na revisão 3 por isso.
+  pela frente (`standingRow`). A cidade está na revisão 4 por isso.
 - **Arte nova no 2D** (21/12): a entrega da Astra (branch `entrega/adventure-vila-01`) entrou
   na engine 2D de hoje: só as folhas de cor e o `sheets.json`, em `engine/art/`, lidos por
   `engine/art.js`. O editor e o mapa não mudam (os nomes continuam: grama, parede, árvore).

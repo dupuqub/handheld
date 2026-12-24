@@ -3,7 +3,7 @@
 
 import { TILES } from './tiles.js';
 import { PIECES } from './pieces.js';
-import { bounds, actorAt } from './project.js';
+import { bounds, actorAt, HOUSE_PIECES, houseBlockades } from './project.js';
 
 export function cellKey(x, y) {
   return x + ',' + y;
@@ -107,26 +107,36 @@ export function fillBlock(scene, x, y, kind = 'solid') {
   return changed;
 }
 
-// Buildings: puts a piece on a cell (pieces.js). The cell gets the piece's blockade (a wall
-// is solid, a tree blocks, a door none) or none; it can be changed by hand afterwards.
-// Returns true if anything changed.
+// Buildings: puts a piece on a cell (pieces.js). The cell gets the piece's blockade (a
+// tree veil, a fence solid, a door none); it can be changed by hand afterwards. House
+// pieces are governed by the house rule instead (project.js houseBlockades): only the
+// topmost row of a house column is veil, the rest solid (door none), recomputed on
+// every house place/remove — placing above demotes the old top to solid, removing the
+// top promotes the new top to veil. Returns true if anything changed.
 export function place(scene, x, y, piece) {
   if (!inside(scene, x, y) || !PIECES[piece]) return false;
   const key = cellKey(x, y);
   const was = scene.buildings[key];
   scene.buildings[key] = piece;
   const blocked = block(scene, x, y, PIECES[piece].blockade ?? null);
-  return was !== piece || blocked;
+  const housed = (HOUSE_PIECES.has(piece) || HOUSE_PIECES.has(was)) ? houseBlockades(scene.buildings, scene.blockade) : 0;
+  return was !== piece || blocked || housed > 0;
 }
 
 // Takes the piece off a cell, and the blockade it brought: only if the cell still has the
-// piece's own kind (one changed by hand stays). Returns true if it changed.
+// piece's own kind (one changed by hand stays). A house piece's blockade is the auto
+// rule's, so it goes, and the column recomputes (the new top becomes veil).
+// Returns true if it changed.
 export function unplace(scene, x, y) {
   const key = cellKey(x, y);
   if (!inside(scene, x, y) || !(key in scene.buildings)) return false;
-  const piece = PIECES[scene.buildings[key]];
+  const name = scene.buildings[key];
+  const piece = PIECES[name];
   delete scene.buildings[key];
-  if (piece?.blockade && scene.blockade[key] === piece.blockade) block(scene, x, y, null);
+  if (HOUSE_PIECES.has(name)) {
+    block(scene, x, y, null);
+    houseBlockades(scene.buildings, scene.blockade);
+  } else if (piece?.blockade && scene.blockade[key] === piece.blockade) block(scene, x, y, null);
   return true;
 }
 

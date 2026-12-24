@@ -119,19 +119,29 @@ the console's menu, Dev Mode and a hidden page stop the steps; the picture stays
     Not a smooth fade: checkerboard rings centred on the hero, about 20% of the pixels
     left where he stands, thickening outward until whole again halfway through the
     neighbouring cells (`engine/veil.js`; the radius is small on purpose).
+  A house is special: only its topmost row is veil. In each column's contiguous run
+  of house pieces (wall, window, door, roofs) the top cell is veil and every house
+  cell below it is solid, except a door, which keeps no blockade. The editor
+  recomputes this on every house place/remove (`houseBlockades` in project.js):
+  building bottom-up or top-down, placing above demotes the old top to solid, and
+  removing the top promotes the new top to veil. The auto rule governs house pieces:
+  a blockade painted by hand on one is overwritten by the next house edit in its
+  column. Trees and pines are not house pieces; they stay veil whole.
   History, so nobody rebuilds it: there was once an `"opaque"` kind (walkable, never
   see-through, for doors). It proved useless — a door cell needs no blockade at all,
   the hero steps on it and leaves — so on 2026-12-24 opaque died and veil took the
   fading job. A `"block"` kind identical to solid died the same day. Format 6
   (project.js `upgrade()`): old files read opaque cells free, roofs/trees that were
-  `"block"` as `"veil"`, every other `"block"` as `"solid"`.
+  `"block"` as `"veil"`, every other `"block"` as `"solid"`. Format 7: house columns
+  recompute to the top-row rule above (lower roof rows become solid; trees unchanged).
   Others may come (swim only, a ledge you only jump down...); the table will grow.
   An unknown kind blocks and never fades.
 - `buildings` (format 3): "x,y" → a piece of the kit (`pieces.js`). Format 2 had a list
   that nothing could fill; it reads as empty. Placing a piece sets the cell's blockade as
-  the piece says (walls solid, roofs and trees veil, a door none), and the blockade
-  stays editable by hand. Taking the piece off frees the cell only if its blockade is still
-  the piece's own kind: one changed by hand stays.
+  the piece says (trees veil, fence solid, a door none), and the blockade stays
+  editable by hand — except house pieces, governed by the top-row rule above.
+  Taking a non-house piece off frees the cell only if its blockade is still the
+  piece's own kind: one changed by hand stays.
 - `actors` (format 4): a list of things with an id and a place. For now doors:
   `{ "id": "door-1", "kind": "door", "x": 15, "y": 12, "to": { "scene": "cena-2", "x": 7, "y": 7 } }`
   (`to` is null while it leads nowhere). A door is apart from the door piece: the piece is
