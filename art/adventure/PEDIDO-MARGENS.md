@@ -59,5 +59,5 @@ COMO ENTREGAR
   (160) e o resto como está.
 - Uma prévia com um lago que encosta em grama, terra e pedra, um caminho de terra
   chegando nele e uma praça de pedra encostando no caminho.
-- Num branch entrega/… do repositório dupuqub/handheld, como na Vila 01.
+- Num branch entrega/… do repositório dupuqub/poketo, como na Vila 01.
 ```

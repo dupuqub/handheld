@@ -1,7 +1,7 @@
 # POKETO · passagem de sessão
 21 de dezembro de 2026 · o trabalho desta sessão termina no commit 3144401; este arquivo veio logo depois
 
-[Console publicado](https://dupuqub.github.io/handheld/) · [Regras do projeto](AGENTS.md) · [Engine](engine/README.md) · [SDK](sdk/handheld.js)
+[Console publicado](https://dupuqub.github.io/poketo/) · [Regras do projeto](AGENTS.md) · [Engine](engine/README.md) · [SDK](sdk/handheld.js)
 
 Leia nesta ordem: este arquivo, depois AGENTS.md (regras e jeito de trabalhar do usuário), depois
 engine/README.md (decisões, formatos e ordem do step da engine). Não é preciso recuperar conversas
@@ -281,9 +281,9 @@ adventure) não precisa de nada disso: é um `project.json` com `"engine": 1` no
 
 ### Android
 
-O POKETO é instalável pelo navegador em /handheld/. Os ícones padrão e adaptável ficam em art/icons. O sw.js mantém o console e input-test disponíveis offline após a instalação do cache. Ao adicionar cartuchos, atualize a lista de arquivos do cache e teste a recarga sem rede.
+O POKETO é instalável pelo navegador em /poketo/. Os ícones padrão e adaptável ficam em art/icons. O sw.js mantém o console e input-test disponíveis offline após a instalação do cache. Ao adicionar cartuchos, atualize a lista de arquivos do cache e teste a recarga sem rede.
 
-Em SYSTEM → Configurações → QR Code, art/icons/qr.svg aponta para https://dupuqub.github.io/handheld/ e funciona offline. B volta à opção QR Code.
+Em SYSTEM → Configurações → QR Code, art/icons/qr.svg aponta para https://dupuqub.github.io/poketo/ e funciona offline. B volta à opção QR Code.
 
 ### Ajuste da carenagem
 
@@ -320,7 +320,7 @@ SYSTEM → Configurações tem um item que alterna o idioma (Português ↔ Engl
 ### Ponto de partida
 O site estático roda direto da raiz da main no GitHub Pages. Os cartuchos são input-test (página própria) e adventure (dados, rodado pela engine). O console abre no menu do sistema, sem jogo, e o jogador escolhe o jogo na Biblioteca. A carcaça já está pronta e o jogo ocupa o iframe da tela.
 
-1. Leia AGENTS.md e confira a versão atual da main. Crie games/ID/index.html e use caminhos relativos para funcionar no subdiretório /handheld/.
+1. Leia AGENTS.md e confira a versão atual da main. Crie games/ID/index.html e use caminhos relativos para funcionar no subdiretório /poketo/.
 2. Inclua `<script src="../../sdk/handheld.js"></script>` antes do código do jogo.
 3. Adicione `{"id":"ID","path":"games/ID/"}` em games/list.json e crie games/ID/info.json para a Biblioteca (copie o de input-test: título, cor, ícone, gênero e sinopse por idioma, data e id da atualização). Preserve input-test na lista. Handheld.exit() volta para a Biblioteca, e Handheld.takeSystemButtons(true) entrega PAUSE e SYSTEM ao jogo. Segurar PAUSE e SYSTEM juntos por 1 s sempre sai do jogo.
 4. Na raiz, rode `python3 -m http.server 8000` e abra http://localhost:8000/ pelo console. Use 390×844 e 844×390. A proporção da tela interna varia com o aparelho. Meça o iframe e adapte a cena no resize sem reiniciar a partida.

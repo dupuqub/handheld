@@ -232,7 +232,7 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
     if (page === 'qr') {
       const code = document.createElement('img');
       code.src = 'art/icons/qr.svg';
-      code.alt = t('openAt', { url: 'https://dupuqub.github.io/handheld/' });
+      code.alt = t('openAt', { url: 'https://dupuqub.github.io/poketo/' });
       list.append(code);
       shortcut('b', t('back'), back);
       return;

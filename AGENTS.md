@@ -5,7 +5,7 @@ Notes for any AI agent (or person) picking up this project. Read this first.
 ## What it is
 A virtual handheld game console for phones, in the browser. The phone screen becomes
 the front of the console, and games ("cartridges") are published for it.
-Static site on GitHub Pages: https://dupuqub.github.io/handheld/ — plain HTML, CSS and
+Static site on GitHub Pages: https://dupuqub.github.io/poketo/ — plain HTML, CSS and
 JavaScript (ES modules), no build step, no framework, no server. Settings are saved in
 localStorage under `handheld-settings-v1` (checked on load: bad values fall back to defaults).
 
