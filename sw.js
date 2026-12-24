@@ -1,5 +1,7 @@
 // Keep the console and bundled test cartridge available after the first online launch.
-const cacheName = 'poketo-shell-v1';
+// Bump cacheName when the file list or a cached file's meaning changes: activate
+// deletes every older cache, so a phone cannot keep serving the previous build.
+const cacheName = 'poketo-shell-v2';
 const controls = ['a', 'b', 'c', 'd', 'select', 'start', 'l', 'r'];
 const layers = [
   'layout.json', 'logo.png', 'gamepads.png', 'part-joystick.png', 'part-pad.png',
@@ -14,7 +16,7 @@ const files = [
   './', 'index.html', 'art/icons/qr.svg', 'manifest.webmanifest', 'css/console.css',
   ...['pt', 'en'].map(code => 'i18n/' + code + '.json'),
   'games/list.json', 'games/input-test/', 'games/input-test/index.html', 'games/input-test/info.json', 'games/adventure/info.json', 'games/adventure/project.json',
-  'engine/', 'engine/index.html', ...['main', 'loop', 'project', 'sim', 'cells', 'save', 'store', 'render', 'tiles', 'pieces', 'art', 'edit', 'editor', 'dropdown'].map(name => 'engine/' + name + '.js'),
+  'engine/', 'engine/index.html', ...['main', 'loop', 'project', 'sim', 'cells', 'save', 'store', 'render', 'tiles', 'pieces', 'art', 'edit', 'editor', 'dropdown', 'veil'].map(name => 'engine/' + name + '.js'),
   'engine/art/sheets.json', ...['terrain', 'buildings', 'nature', 'hero', 'animations', 'items', 'crops'].map(name => 'engine/art/' + name + '_color.png'), 'sdk/handheld.js',
   ...['art', 'cartridge', 'curtain', 'custom', 'device', 'i18n', 'input', 'keyart', 'main', 'power', 'sound', 'splash', 'system'].map(name => 'js/' + name + '.js'),
   ...['192', '512', 'maskable'].map(name => 'art/icons/poketo-' + name + '.png'),
@@ -27,7 +29,11 @@ self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)));
 });
 self.addEventListener('activate', event => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil((async () => {
+    // Old caches go: the previous build must not outlive this worker.
+    for (const name of await caches.keys()) if (name !== cacheName) await caches.delete(name);
+    await self.clients.claim();
+  })());
 });
 self.addEventListener('fetch', event => {
   const request = event.request;

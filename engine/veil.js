@@ -1,4 +1,4 @@
-// veil.js: how a veil piece (a roof, a tree) gets out of the hero's way. Not a smooth
+// veil.js: how a veil piece (roof top row, tree canopy) gets out of the hero's way. Not a smooth
 // fade: a checkerboard dither in rings around the hero (the user's choice, 2026-12-24).
 // At the hero's centre about 8% of the pixels stay; the dither thickens with distance
 // until the piece is fully opaque again. Pure numbers here; render.js applies the mask.

@@ -108,7 +108,7 @@ export function fillBlock(scene, x, y, kind = 'solid') {
 }
 
 // Buildings: puts a piece on a cell (pieces.js). The cell gets the piece's blockade (a
-// tree veil, a fence solid, a door none); it can be changed by hand afterwards. House
+// tree solid (canopy veil in render), a fence solid, a door none); it can be changed by hand afterwards. House
 // pieces are governed by the house rule instead (project.js houseBlockades): only the
 // topmost row of a house column is veil, the rest solid (door none), recomputed on
 // every house place/remove — placing above demotes the old top to solid, removing the

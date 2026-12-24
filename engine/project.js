@@ -14,7 +14,7 @@
 // - Missing layers are empty, so a file only needs what it uses.
 // - Plain JSON with readable names: meant to be read and edited by hand too.
 
-export const FORMAT = 7;
+export const FORMAT = 8;
 export const TILE = 16;   // pixels per grid cell
 // Internal screen in pixels: 11.25 × 15 cells standing, 15 × 11.25 lying, scaled 2×.
 export const VIEW = { standing: { width: 180, height: 240 }, lying: { width: 240, height: 180 } };
@@ -26,7 +26,9 @@ export const ORIENTATIONS = ['standing', 'lying', 'any'];
 // recomputes this on every house place/remove (edit.js), so building bottom-up or
 // top-down, and removing the top piece, always leaves exactly the top row veil. The
 // auto rule governs house pieces: a blockade painted by hand on one is overwritten by
-// the next house edit in its column. Trees/pines are not house pieces and stay veil.
+// the next house edit in its column, and on load (upgrade always recomputes). A tree/
+// pine is solid below, veil above: its cell is solid (nobody walks onto the trunk),
+// its canopy dithers in render (pieces.js canopy).
 export const HOUSE_PIECES = new Set(['wall', 'window', 'door', 'roof-red', 'roof-blue']);
 export function houseBlockades(buildings, blockade) {
   let changed = 0;
@@ -119,13 +121,29 @@ function upgrade(data) {
     // 6 → 7: only a house's topmost row is veil (2026-12-24). In each column's
     // contiguous run of house pieces the top cell is veil (walk under the top row,
     // behind the house) and every house cell below it is solid, except a door, which
-    // keeps no blockade. Lower roof rows stop being veil. Trees are not house pieces:
-    // they stay veil. The auto rule governs house pieces (houseBlockades).
+    // keeps no blockade. Lower roof rows stop being veil. The auto rule governs house
+    // pieces (houseBlockades).
     for (const scene of Array.isArray(data.scenes) ? data.scenes : []) {
       scene.blockade = scene.blockade && typeof scene.blockade === 'object' ? scene.blockade : {};
       houseBlockades(scene.buildings && typeof scene.buildings === 'object' ? scene.buildings : {}, scene.blockade);
     }
     data.format = 7;
+  }
+  if (data.format === 7) {
+    // 7 → 8: a tree is solid below, veil above (2026-12-24). The trunk cell is solid:
+    // nobody walks onto it. The canopy is the veil, in render only (pieces.js canopy),
+    // dithering when the hero is behind it. Tree/pine cells veil -> solid.
+    data.format = 8;
+  }
+  // Every load recomputes the auto rules, whatever the file's format: a saved local
+  // copy (Dev Mode, localStorage) can never keep a whole roof veil or a walkable tree
+  // from before the rule. House top row veil, below solid, door none; tree/pine solid.
+  for (const scene of Array.isArray(data.scenes) ? data.scenes : []) {
+    scene.blockade = scene.blockade && typeof scene.blockade === 'object' ? scene.blockade : {};
+    const buildings = scene.buildings && typeof scene.buildings === 'object' ? scene.buildings : {};
+    houseBlockades(buildings, scene.blockade);
+    for (const [key, piece] of Object.entries(buildings))
+      if (piece === 'tree' || piece === 'pine') scene.blockade[key] = 'solid';
   }
   return data;
 }
@@ -140,7 +158,7 @@ function upgrade(data) {
 // identical to solid. Both died; old files migrate in upgrade().
 export const BLOCKADES = {
   solid: { walk: false, fade: false },   // walls, fence, water, rock: nobody walks, never see-through
-  veil: { walk: true, fade: true },      // a roof, a tree: the hero walks under it, it dithers away around him
+  veil: { walk: true, fade: true },      // a house's top row: the hero walks under it, it dithers away around him
 };
 // May the hero walk onto a cell with this blockade (none, or a kind)? An unknown kind blocks.
 export function walkable(kind) {

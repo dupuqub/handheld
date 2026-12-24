@@ -286,7 +286,8 @@ const STUMP = [
 ];
 
 // name -> { label, blockade (what its cell gets when placed: a kind of project.js
-// BLOCKADES, or nothing), join (it looks at its neighbours),
+// BLOCKADES, or nothing), canopy (a tree/pine: cell solid below, canopy veil above —
+// render dithers it when the hero is behind it), join (it looks at its neighbours),
 // art(around, self, variant) -> rows, variants (how many) }.
 export const PIECES = {
   wall: { label: { pt: 'Parede', en: 'Wall' }, blockade: 'solid', join: true, art: (a) => rows(wall(a)) },
@@ -296,8 +297,8 @@ export const PIECES = {
   'roof-red': { label: { pt: 'Telhado vermelho', en: 'Red roof' }, blockade: 'veil', join: true, art: (a, s) => rows(roof(['r', 'R', 'L', 'D'])(a, s)) },
   'roof-blue': { label: { pt: 'Telhado azul', en: 'Blue roof' }, blockade: 'veil', join: true, art: (a, s) => rows(roof(['u', 'U', 'v', 'V'])(a, s)) },
   fence: { label: { pt: 'Cerca', en: 'Fence' }, blockade: 'solid', join: true, art: (a) => rows(fence(a)) },
-  tree: { label: { pt: 'Árvore', en: 'Tree' }, blockade: 'veil', variants: 2, art: (a, s, v) => rows(tree(v === 1)) },
-  pine: { label: { pt: 'Pinheiro', en: 'Pine' }, blockade: 'veil', art: () => rows(pine()) },
+  tree: { label: { pt: 'Árvore', en: 'Tree' }, blockade: 'solid', canopy: true, variants: 2, art: (a, s, v) => rows(tree(v === 1)) },
+  pine: { label: { pt: 'Pinheiro', en: 'Pine' }, blockade: 'solid', canopy: true, art: () => rows(pine()) },
   bush: { label: { pt: 'Arbusto', en: 'Bush' }, blockade: 'solid', variants: 2, art: (a, s, v) => rows(bush(v === 1)) },
   lamp: { label: { pt: 'Poste', en: 'Lamp' }, blockade: 'solid', art: () => LAMP },
   crate: { label: { pt: 'Caixote', en: 'Crate' }, blockade: 'solid', art: () => CRATE },
@@ -310,15 +311,15 @@ export const PIECES = {
 // the sheets' art (art.js). pieceAt(dx, dy) gives the piece next to it.
 // A structure stands on its front: the lowest row of structure below a piece in its
 // column. Structures are not only houses: any joined piece (wall, window, door, roof,
-// fence) and any veil piece (roof, tree, pine) belongs to one, so a huge tree or a
-// building of joined pieces draws as one thing, over whatever is behind it — the hero
-// walking behind it too (its veil pieces then dither away around him, veil.js).
+// fence), any veil piece (roof) and any canopy piece (tree, pine) belongs to one, so a
+// huge tree or a building of joined pieces draws as one thing, over whatever is behind
+// it — the hero walking behind it too (veil/canopy then dither around him, veil.js).
 // Per column, not a collected object: two structures sharing a column read as one
 // front (accepted; the dither is radial around the hero, so only what covers him goes).
 // at(x, y): the piece on a cell.
 export function isStructure(name) {
   const piece = PIECES[name];
-  return Boolean(piece && (piece.join || piece.blockade === 'veil'));
+  return Boolean(piece && (piece.join || piece.canopy || piece.blockade === 'veil'));
 }
 export function standingRow(at, x, y) {
   if (!isStructure(at(x, y))) return y;

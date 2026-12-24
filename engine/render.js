@@ -166,13 +166,14 @@ export function draw(context, world, project, options = {}) {
     const image = sheetPicture(pieceOps(thing.name, look.around, look.variant), own) ?? picture('piece|' + look.key, look.art, PIECE_PALETTE);
     const ix = sx + (TILE - image.width) / 2;
     const iy = sy + TILE - image.height;
-    // A veil piece (roof, tree) covering the hero dithers away around him: checkerboard
+    // A veil piece (roof) or a canopy (tree/pine: solid cell, veil above) covering the
+    // hero dithers away around him: checkerboard
     // rings, ~8% left at his centre, whole again VEIL_RADIUS pixels out (veil.js).
     // Only when he is beneath/behind its front (it draws over him: he walked under
     // the veil, or behind the structure) and within the circle.
     const hero = { x: Math.round(me.x) - camera.x + TILE / 2, y: Math.round(me.y) - camera.y + TILE / 2 };
     const behind = playerHere && Math.round(me.y) + TILE <= thing.ground;
-    if (behind && fades(blockadeAt(game, scene, thing.x, thing.y))
+    if (behind && (PIECES[thing.name].canopy || fades(blockadeAt(game, scene, thing.x, thing.y)))
       && hero.x > ix - VEIL_RADIUS && hero.x < ix + image.width + VEIL_RADIUS
       && hero.y > iy - VEIL_RADIUS && hero.y < iy + image.height + VEIL_RADIUS) {
       context.drawImage(veiled(image, ix, iy, hero), ix, iy);

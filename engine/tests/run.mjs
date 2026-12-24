@@ -165,7 +165,7 @@ function strip() {
 }
 // What the hero meets along the strip: each cell's piece, and whether they may walk there.
 const along = (world, p) => [0, 1, 2, 3].map((x) => [pieceAt(world, p.scenes[0], x, 0), canEnter(world, p.scenes[0], x, 0)]);
-const BUILT = [[null, true], ['rock', false], [null, true], ['tree', true]];   // a tree is veil: walk under it
+const BUILT = [[null, true], ['rock', false], [null, true], ['tree', false]];   // a tree: solid below, veil canopy above
 test('cells: in a game a rock goes away and a tree becomes a stump; the project stays as it was built', () => {
   const p = strip();
   const before = JSON.stringify(p);
@@ -439,12 +439,12 @@ test('project: format 2 comes up to 3 (and on): the buildings list becomes piece
   equal([p.format, p.scenes[0].buildings], [FORMAT, {}]);
   equal(readProject({ format: 3, revision: 2.7, scenes: [{ id: 'a' }] }).revision, 2);
 });
-test('project: format 5 comes up to 7: block dies, veil is walkable', () => {
+test('project: format 5 comes up to 8: block dies, veil is walkable, tree solid', () => {
   const p = readProject({ format: 5, scenes: [{ id: 's',
     buildings: { '1,1': 'roof-red', '2,1': 'tree', '3,1': 'fence' },
     blockade: { '1,1': 'block', '2,1': 'block', '3,1': 'block', '4,1': 'block', '5,1': 'veil', '6,1': 'solid' } }] });
   equal([p.format, p.scenes[0].blockade],
-[FORMAT, { '1,1': 'veil', '2,1': 'veil', '3,1': 'solid', '4,1': 'solid', '5,1': 'veil', '6,1': 'solid' }]);
+[FORMAT, { '1,1': 'veil', '2,1': 'solid', '3,1': 'solid', '4,1': 'solid', '5,1': 'veil', '6,1': 'solid' }]);
   const old = readProject({ format: 4, scenes: [{ id: 's', buildings: { '1,1': 'door' },
     blockade: { '1,1': 'opaque', '2,1': 'block' } }] });
   equal(old.scenes[0].blockade, { '2,1': 'solid' });   // opaque free, block solid
@@ -457,7 +457,7 @@ test('buildings: placing a piece sets its cell\'s blockade as the piece says; ta
   equal(place(s, 3, 1, 'roof-red'), true);
   // A lone wall is its column's top row, so veil; a door none; a lone roof veil.
   equal([s.blockade['1,1'], s.blockade['2,1'], s.blockade['3,1']], ['veil', undefined, 'veil']);
-  equal([PIECES.tree.blockade, PIECES.pine.blockade, PIECES.door.blockade], ['veil', 'veil', undefined]);
+  equal([PIECES.tree.blockade, PIECES.pine.blockade, PIECES.tree.canopy, PIECES.pine.canopy, PIECES.door.blockade], ['solid', 'solid', true, true, undefined]);
   for (const piece of Object.values(PIECES)) equal(piece.blockade === undefined || piece.blockade in BLOCKADES, true);
   equal(place(s, 1, 1, 'nothing'), false);
   equal(unplace(s, 1, 1), true);
@@ -688,13 +688,13 @@ test('art: the hero is one cell, faces where it goes and steps while walking; bo
   for (let n = 1; n <= 32; n++) equal([n, sheets.sheets.hero.pieces[n].w, sheets.sheets.hero.pieces[n].h], [n, 16, 16]);
 });
 
-test('veil: migration: opaque dies free, roofs and trees become veil, hand-painted stays', () => {
+test('veil: migration: opaque dies free, roof top veil, tree solid below canopy, hand-painted stays', () => {
   const old = { format: 4, scenes: [{ id: 's',
     buildings: { '1,1': 'door', '2,1': 'roof-red', '3,1': 'tree', '4,1': 'wall', '5,1': 'roof-blue' },
     blockade: { '1,1': 'opaque', '2,1': 'block', '3,1': 'block', '4,1': 'solid', '5,1': 'solid', '6,1': 'opaque' } }] };
   const p = readProject(old);
   equal(p.format, FORMAT);
-  equal(p.scenes[0].blockade, { '2,1': 'veil', '3,1': 'veil', '4,1': 'veil', '5,1': 'veil' });   // lone house pieces are top rows
+  equal(p.scenes[0].blockade, { '2,1': 'veil', '3,1': 'solid', '4,1': 'veil', '5,1': 'veil' });   // lone house pieces top rows; tree solid
 });
 test('veil: dither rings: 8% at the hero, whole by halfway through the next cell', () => {
   equal(VEIL_CENTER, 0.08);
@@ -722,23 +722,32 @@ test('house: only the topmost row is veil, building either way; removing the top
   s = scene();
   place(s, 0, 0, 'roof-blue'); place(s, 0, 1, 'roof-blue'); place(s, 0, 2, 'wall'); place(s, 0, 3, 'door');
   equal(col(s), ['veil', 'solid', 'solid', null]);   // a door never carries a blockade
-  // A tree above a house is not a house piece: the house top stays veil, tree veil.
+  // A tree above a house is not a house piece: house top veil, tree cell solid.
   place(s, 1, 1, 'wall'); place(s, 1, 0, 'tree');
-  equal([s.blockade['1,0'], s.blockade['1,1']], ['veil', 'veil']);
+  equal([s.blockade['1,0'], s.blockade['1,1']], ['solid', 'veil']);
   // Hand-painted on a house piece: the next house edit in the column overwrites it.
   block(s, 0, 1, 'veil'); place(s, 0, 0, 'roof-red');
   equal(col(s), ['veil', 'solid', 'solid', null]);
-  // Migration: format 6 lower roof rows veil -> solid, trees unchanged.
+  // Migration: format 6 lower roof rows and trees veil -> solid (canopy veil in render).
   const old = readProject({ format: 6, scenes: [{ id: 's',
     buildings: { '0,0': 'roof-red', '0,1': 'roof-red', '0,2': 'wall', '0,3': 'door', '1,0': 'tree', '1,1': 'pine' },
     blockade: { '0,0': 'veil', '0,1': 'veil', '0,2': 'solid', '1,0': 'veil', '1,1': 'veil' } }] });
   equal([old.format, old.scenes[0].blockade],
-    [FORMAT, { '0,0': 'veil', '0,1': 'solid', '0,2': 'solid', '1,0': 'veil', '1,1': 'veil' }]);
-  // Adventure counts after the rule: inicio 64 veil, 129 solid.
+    [FORMAT, { '0,0': 'veil', '0,1': 'solid', '0,2': 'solid', '1,0': 'solid', '1,1': 'solid' }]);
+  // Adventure counts: inicio 14 veil (house tops), 179 solid (trees/pines solid).
   const adv = readProject(adventure).scenes[0];
   const counts = {};
   for (const kind of Object.values(adv.blockade)) counts[kind] = (counts[kind] || 0) + 1;
-  equal(counts, { veil: 64, solid: 129 });
+  equal(counts, { solid: 179, veil: 14 });
+});
+test('load: a saved copy recomputes house tops and tree cells, whatever its format', () => {
+  // Whole roof veil + walkable tree, as a pre-rule local copy could hold (format 8 too).
+  const p = readProject({ format: FORMAT, scenes: [{ id: 's',
+    buildings: { '0,0': 'roof-red', '0,1': 'roof-red', '0,2': 'wall', '1,0': 'tree', '2,0': 'pine' },
+    blockade: { '0,0': 'veil', '0,1': 'veil', '0,2': 'veil', '1,0': 'veil', '2,0': 'veil' } }] });
+  equal(p.scenes[0].blockade, { '0,0': 'veil', '0,1': 'solid', '0,2': 'solid', '1,0': 'solid', '2,0': 'solid' });
+  const world = createWorld(p);
+  equal([canEnter(world, p.scenes[0], 1, 0), canEnter(world, p.scenes[0], 2, 0)], [false, false], 'no walking onto a tree');
 });
 test('structures: joined pieces and veil pieces stand on their front, others on their row', () => {
   equal([isStructure('wall'), isStructure('roof-red'), isStructure('tree'), isStructure('fence'), isStructure('rock'), isStructure('nothing')],

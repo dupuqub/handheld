@@ -115,7 +115,7 @@ the console's menu, Dev Mode and a hidden page stop the steps; the picture stays
   walking and to seeing through. Only two kinds exist:
   - `"solid"`: nobody walks, never see-through (walls, windows, fence, water, rock);
   - `"veil"`: the hero walks through/under it, and it dithers away around him
-    (a roof, a tree, a pine) — the sprite knows somebody is beneath it.
+    (a house's top row) — the sprite knows somebody is beneath it.
     Not a smooth fade: checkerboard rings centred on the hero, about 8% of the pixels
     left where he stands, thickening outward until whole again halfway through the
     neighbouring cells (`engine/veil.js`; the radius is small on purpose).
@@ -126,19 +126,24 @@ the console's menu, Dev Mode and a hidden page stop the steps; the picture stays
   building bottom-up or top-down, placing above demotes the old top to solid, and
   removing the top promotes the new top to veil. The auto rule governs house pieces:
   a blockade painted by hand on one is overwritten by the next house edit in its
-  column. Trees and pines are not house pieces; they stay veil whole.
+  column, and on load: reading any project recomputes house tops and tree cells, so a
+  saved local copy cannot keep a whole roof veil. A tree/pine is solid below, veil
+  above: its cell is `"solid"` (nobody walks onto the trunk) and its canopy is the
+  veil, in render only (`canopy` in pieces.js), dithering checkerboard around the
+  hero behind it; in front of it, it is whole.
   History, so nobody rebuilds it: there was once an `"opaque"` kind (walkable, never
   see-through, for doors). It proved useless — a door cell needs no blockade at all,
   the hero steps on it and leaves — so on 2026-12-24 opaque died and veil took the
   fading job. A `"block"` kind identical to solid died the same day. Format 6
   (project.js `upgrade()`): old files read opaque cells free, roofs/trees that were
   `"block"` as `"veil"`, every other `"block"` as `"solid"`. Format 7: house columns
-  recompute to the top-row rule above (lower roof rows become solid; trees unchanged).
+  recompute to the top-row rule above (lower roof rows become solid). Format 8:
+  tree/pine cells become solid, canopy veil in render.
   Others may come (swim only, a ledge you only jump down...); the table will grow.
   An unknown kind blocks and never fades.
 - `buildings` (format 3): "x,y" → a piece of the kit (`pieces.js`). Format 2 had a list
   that nothing could fill; it reads as empty. Placing a piece sets the cell's blockade as
-  the piece says (trees veil, fence solid, a door none), and the blockade stays
+  the piece says (tree solid, fence solid, a door none), and the blockade stays
   editable by hand — except house pieces, governed by the top-row rule above.
   Taking a non-house piece off frees the cell only if its blockade is still the
   piece's own kind: one changed by hand stays.
@@ -149,9 +154,10 @@ the console's menu, Dev Mode and a hidden page stop the steps; the picture stays
   without a drawing (the edge of a map) works too. Format 3 reads as it is.
   A piece may be taller than its cell (a tree): its bottom sits on the cell's bottom.
   Things are drawn by the row they stand on, a structure by its front (`standingRow`):
-  structures are general, not only houses — joined pieces and veil pieces in a column
-  draw as one, over the hero behind or beneath them, and their veil pieces dither
-  away around him. The hero walks onto veil cells: under the canopy, behind the roof.
+  structures are general, not only houses — joined pieces, veil pieces and canopy
+  pieces (tree, pine) in a column draw as one, over the hero behind or beneath them,
+  and veil/canopy dither away around him. The hero walks onto veil cells, behind the
+  roof's top row; never onto a tree.
 - The layers are listed in **building order**, the tabs of the editor: background
   (layers of colour, image or tiles, with parallax), terrain (tiles, autotile recipes,
   variants), buildings (the kit's pieces), actors (any thing; standing still or walking is

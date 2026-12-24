@@ -48,7 +48,7 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
 - **Tipos de bloqueio** (24/12, modelo final do usuário): só dois. **Sólido** (não
   passa, nunca fica transparente: paredes, janelas, cerca, água, pedra) e **Véu**
   (**passa**: o herói anda por baixo e o sprite some em xadrez ao redor dele:
-  telhado, árvore, pinheiro). O véu não é
+  fileira do topo da casa; copa de árvore/pinheiro, com a célula sólida). O véu não é
   fade suave: anéis de dither centrados no herói, ~8% dos pixels onde ele está,
   engrossando até ficar inteiro já na metade das células vizinhas (`engine/veil.js`,
   raio 16 px). Houve um terceiro tipo, Opaco (passa, nunca fica transparente: porta),
@@ -62,11 +62,16 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
   (`houseBlockades`): colocar acima rebaixa o antigo topo a sólido, tirar o topo
   promove o novo topo a véu. A regra automática manda nas peças de casa (bloqueio
   pintado à mão numa delas é sobrescrito na próxima edição de casa na coluna).
-  Árvore/pinheiro não são peças de casa: continuam véu inteiros. Formato 7 migra as
-  colunas (fileiras baixas de telhado viram sólidas); Adventure revisão 4: 64 véu,
-  129 sólido no início. Estruturas são gerais (não
-  só casas): peças que se juntam e peças véu numa coluna desenham como uma coisa só,
-  pela frente (`standingRow`). A cidade está na revisão 4 por isso.
+  Árvore/pinheiro: **sólido embaixo, véu em cima** (24/12, depois) — a célula é
+  sólida (ninguém anda no tronco) e a copa é o véu, só no render (`canopy` em
+  pieces.js), sumindo em xadrez com o herói atrás; na frente, inteira. Formato 7
+  migra as colunas (fileiras baixas de telhado viram sólidas), formato 8 as árvores;
+  ler qualquer projeto recalcula topos de casa e células de árvore, então cópia
+  local salva não guarda telhado inteiro véu. Adventure revisão 5: 14 véu, 179
+  sólido no início. `sw.js`: cache `poketo-shell-v2` (v1 nunca subiu; `veil.js`
+  faltava na lista) e activate apaga caches velhos. Estruturas são gerais (não
+  só casas): peças que se juntam, véu e copa numa coluna desenham como uma coisa só,
+  pela frente (`standingRow`). A cidade está na revisão 5 por isso.
 - **Arte nova no 2D** (21/12): a entrega da Astra (branch `entrega/adventure-vila-01`) entrou
   na engine 2D de hoje: só as folhas de cor e o `sheets.json`, em `engine/art/`, lidos por
   `engine/art.js`. O editor e o mapa não mudam (os nomes continuam: grama, parede, árvore).
