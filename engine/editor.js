@@ -70,13 +70,13 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
       scene: 'Cena', part: 'Parte', ground: 'Chão', piece: 'Peça',
       background: 'Fundo', terrain: 'Terreno', blockade: 'Bloqueio', buildings: 'Construções', actors: 'Atores', logic: 'Lógica',
       paint: 'Pintar', erase: 'Apagar', fill: 'Balde', hand: 'Mão', door: 'Porta', leadsTo: 'Leva para', nowhere: 'Não leva a lugar nenhum', arrival: 'Chegada', cancel: 'Cancelar', undo: 'Desfazer', hero: 'Herói', boy: 'Menino', girl: 'Menina', project: 'Projeto', export: 'Exportar projeto', import: 'Importar projeto', previous: 'Voltar ao projeto anterior', importFailed: 'Esse arquivo não é um projeto que esta versão lê.', open: 'Abrir', choose: 'Escolher', close: 'Fechar',
-      blocked: 'Bloqueado', solid: 'Sólido', opaque: 'Opaco', block: 'Bloquear', free: 'Liberar', zoom: 'Zoom',
+      blocked: 'Bloqueado', solid: 'Sólido', veil: 'Véu', block: 'Bloquear', free: 'Liberar', zoom: 'Zoom',
     },
     en: {
       scene: 'Scene', part: 'Part', ground: 'Ground', piece: 'Piece',
       background: 'Background', terrain: 'Terrain', blockade: 'Blockade', buildings: 'Buildings', actors: 'Actors', logic: 'Logic',
       paint: 'Paint', erase: 'Erase', fill: 'Bucket', hand: 'Hand', door: 'Door', leadsTo: 'Leads to', nowhere: 'Leads nowhere', arrival: 'Arrival', cancel: 'Cancel', undo: 'Undo', hero: 'Hero', boy: 'Boy', girl: 'Girl', project: 'Project', export: 'Export project', import: 'Import project', previous: 'Back to the previous project', importFailed: 'That file is not a project this version reads.', open: 'Open', choose: 'Choose', close: 'Close',
-      blocked: 'Blocked', solid: 'Solid', opaque: 'Opaque', block: 'Block', free: 'Free', zoom: 'Zoom',
+      blocked: 'Blocked', solid: 'Solid', veil: 'Veil', block: 'Block', free: 'Free', zoom: 'Zoom',
     },
   });
   let open = false;
@@ -137,8 +137,8 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   const sceneMenu = createDropdown({ className: 'scene', label: () => t('scene'), onToggle: () => hints(), onPick: (id) => { if (id !== sceneId) goToScene(id); } });
   const partMenu = createDropdown({ className: 'part', label: () => t('part'), onToggle: () => hints(), onPick: (name) => { part = name; texts(); } });
   const groundMenu = createDropdown({ className: 'ground', label: () => t('ground'), onToggle: () => hints(), onPick: (name) => { tile = name; if (tool === 'eraser') tool = 'brush'; texts(); render(); } });
-  // Blockade: its kinds (blocked; solid, never see-through; opaque, walkable but never
-  // see-through), each with the mark the grid shows.
+  // Blockade: its kinds (blocked; solid, never see-through), each with the mark the
+  // grid shows. ("opaque" died 2026-12-24; veil is the fading kind: see project.js.)
   const blockMenu = createDropdown({ className: 'ground', label: () => t('blockade'), onToggle: () => hints(), onPick: (kind) => { blockKind = kind; if (tool === 'eraser') tool = 'brush'; texts(); render(); } });
   // Buildings: the kit's pieces (pieces.js), each with its picture.
   const pieceMenu = createDropdown({ className: 'ground', label: () => t('piece'), onToggle: () => hints(), onPick: (name) => { piece = name; if (tool === 'eraser') tool = 'brush'; texts(); render(); } });

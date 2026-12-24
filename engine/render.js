@@ -4,9 +4,10 @@
 // then everything that stands (buildings, actors, the player) sorted by its row, so
 // the one lower on the screen is in front: you walk behind a tree, in front of a wall.
 
-import { TILE, findScene, bounds } from './project.js';
+import { TILE, findScene, bounds, fades } from './project.js';
 import { playerPixel, WALK_STEPS } from './sim.js';
-import { pieceAt, AS_BUILT } from './cells.js';
+import { pieceAt, blockadeAt, AS_BUILT } from './cells.js';
+import { VEIL_RADIUS, veilKeeps } from './veil.js';
 import { picture as sheetPicture, groundOps, pieceOps, heroOps, hasBox } from './art.js';
 import { TILES, PALETTE, variantOf, edgeArt, cellHash } from './tiles.js';
 import { PIECES, PIECE_PALETTE, pieceLook, standingRow } from './pieces.js';
@@ -163,7 +164,18 @@ export function draw(context, world, project, options = {}) {
     // Each one a little out of step (from its cell), so trees don't all sway together.
     const own = time + (cellHash(scene.id, thing.x, thing.y) % 16) / 16;
     const image = sheetPicture(pieceOps(thing.name, look.around, look.variant), own) ?? picture('piece|' + look.key, look.art, PIECE_PALETTE);
-    context.drawImage(image, sx + (TILE - image.width) / 2, sy + TILE - image.height);
+    const ix = sx + (TILE - image.width) / 2;
+    const iy = sy + TILE - image.height;
+    // A veil piece (roof, tree) covering the hero dithers away around him: checkerboard
+    // rings, ~20% left at his centre, whole again VEIL_RADIUS pixels out (veil.js).
+    // Only when he is behind its front (it draws over him) and within the circle.
+    const hero = { x: Math.round(me.x) - camera.x + TILE / 2, y: Math.round(me.y) - camera.y + TILE / 2 };
+    const behind = playerHere && Math.round(me.y) + TILE < thing.ground;
+    if (behind && fades(blockadeAt(game, scene, thing.x, thing.y))
+      && hero.x > ix - VEIL_RADIUS && hero.x < ix + image.width + VEIL_RADIUS
+      && hero.y > iy - VEIL_RADIUS && hero.y < iy + image.height + VEIL_RADIUS) {
+      context.drawImage(veiled(image, ix, iy, hero), ix, iy);
+    } else context.drawImage(image, ix, iy);
   }
 
   // Dev Mode, blockade: everything dimmed, and each cell's mark (drawMark).
@@ -240,22 +252,45 @@ function drawPlayer(context, player, me, camera, time) {
   }
 }
 
+// The piece's picture with the veil dither cut into it: pixels the checkerboard does
+// not keep (veil.js) go transparent. (ix, iy) is where it will be drawn, hero the
+// circle's centre, both on the screen, so the rings stay centred on him as he moves.
+let veilCanvas = null;
+function veiled(image, ix, iy, hero) {
+  veilCanvas ??= document.createElement('canvas');
+  veilCanvas.width = image.width;
+  veilCanvas.height = image.height;
+  const c = veilCanvas.getContext('2d');
+  c.clearRect(0, 0, image.width, image.height);
+  c.drawImage(image, 0, 0);
+  const data = c.getImageData(0, 0, image.width, image.height);
+  for (let y = 0; y < image.height; y++) for (let x = 0; x < image.width; x++) {
+    const distance = Math.hypot(ix + x + 0.5 - hero.x, iy + y + 0.5 - hero.y);
+    if (distance < VEIL_RADIUS && !veilKeeps(ix + x, iy + y, distance)) data.data[(y * image.width + x) * 4 + 3] = 0;
+  }
+  c.putImageData(data, 0, 0);
+  return veilCanvas;
+}
+
 // A blockade's mark on a cell of TILE pixels at (sx, sy), with lines `line` pixels wide
 // (the editor's list draws it bigger). The same in the grid and in the list:
-// - block: a red cross in a red frame (no walking);
-// - solid: the same, filled (no walking, and it never turns see-through);
-// - opaque: an amber frame with a dot (walking, but it never turns see-through).
+// - block: a red cross in a red frame (no walking, never see-through);
+// - solid: the same, filled (no walking, never see-through);
+// - veil: an amber checkerboard (no walking; dithers away around the hero it covers).
 export function drawMark(context, kind, sx, sy, line) {
-  const red = '#ff6b5e', amber = '#ffc857';
-  context.lineWidth = line;
-  const inset = 1 + line / 2;
-  if (kind === 'opaque') {
-    context.strokeStyle = amber;
-    context.strokeRect(sx + inset, sy + inset, TILE - inset * 2, TILE - inset * 2);
-    context.fillStyle = amber;
-    context.fillRect(sx + 6, sy + 6, 4, 4);
+  if (kind === 'veil') {
+    context.fillStyle = '#ffc04d';
+    for (let y = 0; y < TILE / 2; y++) for (let x = 0; x < TILE / 2; x++) {
+      if ((x + y) % 2 === 0) context.fillRect(sx + x * 2, sy + y * 2, 2, 2);
+    }
+    context.strokeStyle = '#ffc04d';
+    context.lineWidth = line;
+    context.strokeRect(sx + 1 + line / 2, sy + 1 + line / 2, TILE - 2 - line, TILE - 2 - line);
     return;
   }
+  const red = '#ff6b5e';
+  context.lineWidth = line;
+  const inset = 1 + line / 2;
   if (kind === 'solid') {
     context.fillStyle = red + '66';
     context.fillRect(sx + 1, sy + 1, TILE - 2, TILE - 2);

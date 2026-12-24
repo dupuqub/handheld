@@ -26,7 +26,7 @@ export function canEnter(world, scene, x, y) {
 // A piece takes its blockade with it and the next one brings its own, as in Dev Mode
 // (edit.js place, unplace): the hero walks where a rock was, and a stump blocks as its tree
 // did. A blockade changed by hand stays.
-function blockadeAt(world, scene, x, y) {
+export function blockadeAt(world, scene, x, y) {
   const key = x + ',' + y;
   const built = scene.blockade[key] ?? null;
   const change = world.cells[scene.id]?.[key];

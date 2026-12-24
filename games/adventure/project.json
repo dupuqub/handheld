@@ -1,13 +1,13 @@
 {
-  "format": 3,
-  "revision": 2,
+  "format": 5,
   "title": "Adventure",
+  "revision": 2,
   "orientation": "any",
-  "start": {"scene": "inicio", "x": 14, "y": 12},
   "scenes": [
     {
       "id": "inicio",
-      "name": "In\u00edcio",
+      "name": "Início",
+      "background": [],
       "terrain": {
         "0,0": "grass", "1,0": "grass", "2,0": "grass", "3,0": "grass", "4,0": "grass", "5,0": "grass", "6,0": "grass", "7,0": "grass", "8,0": "grass", "9,0": "grass", "10,0": "grass", "11,0": "grass", "12,0": "grass", "13,0": "grass", "14,0": "grass", "15,0": "grass", "16,0": "grass", "17,0": "grass", "18,0": "grass", "19,0": "grass", "20,0": "grass", "21,0": "grass", "22,0": "grass", "23,0": "grass", "24,0": "grass", "25,0": "grass", "26,0": "grass", "27,0": "grass", "28,0": "grass", "29,0": "grass",
         "0,1": "grass", "1,1": "grass", "2,1": "grass", "3,1": "grass", "4,1": "grass", "5,1": "grass", "6,1": "grass", "7,1": "grass", "8,1": "grass", "9,1": "grass", "10,1": "grass", "11,1": "grass", "12,1": "grass", "13,1": "grass", "14,1": "grass", "15,1": "grass", "16,1": "grass", "17,1": "grass", "18,1": "grass", "19,1": "grass", "20,1": "grass", "21,1": "grass", "22,1": "grass", "23,1": "grass", "24,1": "grass", "25,1": "grass", "26,1": "grass", "27,1": "grass", "28,1": "grass", "29,1": "grass",
@@ -35,24 +35,24 @@
         "0,23": "grass", "1,23": "grass", "2,23": "grass", "3,23": "grass", "4,23": "grass", "5,23": "grass", "6,23": "grass", "7,23": "grass", "8,23": "grass", "9,23": "grass", "10,23": "grass", "11,23": "grass", "12,23": "grass", "13,23": "grass", "14,23": "dirt", "15,23": "dirt", "16,23": "grass", "17,23": "grass", "18,23": "grass", "19,23": "grass", "20,23": "grass", "21,23": "grass", "22,23": "grass", "23,23": "grass", "24,23": "grass", "25,23": "grass", "26,23": "grass", "27,23": "grass", "28,23": "grass", "29,23": "grass"
       },
       "blockade": {
-        "0,0": "block", "1,0": "block", "2,0": "block", "3,0": "block", "4,0": "block", "5,0": "block", "6,0": "block", "7,0": "block", "8,0": "block", "9,0": "block", "10,0": "block", "11,0": "block", "12,0": "block", "13,0": "block", "16,0": "block", "17,0": "block", "18,0": "block", "19,0": "block", "20,0": "block", "21,0": "block", "22,0": "block", "23,0": "block", "24,0": "block", "25,0": "block", "26,0": "block", "27,0": "block", "28,0": "block", "29,0": "block",
-        "1,1": "block", "9,1": "block", "12,1": "block", "17,1": "block", "27,1": "block",
-        "13,3": "block", "16,3": "block", "20,3": "block", "21,3": "block", "22,3": "block", "23,3": "block", "24,3": "block",
-        "1,4": "block", "3,4": "block", "4,4": "block", "5,4": "block", "6,4": "block", "7,4": "block", "10,4": "block", "19,4": "block", "20,4": "block", "21,4": "block", "22,4": "block", "23,4": "block", "24,4": "block", "27,4": "block",
-        "3,5": "block", "4,5": "block", "5,5": "block", "6,5": "block", "7,5": "block", "8,5": "block", "20,5": "block", "21,5": "block", "22,5": "block", "23,5": "block", "24,5": "block",
-        "3,6": "block", "4,6": "block", "5,6": "block", "6,6": "block", "7,6": "block", "20,6": "solid", "21,6": "solid", "22,6": "solid", "23,6": "solid", "24,6": "solid",
-        "1,7": "block", "3,7": "solid", "4,7": "solid", "5,7": "solid", "6,7": "solid", "7,7": "solid", "19,7": "block", "20,7": "solid", "21,7": "solid", "22,7": "opaque", "23,7": "solid", "24,7": "solid", "28,7": "block",
-        "3,8": "solid", "4,8": "solid", "5,8": "opaque", "6,8": "solid", "7,8": "solid", "8,8": "block", "9,8": "block",
+        "0,0": "veil", "1,0": "veil", "2,0": "veil", "3,0": "veil", "4,0": "veil", "5,0": "veil", "6,0": "veil", "7,0": "veil", "8,0": "veil", "9,0": "veil", "10,0": "veil", "11,0": "veil", "12,0": "veil", "13,0": "veil", "16,0": "veil", "17,0": "veil", "18,0": "veil", "19,0": "veil", "20,0": "veil", "21,0": "veil", "22,0": "veil", "23,0": "veil", "24,0": "veil", "25,0": "veil", "26,0": "veil", "27,0": "veil", "28,0": "veil", "29,0": "veil",
+        "1,1": "veil", "9,1": "veil", "12,1": "veil", "17,1": "veil", "27,1": "veil",
+        "13,3": "veil", "16,3": "veil", "20,3": "veil", "21,3": "veil", "22,3": "veil", "23,3": "veil", "24,3": "veil",
+        "1,4": "veil", "3,4": "veil", "4,4": "veil", "5,4": "veil", "6,4": "veil", "7,4": "veil", "10,4": "veil", "19,4": "block", "20,4": "veil", "21,4": "veil", "22,4": "veil", "23,4": "veil", "24,4": "veil", "27,4": "veil",
+        "3,5": "veil", "4,5": "veil", "5,5": "veil", "6,5": "veil", "7,5": "veil", "8,5": "block", "20,5": "veil", "21,5": "veil", "22,5": "veil", "23,5": "veil", "24,5": "veil",
+        "3,6": "veil", "4,6": "veil", "5,6": "veil", "6,6": "veil", "7,6": "veil", "20,6": "solid", "21,6": "solid", "22,6": "solid", "23,6": "solid", "24,6": "solid",
+        "1,7": "veil", "3,7": "solid", "4,7": "solid", "5,7": "solid", "6,7": "solid", "7,7": "solid", "19,7": "block", "20,7": "solid", "21,7": "solid", "23,7": "solid", "24,7": "solid", "28,7": "veil",
+        "3,8": "solid", "4,8": "solid", "6,8": "solid", "7,8": "solid", "8,8": "block", "9,8": "block",
         "11,9": "block", "18,9": "block", "25,9": "block",
-        "1,14": "block", "10,14": "block", "19,14": "block", "20,14": "block", "21,14": "block", "22,14": "block", "23,14": "block", "24,14": "block", "25,14": "block", "26,14": "block",
-        "9,15": "block", "11,15": "block", "18,15": "block", "20,15": "block", "21,15": "block", "22,15": "block", "23,15": "block", "24,15": "block", "26,15": "block", "27,15": "block",
-        "3,16": "block", "4,16": "block", "5,16": "block", "6,16": "block", "12,16": "block", "17,16": "block", "20,16": "block", "21,16": "block", "22,16": "block", "23,16": "block", "24,16": "block", "26,16": "block",
+        "1,14": "veil", "10,14": "block", "19,14": "block", "20,14": "block", "21,14": "veil", "22,14": "veil", "23,14": "veil", "24,14": "veil", "25,14": "block", "26,14": "block",
+        "9,15": "veil", "11,15": "block", "18,15": "block", "20,15": "block", "21,15": "veil", "22,15": "veil", "23,15": "veil", "24,15": "veil", "26,15": "block", "27,15": "veil",
+        "3,16": "block", "4,16": "block", "5,16": "block", "6,16": "block", "12,16": "block", "17,16": "block", "20,16": "block", "21,16": "veil", "22,16": "veil", "23,16": "veil", "24,16": "veil", "26,16": "block",
         "0,17": "block", "2,17": "block", "3,17": "block", "4,17": "block", "5,17": "block", "6,17": "block", "7,17": "block", "9,17": "block", "20,17": "block", "21,17": "solid", "22,17": "solid", "23,17": "solid", "24,17": "solid", "26,17": "block",
-        "1,18": "block", "2,18": "block", "3,18": "block", "4,18": "block", "5,18": "block", "6,18": "block", "7,18": "block", "8,18": "block", "18,18": "block", "20,18": "block", "21,18": "solid", "22,18": "solid", "23,18": "opaque", "24,18": "solid", "26,18": "block", "28,18": "block",
-        "1,19": "block", "2,19": "block", "3,19": "block", "4,19": "block", "5,19": "block", "6,19": "block", "7,19": "block", "8,19": "block", "10,19": "block", "20,19": "block", "21,19": "block", "25,19": "block", "26,19": "block",
+        "1,18": "block", "2,18": "block", "3,18": "block", "4,18": "block", "5,18": "block", "6,18": "block", "7,18": "block", "8,18": "block", "18,18": "veil", "20,18": "block", "21,18": "solid", "22,18": "solid", "24,18": "solid", "26,18": "block", "28,18": "veil",
+        "1,19": "block", "2,19": "block", "3,19": "block", "4,19": "block", "5,19": "block", "6,19": "block", "7,19": "block", "8,19": "block", "10,19": "veil", "20,19": "block", "21,19": "block", "25,19": "block", "26,19": "block",
         "2,20": "block", "3,20": "block", "4,20": "block", "5,20": "block", "6,20": "block", "7,20": "block", "9,20": "block", "20,20": "block", "21,20": "block", "22,20": "block", "24,20": "block", "25,20": "block", "26,20": "block",
         "2,21": "block", "3,21": "block", "4,21": "block", "5,21": "block", "6,21": "block",
-        "0,22": "block", "7,22": "block", "11,22": "block", "25,22": "block", "28,22": "block"
+        "0,22": "veil", "7,22": "block", "11,22": "veil", "25,22": "veil", "28,22": "veil"
       },
       "buildings": {
         "0,0": "tree", "1,0": "pine", "2,0": "pine", "3,0": "tree", "4,0": "pine", "5,0": "pine", "6,0": "tree", "7,0": "pine", "8,0": "pine", "9,0": "tree", "10,0": "pine", "11,0": "pine", "12,0": "tree", "13,0": "pine", "16,0": "pine", "17,0": "pine", "18,0": "tree", "19,0": "pine", "20,0": "pine", "21,0": "tree", "22,0": "pine", "23,0": "pine", "24,0": "tree", "25,0": "pine", "26,0": "pine", "27,0": "tree", "28,0": "pine", "29,0": "pine",
@@ -73,11 +73,14 @@
         "9,20": "bush", "20,20": "fence", "21,20": "fence", "22,20": "fence", "24,20": "fence", "25,20": "fence", "26,20": "fence",
         "2,21": "bush",
         "0,22": "tree", "7,22": "bush", "11,22": "tree", "25,22": "tree", "28,22": "tree"
-      }
+      },
+      "actors": [],
+      "logic": []
     },
     {
       "id": "cena-2",
       "name": "Cena 2",
+      "background": [],
       "terrain": {
         "0,0": "grass", "1,0": "grass", "2,0": "grass", "3,0": "grass", "4,0": "grass", "5,0": "grass", "6,0": "grass", "7,0": "grass", "8,0": "grass", "9,0": "grass", "10,0": "grass", "11,0": "grass", "12,0": "grass", "13,0": "grass", "14,0": "grass", "15,0": "grass",
         "0,1": "grass", "1,1": "grass", "2,1": "grass", "3,1": "grass", "4,1": "grass", "5,1": "grass", "6,1": "grass", "7,1": "grass", "8,1": "grass", "9,1": "grass", "10,1": "grass", "11,1": "grass", "12,1": "grass", "13,1": "grass", "14,1": "grass", "15,1": "grass",
@@ -95,11 +98,16 @@
         "0,13": "grass", "1,13": "grass", "2,13": "grass", "3,13": "grass", "4,13": "grass", "5,13": "grass", "6,13": "grass", "7,13": "grass", "8,13": "grass", "9,13": "grass", "10,13": "grass", "11,13": "grass", "12,13": "grass", "13,13": "grass", "14,13": "grass", "15,13": "grass",
         "0,14": "grass", "1,14": "grass", "2,14": "grass", "3,14": "grass", "4,14": "grass", "5,14": "grass", "6,14": "grass", "7,14": "grass", "8,14": "grass", "9,14": "grass", "10,14": "grass", "11,14": "grass", "12,14": "grass", "13,14": "grass", "14,14": "grass", "15,14": "grass",
         "0,15": "grass", "1,15": "grass", "2,15": "grass", "3,15": "grass", "4,15": "grass", "5,15": "grass", "6,15": "grass", "7,15": "grass", "8,15": "grass", "9,15": "grass", "10,15": "grass", "11,15": "grass", "12,15": "grass", "13,15": "grass", "14,15": "grass", "15,15": "grass"
-      }
+      },
+      "blockade": {},
+      "buildings": {},
+      "actors": [],
+      "logic": []
     },
     {
       "id": "cena-3",
       "name": "Cena 3",
+      "background": [],
       "terrain": {
         "0,0": "grass", "1,0": "grass", "2,0": "grass", "3,0": "grass", "4,0": "grass", "5,0": "grass", "6,0": "grass", "7,0": "grass", "8,0": "grass", "9,0": "grass", "10,0": "grass", "11,0": "grass", "12,0": "grass", "13,0": "grass", "14,0": "grass", "15,0": "grass",
         "0,1": "grass", "1,1": "grass", "2,1": "grass", "3,1": "grass", "4,1": "grass", "5,1": "grass", "6,1": "grass", "7,1": "grass", "8,1": "grass", "9,1": "grass", "10,1": "grass", "11,1": "grass", "12,1": "grass", "13,1": "grass", "14,1": "grass", "15,1": "grass",
@@ -117,7 +125,12 @@
         "0,13": "grass", "1,13": "grass", "2,13": "grass", "3,13": "grass", "4,13": "grass", "5,13": "grass", "6,13": "grass", "7,13": "grass", "8,13": "grass", "9,13": "grass", "10,13": "grass", "11,13": "grass", "12,13": "grass", "13,13": "grass", "14,13": "grass", "15,13": "grass",
         "0,14": "grass", "1,14": "grass", "2,14": "grass", "3,14": "grass", "4,14": "grass", "5,14": "grass", "6,14": "grass", "7,14": "grass", "8,14": "grass", "9,14": "grass", "10,14": "grass", "11,14": "grass", "12,14": "grass", "13,14": "grass", "14,14": "grass", "15,14": "grass",
         "0,15": "grass", "1,15": "grass", "2,15": "grass", "3,15": "grass", "4,15": "grass", "5,15": "grass", "6,15": "grass", "7,15": "grass", "8,15": "grass", "9,15": "grass", "10,15": "grass", "11,15": "grass", "12,15": "grass", "13,15": "grass", "14,15": "grass", "15,15": "grass"
-      }
+      },
+      "blockade": {},
+      "buildings": {},
+      "actors": [],
+      "logic": []
     }
-  ]
+  ],
+  "start": {"scene":"inicio","x":14,"y":12,"look":"boy"}
 }

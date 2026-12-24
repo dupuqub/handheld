@@ -14,7 +14,7 @@
 // - Missing layers are empty, so a file only needs what it uses.
 // - Plain JSON with readable names: meant to be read and edited by hand too.
 
-export const FORMAT = 4;
+export const FORMAT = 5;
 export const TILE = 16;   // pixels per grid cell
 // Internal screen in pixels: 11.25 × 15 cells standing, 15 × 11.25 lying, scaled 2×.
 export const VIEW = { standing: { width: 180, height: 240 }, lying: { width: 240, height: 180 } };
@@ -52,24 +52,45 @@ function upgrade(data) {
     // reads as it is.
     data.format = 4;
   }
+  if (data.format === 4) {
+    // 4 → 5: "veil" arrives (2026-12-24) and "opaque" dies. Opaque was a walkable,
+    // never-see-through kind for doors; a door cell needs no blockade at all (the hero
+    // steps on it and leaves), so its cells read free. Roofs and trees, which were
+    // "block", become "veil": they cover the hero and dither away around him (veil.js).
+    // A blockade changed by hand (not the piece's old "block") stays as painted.
+    for (const scene of Array.isArray(data.scenes) ? data.scenes : []) {
+      const blockade = scene.blockade && typeof scene.blockade === 'object' ? scene.blockade : {};
+      const buildings = scene.buildings && typeof scene.buildings === 'object' ? scene.buildings : {};
+      for (const [key, kind] of Object.entries(blockade)) {
+        if (kind === 'opaque') delete blockade[key];
+        else if (kind === 'block' && ['roof-red', 'roof-blue', 'tree', 'pine'].includes(buildings[key])) blockade[key] = 'veil';
+      }
+    }
+    data.format = 5;
+  }
   return data;
 }
 
 // The kinds of blockade: what a cell does to walking and to seeing through. walk: the
-// hero may walk onto it. fade: in 2.5D it may turn see-through when it hides the hero.
-// More may come (swim only, a ledge you only jump down...).
+// hero may walk onto it. fade: it dithers away around the hero when it covers him
+// (veil.js: checkerboard rings, ~20% left at the centre, opaque again with distance).
+// More may come (swim only, a ledge you only jump down...); the table is expected to grow.
+// History (2026-12-24): there was once an "opaque" kind (walkable, never fades, for
+// doors). It proved useless — a door cell needs no blockade at all, the hero steps on
+// it and leaves — so opaque died and "veil" took the fading job, with the opposite
+// meaning. Old files read opaque cells free and roofs/trees as veil (upgrade()).
 export const BLOCKADES = {
-  block: { walk: false, fade: true },    // a roof, a tree, water
-  solid: { walk: false, fade: false },   // the walls of a house
-  opaque: { walk: true, fade: false },   // a door: you walk in, it never fades
+  block: { walk: false, fade: false },   // a fence, water, a rock: never see-through
+  solid: { walk: false, fade: false },   // the walls of a house: never see-through
+  veil: { walk: false, fade: true },     // a roof, a tree: covers the hero, dithers away
 };
 // May the hero walk onto a cell with this blockade (none, or a kind)? An unknown kind blocks.
 export function walkable(kind) {
   return !kind || BLOCKADES[kind]?.walk === true;
 }
-// May a cell with this blockade turn see-through? An unknown kind may.
+// Does a cell with this blockade dither away around the hero? Only veil does.
 export function fades(kind) {
-  return !kind || BLOCKADES[kind]?.fade !== false;
+  return BLOCKADES[kind]?.fade === true;
 }
 
 function scene(data, index) {

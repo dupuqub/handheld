@@ -11,7 +11,8 @@ import { makeSave, applySave, SAVE_FORMAT } from '../save.js';
 import { createStore } from '../store.js';
 import { TILES, PALETTE, variantOf } from '../tiles.js';
 import { paint, erase, line, fill, block, fillBlock, place, unplace, fillPieces, placeStart, chooseHero, createHistory, placeDoor, removeActor, leadTo } from '../edit.js';
-import { PIECES, PIECE_PALETTE, pieceLook, standingRow } from '../pieces.js';
+import { PIECES, PIECE_PALETTE, pieceLook, standingRow, isStructure } from '../pieces.js';
+import { VEIL_RADIUS, VEIL_CENTER, veilCoverage, veilKeeps } from '../veil.js';
 import { groundOps, pieceOps, heroOps, refsUsed, moving, pictureSize, ARRIVING, ABOVE } from '../art.js';
 
 let failed = 0;
@@ -381,22 +382,24 @@ test('blockade: a blocked cell stops the walk (the player only turns)', () => {
   step(world, p, readInput(hold('right')));
   equal(world.player.walking?.dx, 1);
 });
-test('blockade: the kinds: block and solid stop the walk, opaque lets it through', () => {
-  equal(Object.keys(BLOCKADES), ['block', 'solid', 'opaque']);
-  equal([walkable(undefined), walkable('block'), walkable('solid'), walkable('opaque'), walkable('lava')], [true, false, false, true, false]);
-  equal([fades(undefined), fades('block'), fades('solid'), fades('opaque')], [true, true, false, false]);
+test('blockade: the kinds: block, solid and veil stop the walk; no blockade lets it through', () => {
+  // "opaque" (walkable, never fades) existed for doors and died 2026-12-24: a door cell
+  // needs no blockade at all. "veil" (roof, tree) is the fading kind now.
+  equal(Object.keys(BLOCKADES), ['block', 'solid', 'veil']);
+  equal([walkable(undefined), walkable('block'), walkable('solid'), walkable('veil'), walkable('lava')], [true, false, false, false, false]);
+  equal([fades(undefined), fades('block'), fades('solid'), fades('veil'), fades('lava')], [false, false, false, true, false]);
   const p = readProject(adventure);
   const world = createWorld(p);
   const s = p.scenes.find(sc => sc.id === world.player.scene);
   block(s, world.player.x + 1, world.player.y, 'solid');
   step(world, p, readInput(hold('right')));
   equal(world.player.walking, null);
-  block(s, world.player.x + 1, world.player.y, 'opaque');
+  block(s, world.player.x + 1, world.player.y, null);   // a door cell: no blockade
   step(world, p, readInput(hold('right')));
   equal(world.player.walking?.dx, 1);
 });
 test('blockade: a cell blocked or erased during a walk keeps the player out', () => {
-  for (const change of ['block', 'solid', 'opaque', 'erase']) {
+  for (const change of ['block', 'solid', 'erase']) {
     const p = readProject(adventure);
     const world = createWorld(p);
     const s = p.scenes.find(sc => sc.id === world.player.scene);
@@ -405,7 +408,7 @@ test('blockade: a cell blocked or erased during a walk keeps the player out', ()
     if (change === 'erase') erase(s, x + 1, y);
     else block(s, x + 1, y, change);
     for (let i = 0; i < WALK_STEPS; i++) step(world, p, readInput({ x: 0, y: 0 }));
-    equal([change, world.player.x, world.player.y, world.player.walking], [change, change === 'opaque' ? x + 1 : x, y, null]);
+    equal([change, world.player.x, world.player.y, world.player.walking], [change, x, y, null]);
   }
 });
 test('blockade: the bucket blocks a whole lake and nothing around it', () => {
@@ -441,7 +444,8 @@ test('buildings: placing a piece sets its cell\'s blockade as the piece says; ta
   equal(place(s, 1, 1, 'wall'), true);
   equal(place(s, 2, 1, 'door'), true);
   equal(place(s, 3, 1, 'roof-red'), true);
-  equal([s.blockade['1,1'], s.blockade['2,1'], s.blockade['3,1']], ['solid', 'opaque', 'block']);
+  equal([s.blockade['1,1'], s.blockade['2,1'], s.blockade['3,1']], ['solid', undefined, 'veil']);
+  equal([PIECES.tree.blockade, PIECES.pine.blockade, PIECES.door.blockade], ['veil', 'veil', undefined]);
   for (const piece of Object.values(PIECES)) equal(piece.blockade === undefined || piece.blockade in BLOCKADES, true);
   equal(place(s, 1, 1, 'nothing'), false);
   equal(unplace(s, 1, 1), true);
@@ -566,7 +570,7 @@ test('pieces: a house stands on its front, so what walks behind its roof is draw
   const cells = { '0,0': 'roof-red', '0,1': 'roof-red', '0,2': 'wall', '0,3': 'door', '1,0': 'tree', '1,1': 'roof-red' };
   const at = (x, y) => cells[x + ',' + y];
   equal([0, 1, 2, 3].map((y) => standingRow(at, 0, y)), [3, 3, 3, 3]);
-  equal([standingRow(at, 1, 0), standingRow(at, 1, 1), standingRow(at, 5, 5)], [0, 1, 5]);   // a tree, a lone roof, nothing
+  equal([standingRow(at, 1, 0), standingRow(at, 1, 1), standingRow(at, 5, 5)], [1, 1, 5]);   // a tree over a roof: one structure; nothing: its row
 });
 test('pieces: every piece draws rows of one width, in colours it knows, and joins look at neighbours', () => {
   for (const name of Object.keys(PIECES)) {
@@ -666,6 +670,30 @@ test('art: the hero is one cell, faces where it goes and steps while walking; bo
   equal(look({ facing: 'up', x: 1, y: 0, walking: { progress: 5 } }), 'hero/7');
   equal(look({ facing: 'left', x: 0, y: 0, walking: null, look: 'girl' }), 'hero/25');
   for (let n = 1; n <= 32; n++) equal([n, sheets.sheets.hero.pieces[n].w, sheets.sheets.hero.pieces[n].h], [n, 16, 16]);
+});
+
+test('veil: migration: opaque dies free, roofs and trees become veil, hand-painted stays', () => {
+  const old = { format: 4, scenes: [{ id: 's',
+    buildings: { '1,1': 'door', '2,1': 'roof-red', '3,1': 'tree', '4,1': 'wall', '5,1': 'roof-blue' },
+    blockade: { '1,1': 'opaque', '2,1': 'block', '3,1': 'block', '4,1': 'solid', '5,1': 'solid', '6,1': 'opaque' } }] };
+  const p = readProject(old);
+  equal(p.format, FORMAT);
+  equal(p.scenes[0].blockade, { '2,1': 'veil', '3,1': 'veil', '4,1': 'solid', '5,1': 'solid' });
+});
+test('veil: dither rings: 20% at the hero, whole by halfway through the next cell', () => {
+  equal(VEIL_CENTER, 0.2);
+  equal(VEIL_RADIUS, 16);
+  equal([veilCoverage(0), veilCoverage(VEIL_RADIUS), veilCoverage(99)], [0.2, 1, 1]);
+  const kept = (d) => { let n = 0; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if (veilKeeps(x, y, d)) n++; return n; };
+  equal(kept(0) / 64 >= 0.15 && kept(0) / 64 <= 0.25, true);   // about a fifth stays
+  equal(kept(VEIL_RADIUS / 2) > kept(0), true);                  // rings thicken outward
+  equal(kept(VEIL_RADIUS), 64);                                  // fully opaque again
+});
+test('structures: joined pieces and veil pieces stand on their front, others on their row', () => {
+  equal([isStructure('wall'), isStructure('roof-red'), isStructure('tree'), isStructure('fence'), isStructure('rock'), isStructure('nothing')],
+    [true, true, true, true, false, false]);
+  const at = (x, y) => ({ '0,0': 'roof-red', '0,1': 'wall', '0,2': 'door', '1,0': 'tree', '2,0': 'rock' })[x + ',' + y];
+  equal([standingRow(at, 0, 0), standingRow(at, 0, 1), standingRow(at, 1, 0), standingRow(at, 2, 0)], [2, 2, 0, 0]);
 });
 
 console.log(failed ? `\n${failed} failed` : '\nall passed');

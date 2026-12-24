@@ -45,10 +45,17 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
   cantos redondos). A cena Início do Adventure virou uma cidadezinha (praça, 3 casas, lago,
   horta cercada, floresta no topo). `revision` no project.json: cópia editada de revisão
   antiga dá lugar ao arquivo novo e fica guardada à parte.
-- **Tipos de bloqueio** (21/12, pedido do usuário para o 2.5D): Bloqueado (não passa; pode
-  ficar transparente quando esconde o herói), Sólido (não passa, nunca fica transparente:
-  paredes e janelas) e Opaco (passa, nunca fica transparente: porta). A cidade está na
-  revisão 2 por isso.
+- **Tipos de bloqueio** (24/12, modelo final do usuário): Bloqueado e Sólido (não passa,
+  nunca fica transparente: cerca/água/pedra; paredes e janelas) e **Véu** (não passa;
+  cobre o herói e some em xadrez ao redor dele: telhado, árvore, pinheiro). O véu não é
+  fade suave: anéis de dither centrados no herói, ~20% dos pixels onde ele está,
+  engrossando até ficar inteiro já na metade das células vizinhas (`engine/veil.js`,
+  raio 16 px). Houve um terceiro tipo, Opaco (passa, nunca fica transparente: porta),
+  morto em 24/12: era inútil, a célula da porta não precisa de bloqueio nenhum (o herói
+  pisa e vai para outra cena). Formato 5: arquivos antigos leem "opaque" livre e
+  telhado/árvore que eram "block" como "veil"; bloqueio pintado à mão fica. Estruturas
+  são gerais (não só casas): peças que se juntam e peças véu numa coluna desenham como
+  uma coisa só, pela frente (`standingRow`). A cidade está na revisão 2 por isso.
 - **Arte nova no 2D** (21/12): a entrega da Astra (branch `entrega/adventure-vila-01`) entrou
   na engine 2D de hoje: só as folhas de cor e o `sheets.json`, em `engine/art/`, lidos por
   `engine/art.js`. O editor e o mapa não mudam (os nomes continuam: grama, parede, árvore).
@@ -104,7 +111,7 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
     Broto, Fagulha, Fungo, Pedrisco. 16 × 16, 4 direções × 4 quadros, 8 fps.
   - **Interiores** (`Interiores.zip`): 12 pisos, 12 paredes, moldura por máscara (lados que
     tocam o exterior: N 1, L 2, S 4, O 8) e 4 quinas; fora é preto. Portas de saída nos 4
-    lados (com seta, sem seta, fechada), com bloqueio opaque (andável): casa com a
+    lados (com seta, sem seta, fechada), sem bloqueio (o antigo bloqueio "opaque", andável, foi removido em 24/12: a célula da porta não precisa de bloqueio nenhum, o herói pisa e sai): casa com a
     porta-ator, que já leva o herói ao pisar (`Saida.png` mostra a saída pelo sul).
   - **Móveis** (`Moveis.zip`): 12 móveis em frente, lado e costas (direita = esquerda
     espelhada) e 12 complementos (mesa, cama, vaso, relógio, janela, tapete...).
@@ -143,7 +150,7 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
 - **2.5D em desenho** (protótipo local em `engine/lab/`, ainda não enviado nem na engine): o chão é um plano, o que fica
   de pé vira carta, luz por hora do dia, sombras, noite com postes, e ao passar por trás
   as coisas ficam transparentes em 3 anéis (30%, 50%, 80%) em volta do herói, menos onde
-  o bloqueio é Sólido ou Opaco. Aguarda o usuário aprovar o desenho.
+  o bloqueio é Sólido. (O Opaco, que também não ficava transparente, foi removido em 24/12.) Aguarda o usuário aprovar o desenho.
 - UI da tela toda proporcional (sem mínimos nem máximos; regra em AGENTS.md).
 - Logo: placa horizontal igual à vertical e ajuste óptico (tools/match_h_logo_plate.py, aprovado).
 - Logo e placa 30% menores nos dois corpos (tools/shrink_logo_plate.py, 21/12/2026).
@@ -151,7 +158,7 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
   - topo = **o que** se edita: cena | parte (fundo, terreno, bloqueio, construções, atores, lógica;
     só terreno e bloqueio funcionam, os outros aparecem apagados);
   - rodapé = **como**: o material (o chão, ou "bloqueado") | ferramentas em quadradinhos claros com
-    a arte real do botão e um ícone: **A lápis · B borracha · C balde · D** (22/12: C e D trocados para a ordem A B C D; na parte Atores o C é a **mão**, pedido do usuário 22/12: no herói abre a escolha do herói; a ideia é a mão abrir a ficha de cada coisa. **Portas são atores** (22/12, formato 4): na lista de Atores, depois dos heróis, vem a Porta; o A põe uma porta na célula, o B tira, e a mão abre a ficha dela (a lista de cenas; escolhida a cena, o A marca a célula de chegada e volta, o B cancela). Pisar na porta leva o herói (pedido do usuário: a porta é um recesso no bloqueio, por isso a peça porta é "opaque", andável). A porta-ator é separada da peça porta, então serve para passagem sem desenho. Ainda nenhuma porta no project.json do Adventure. A mão não usa o D segurado porque no controle o analógico direito é o mouse);
+    a arte real do botão e um ícone: **A lápis · B borracha · C balde · D** (22/12: C e D trocados para a ordem A B C D; na parte Atores o C é a **mão**, pedido do usuário 22/12: no herói abre a escolha do herói; a ideia é a mão abrir a ficha de cada coisa. **Portas são atores** (22/12, formato 4): na lista de Atores, depois dos heróis, vem a Porta; o A põe uma porta na célula, o B tira, e a mão abre a ficha dela (a lista de cenas; escolhida a cena, o A marca a célula de chegada e volta, o B cancela). Pisar na porta leva o herói (pedido do usuário). A peça porta já teve bloqueio "opaque" (andável, nunca transparente), removido em 24/12 a pedido do usuário: era inútil, a célula da porta não precisa de bloqueio nenhum — o herói pisa e vai para outra cena, nunca fica atrás dela. Arquivos antigos com "opaque" leem essas células livres. A porta-ator é separada da peça porta, então serve para passagem sem desenho. Ainda nenhuma porta no project.json do Adventure. A mão não usa o D segurado porque no controle o analógico direito é o mouse);
   - zoom: abas saindo dos cantos do rodapé (L com lupa −, lupa + com R); deitado, saem do topo,
     porque lá o L e o R ficam em cima do aparelho. As abas entram na barra para sobrar **uma**
     margem entre a lupa e os controles da barra, não duas (o usuário insistiu nisso);
