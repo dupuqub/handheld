@@ -696,12 +696,12 @@ test('veil: migration: opaque dies free, roofs and trees become veil, hand-paint
   equal(p.format, FORMAT);
   equal(p.scenes[0].blockade, { '2,1': 'veil', '3,1': 'veil', '4,1': 'veil', '5,1': 'veil' });   // lone house pieces are top rows
 });
-test('veil: dither rings: 20% at the hero, whole by halfway through the next cell', () => {
-  equal(VEIL_CENTER, 0.2);
+test('veil: dither rings: 8% at the hero, whole by halfway through the next cell', () => {
+  equal(VEIL_CENTER, 0.08);
   equal(VEIL_RADIUS, 16);
-  equal([veilCoverage(0), veilCoverage(VEIL_RADIUS), veilCoverage(99)], [0.2, 1, 1]);
+  equal([veilCoverage(0), veilCoverage(VEIL_RADIUS), veilCoverage(99)], [0.08, 1, 1]);
   const kept = (d) => { let n = 0; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if (veilKeeps(x, y, d)) n++; return n; };
-  equal(kept(0) / 64 >= 0.15 && kept(0) / 64 <= 0.25, true);   // about a fifth stays
+  equal(kept(0) / 64 >= 0.03 && kept(0) / 64 <= 0.13, true);   // almost clear, not perfect
   equal(kept(VEIL_RADIUS / 2) > kept(0), true);                  // rings thicken outward
   equal(kept(VEIL_RADIUS), 64);                                  // fully opaque again
 });

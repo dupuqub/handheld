@@ -1,13 +1,13 @@
 // veil.js: how a veil piece (a roof, a tree) gets out of the hero's way. Not a smooth
 // fade: a checkerboard dither in rings around the hero (the user's choice, 2026-12-24).
-// At the hero's centre about 20% of the pixels stay; the dither thickens with distance
+// At the hero's centre about 8% of the pixels stay; the dither thickens with distance
 // until the piece is fully opaque again. Pure numbers here; render.js applies the mask.
 
 // Pixels from the hero's centre where the veil is whole again: halfway through the
 // neighbouring cells (the user's radius, 2026-12-24 — small, focused on the hero).
 export const VEIL_RADIUS = 16;
 // How much of the piece stays at the centre.
-export const VEIL_CENTER = 0.2;
+export const VEIL_CENTER = 0.08;   // almost clear, not perfect (the user, 2026-12-24)
 
 // The share of pixels kept at `distance` pixels from the hero's centre.
 export function veilCoverage(distance) {

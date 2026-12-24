@@ -49,7 +49,7 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
   passa, nunca fica transparente: paredes, janelas, cerca, água, pedra) e **Véu**
   (**passa**: o herói anda por baixo e o sprite some em xadrez ao redor dele:
   telhado, árvore, pinheiro). O véu não é
-  fade suave: anéis de dither centrados no herói, ~20% dos pixels onde ele está,
+  fade suave: anéis de dither centrados no herói, ~8% dos pixels onde ele está,
   engrossando até ficar inteiro já na metade das células vizinhas (`engine/veil.js`,
   raio 16 px). Houve um terceiro tipo, Opaco (passa, nunca fica transparente: porta),
   morto em 24/12: era inútil, a célula da porta não precisa de bloqueio nenhum (o herói

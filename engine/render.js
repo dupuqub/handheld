@@ -167,7 +167,7 @@ export function draw(context, world, project, options = {}) {
     const ix = sx + (TILE - image.width) / 2;
     const iy = sy + TILE - image.height;
     // A veil piece (roof, tree) covering the hero dithers away around him: checkerboard
-    // rings, ~20% left at his centre, whole again VEIL_RADIUS pixels out (veil.js).
+    // rings, ~8% left at his centre, whole again VEIL_RADIUS pixels out (veil.js).
     // Only when he is beneath/behind its front (it draws over him: he walked under
     // the veil, or behind the structure) and within the circle.
     const hero = { x: Math.round(me.x) - camera.x + TILE / 2, y: Math.round(me.y) - camera.y + TILE / 2 };

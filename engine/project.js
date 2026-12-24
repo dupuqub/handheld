@@ -132,7 +132,7 @@ function upgrade(data) {
 
 // The kinds of blockade: what a cell does to walking and to seeing through. walk: the
 // hero may walk onto it. fade: it dithers away around the hero when it covers him
-// (veil.js: checkerboard rings, ~20% left at the centre, opaque again with distance).
+// (veil.js: checkerboard rings, ~8% left at the centre, opaque again with distance).
 // More may come (swim only, a ledge you only jump down...); the table is expected to grow.
 // Only two kinds (the user's model, 2026-12-24): veil and solid. History: there was
 // once an "opaque" kind (walkable, never fades, for doors) — useless, a door cell

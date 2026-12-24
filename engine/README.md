@@ -116,7 +116,7 @@ the console's menu, Dev Mode and a hidden page stop the steps; the picture stays
   - `"solid"`: nobody walks, never see-through (walls, windows, fence, water, rock);
   - `"veil"`: the hero walks through/under it, and it dithers away around him
     (a roof, a tree, a pine) — the sprite knows somebody is beneath it.
-    Not a smooth fade: checkerboard rings centred on the hero, about 20% of the pixels
+    Not a smooth fade: checkerboard rings centred on the hero, about 8% of the pixels
     left where he stands, thickening outward until whole again halfway through the
     neighbouring cells (`engine/veil.js`; the radius is small on purpose).
   A house is special: only its topmost row is veil. In each column's contiguous run
