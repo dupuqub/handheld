@@ -168,9 +168,10 @@ export function draw(context, world, project, options = {}) {
     const iy = sy + TILE - image.height;
     // A veil piece (roof, tree) covering the hero dithers away around him: checkerboard
     // rings, ~20% left at his centre, whole again VEIL_RADIUS pixels out (veil.js).
-    // Only when he is behind its front (it draws over him) and within the circle.
+    // Only when he is beneath/behind its front (it draws over him: he walked under
+    // the veil, or behind the structure) and within the circle.
     const hero = { x: Math.round(me.x) - camera.x + TILE / 2, y: Math.round(me.y) - camera.y + TILE / 2 };
-    const behind = playerHere && Math.round(me.y) + TILE < thing.ground;
+    const behind = playerHere && Math.round(me.y) + TILE <= thing.ground;
     if (behind && fades(blockadeAt(game, scene, thing.x, thing.y))
       && hero.x > ix - VEIL_RADIUS && hero.x < ix + image.width + VEIL_RADIUS
       && hero.y > iy - VEIL_RADIUS && hero.y < iy + image.height + VEIL_RADIUS) {
@@ -274,9 +275,8 @@ function veiled(image, ix, iy, hero) {
 
 // A blockade's mark on a cell of TILE pixels at (sx, sy), with lines `line` pixels wide
 // (the editor's list draws it bigger). The same in the grid and in the list:
-// - block: a red cross in a red frame (no walking, never see-through);
-// - solid: the same, filled (no walking, never see-through);
-// - veil: an amber checkerboard (no walking; dithers away around the hero it covers).
+// - solid: a red cross in a filled red frame (no walking, never see-through);
+// - veil: an amber checkerboard (walkable; dithers away around the hero beneath it).
 export function drawMark(context, kind, sx, sy, line) {
   if (kind === 'veil') {
     context.fillStyle = '#ffc04d';

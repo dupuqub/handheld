@@ -70,13 +70,13 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
       scene: 'Cena', part: 'Parte', ground: 'Chão', piece: 'Peça',
       background: 'Fundo', terrain: 'Terreno', blockade: 'Bloqueio', buildings: 'Construções', actors: 'Atores', logic: 'Lógica',
       paint: 'Pintar', erase: 'Apagar', fill: 'Balde', hand: 'Mão', door: 'Porta', leadsTo: 'Leva para', nowhere: 'Não leva a lugar nenhum', arrival: 'Chegada', cancel: 'Cancelar', undo: 'Desfazer', hero: 'Herói', boy: 'Menino', girl: 'Menina', project: 'Projeto', export: 'Exportar projeto', import: 'Importar projeto', previous: 'Voltar ao projeto anterior', importFailed: 'Esse arquivo não é um projeto que esta versão lê.', open: 'Abrir', choose: 'Escolher', close: 'Fechar',
-      blocked: 'Bloqueado', solid: 'Sólido', veil: 'Véu', block: 'Bloquear', free: 'Liberar', zoom: 'Zoom',
+      solid: 'Sólido', veil: 'Véu', block: 'Bloquear', free: 'Liberar', zoom: 'Zoom',
     },
     en: {
       scene: 'Scene', part: 'Part', ground: 'Ground', piece: 'Piece',
       background: 'Background', terrain: 'Terrain', blockade: 'Blockade', buildings: 'Buildings', actors: 'Actors', logic: 'Logic',
       paint: 'Paint', erase: 'Erase', fill: 'Bucket', hand: 'Hand', door: 'Door', leadsTo: 'Leads to', nowhere: 'Leads nowhere', arrival: 'Arrival', cancel: 'Cancel', undo: 'Undo', hero: 'Hero', boy: 'Boy', girl: 'Girl', project: 'Project', export: 'Export project', import: 'Import project', previous: 'Back to the previous project', importFailed: 'That file is not a project this version reads.', open: 'Open', choose: 'Choose', close: 'Close',
-      blocked: 'Blocked', solid: 'Solid', veil: 'Veil', block: 'Block', free: 'Free', zoom: 'Zoom',
+      solid: 'Solid', veil: 'Veil', block: 'Block', free: 'Free', zoom: 'Zoom',
     },
   });
   let open = false;
@@ -85,7 +85,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   let cursor = { x: 0, y: 0 };
   let camera = { x: 0, y: 0 };
   let tile = 'grass';
-  let blockKind = 'block';   // the blockade the pencil and the bucket put (project.js BLOCKADES)
+  let blockKind = 'solid';   // the blockade the pencil and the bucket put (project.js BLOCKADES)
   let piece = 'wall';        // the building piece placed by the pencil
   let tool = 'brush';        // mouse and touch: 'brush', 'eraser' or 'bucket' (buttons pick directly)
   let actorKind = 'hero';    // what A puts in Actors: the hero (the start) or a door
@@ -137,8 +137,8 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   const sceneMenu = createDropdown({ className: 'scene', label: () => t('scene'), onToggle: () => hints(), onPick: (id) => { if (id !== sceneId) goToScene(id); } });
   const partMenu = createDropdown({ className: 'part', label: () => t('part'), onToggle: () => hints(), onPick: (name) => { part = name; texts(); } });
   const groundMenu = createDropdown({ className: 'ground', label: () => t('ground'), onToggle: () => hints(), onPick: (name) => { tile = name; if (tool === 'eraser') tool = 'brush'; texts(); render(); } });
-  // Blockade: its kinds (blocked; solid, never see-through), each with the mark the
-  // grid shows. ("opaque" died 2026-12-24; veil is the fading kind: see project.js.)
+  // Blockade: only two kinds — solid (nobody walks, never see-through) and veil
+  // (walkable; dithers away around the hero beneath it). See project.js.
   const blockMenu = createDropdown({ className: 'ground', label: () => t('blockade'), onToggle: () => hints(), onPick: (kind) => { blockKind = kind; if (tool === 'eraser') tool = 'brush'; texts(); render(); } });
   // Buildings: the kit's pieces (pieces.js), each with its picture.
   const pieceMenu = createDropdown({ className: 'ground', label: () => t('piece'), onToggle: () => hints(), onPick: (name) => { piece = name; if (tool === 'eraser') tool = 'brush'; texts(); render(); } });
@@ -321,7 +321,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     })), tile);
     blockMenu.set(Object.keys(BLOCKADES).map((kind) => ({
       value: kind,
-      label: t(kind === 'block' ? 'blocked' : kind),
+      label: t(kind),
       swatch: (c) => drawMark(c.getContext('2d'), kind, 0, 0, 2),
     })), blockKind);
     pieceMenu.set(Object.entries(PIECES).map(([name, { label }]) => ({

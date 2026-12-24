@@ -76,7 +76,7 @@ test('project: a file from a newer engine is refused', () => {
 test('project: format 1 comes up to 2 (and on): the old rectangle becomes grass where empty', () => {
   const p = readProject({ format: 1, scenes: [{ id: 'a', width: 3, height: 2, terrain: { '1,1': 'water' }, blockade: { '0,0': true } }] });
   equal([p.format, Object.keys(p.scenes[0].terrain).length, p.scenes[0].terrain['1,1'], p.scenes[0].terrain['2,0']], [FORMAT, 6, 'water', 'grass']);
-  equal([p.scenes[0].width, p.scenes[0].blockade['0,0']], [undefined, 'block']);
+  equal([p.scenes[0].width, p.scenes[0].blockade['0,0']], [undefined, 'solid']);
 });
 test('project: a scene has no size, its bounds are what is painted', () => {
   const p = readProject({ format: 2, scenes: [{ id: 'a', terrain: { '-3,2': 'grass', '5,-1': 'dirt' } }] });
@@ -151,7 +151,7 @@ test('save: the player stays where saved while they can walk off; stuck, they be
   };
   equal(placeAfter(1, 0), [1, 0], 'off the ground, next to it');
   equal(placeAfter(50, 50), [0, 0], 'in the void');
-  p.scenes[0].blockade['0,0'] = 'block';
+  p.scenes[0].blockade['0,0'] = 'solid';
   equal(placeAfter(1, 0), [0, 0], 'next to a blocked cell only');
 });
 
@@ -165,7 +165,7 @@ function strip() {
 }
 // What the hero meets along the strip: each cell's piece, and whether they may walk there.
 const along = (world, p) => [0, 1, 2, 3].map((x) => [pieceAt(world, p.scenes[0], x, 0), canEnter(world, p.scenes[0], x, 0)]);
-const BUILT = [[null, true], ['rock', false], [null, true], ['tree', false]];
+const BUILT = [[null, true], ['rock', false], [null, true], ['tree', true]];   // a tree is veil: walk under it
 test('cells: in a game a rock goes away and a tree becomes a stump; the project stays as it was built', () => {
   const p = strip();
   const before = JSON.stringify(p);
@@ -199,9 +199,9 @@ test('cells: a piece brings its blockade and takes it away; one changed by hand 
   equal(canEnter(world, a, 2, 0), false, 'a new fence');
   changePiece(world, a, 2, 0, null);
   equal([canEnter(world, a, 2, 0), world.cells.a], [true, {}], 'the fence gone');
-  block(a, 1, 0, 'solid');
-  changePiece(world, a, 1, 0, null);
-  equal(canEnter(world, a, 1, 0), false, 'closed by hand');
+  block(a, 2, 0, 'solid');   // closed by hand on an empty cell
+  changePiece(world, a, 2, 0, null);
+  equal(canEnter(world, a, 2, 0), false, 'closed by hand');
   block(a, 3, 0, null);
   changePiece(world, a, 3, 0, 'stump');
   equal(canEnter(world, a, 3, 0), true, 'freed by hand');
@@ -382,24 +382,25 @@ test('blockade: a blocked cell stops the walk (the player only turns)', () => {
   step(world, p, readInput(hold('right')));
   equal(world.player.walking?.dx, 1);
 });
-test('blockade: the kinds: block, solid and veil stop the walk; no blockade lets it through', () => {
-  // "opaque" (walkable, never fades) existed for doors and died 2026-12-24: a door cell
-  // needs no blockade at all. "veil" (roof, tree) is the fading kind now.
-  equal(Object.keys(BLOCKADES), ['block', 'solid', 'veil']);
-  equal([walkable(undefined), walkable('block'), walkable('solid'), walkable('veil'), walkable('lava')], [true, false, false, false, false]);
-  equal([fades(undefined), fades('block'), fades('solid'), fades('veil'), fades('lava')], [false, false, false, true, false]);
+test('blockade: only veil and solid; veil is walkable and fades, solid stops and never fades', () => {
+  // The user's model (2026-12-24): the hero walks under a veil (roof, tree) and it
+  // dithers away around him; solid is the only thing that stops him. "opaque" (doors)
+  // and "block" (identical to solid) both died that day.
+  equal(Object.keys(BLOCKADES), ['solid', 'veil']);
+  equal([walkable(undefined), walkable('solid'), walkable('veil'), walkable('block'), walkable('lava')], [true, false, true, false, false]);
+  equal([fades(undefined), fades('solid'), fades('veil'), fades('block')], [false, false, true, false]);
   const p = readProject(adventure);
   const world = createWorld(p);
   const s = p.scenes.find(sc => sc.id === world.player.scene);
   block(s, world.player.x + 1, world.player.y, 'solid');
   step(world, p, readInput(hold('right')));
   equal(world.player.walking, null);
-  block(s, world.player.x + 1, world.player.y, null);   // a door cell: no blockade
+  block(s, world.player.x + 1, world.player.y, 'veil');   // under a roof/canopy: walk in
   step(world, p, readInput(hold('right')));
   equal(world.player.walking?.dx, 1);
 });
 test('blockade: a cell blocked or erased during a walk keeps the player out', () => {
-  for (const change of ['block', 'solid', 'erase']) {
+  for (const change of ['solid', 'erase']) {
     const p = readProject(adventure);
     const world = createWorld(p);
     const s = p.scenes.find(sc => sc.id === world.player.scene);
@@ -418,7 +419,7 @@ test('blockade: the bucket blocks a whole lake and nothing around it', () => {
   for (const [x, y] of [[1, 1], [2, 1], [2, 2]]) paint(s, x, y, 'water');
   paint(s, 4, 1, 'water');   // another lake, not joined
   equal(fillBlock(s, 1, 1), 3);
-  equal([s.blockade['2,2'], s.blockade['4,1'], s.blockade['0,0']], ['block', undefined, undefined]);
+  equal([s.blockade['2,2'], s.blockade['4,1'], s.blockade['0,0']], ['solid', undefined, undefined]);
   equal(fillBlock(s, 1, 1, null), 3);
   equal(Object.keys(s.blockade).length, 0);
 });
@@ -438,6 +439,16 @@ test('project: format 2 comes up to 3 (and on): the buildings list becomes piece
   equal([p.format, p.scenes[0].buildings], [FORMAT, {}]);
   equal(readProject({ format: 3, revision: 2.7, scenes: [{ id: 'a' }] }).revision, 2);
 });
+test('project: format 5 comes up to 6: block dies, veil is walkable', () => {
+  const p = readProject({ format: 5, scenes: [{ id: 's',
+    buildings: { '1,1': 'roof-red', '2,1': 'tree', '3,1': 'fence' },
+    blockade: { '1,1': 'block', '2,1': 'block', '3,1': 'block', '4,1': 'block', '5,1': 'veil', '6,1': 'solid' } }] });
+  equal([p.format, p.scenes[0].blockade],
+    [6, { '1,1': 'veil', '2,1': 'veil', '3,1': 'solid', '4,1': 'solid', '5,1': 'veil', '6,1': 'solid' }]);
+  const old = readProject({ format: 4, scenes: [{ id: 's', buildings: { '1,1': 'door' },
+    blockade: { '1,1': 'opaque', '2,1': 'block' } }] });
+  equal(old.scenes[0].blockade, { '2,1': 'solid' });   // opaque free, block solid
+});
 test('buildings: placing a piece sets its cell\'s blockade as the piece says; taking it off frees it', () => {
   const p = readProject({ format: 3, scenes: [{ id: 's' }] });
   const s = p.scenes[0];
@@ -451,9 +462,9 @@ test('buildings: placing a piece sets its cell\'s blockade as the piece says; ta
   equal(unplace(s, 1, 1), true);
   equal([s.buildings['1,1'], s.blockade['1,1'], unplace(s, 1, 1)], [undefined, undefined, false]);
   place(s, 4, 1, 'wall');
-  block(s, 4, 1, 'block');   // changed by hand: taking the wall off keeps it
+  block(s, 4, 1, 'veil');   // changed by hand: taking the wall off keeps it
   unplace(s, 4, 1);
-  equal(s.blockade['4,1'], 'block');
+  equal(s.blockade['4,1'], 'veil');
 });
 test('undo: one step per action (a stroke, a bucket, a piece), in its own scene', () => {
   const p = readProject({ format: 3, scenes: [{ id: 'a' }, { id: 'b' }] });
@@ -549,7 +560,7 @@ test('doors: stepping onto one takes the hero where it leads; nowhere, it does n
   equal(readProject(JSON.parse(projectText(p))).scenes[1].actors[0], { id: 'door-2', kind: 'door', x: 1, y: 1, to: { scene: 'a', x: 2, y: 0 } });
   // A door to where the hero would be stuck does nothing: a scene that is gone, the void, a
   // blocked cell.
-  p.scenes[1].blockade['2,1'] = 'block';
+  p.scenes[1].blockade['2,1'] = 'solid';
   for (const to of [{ scene: 'gone', x: 0, y: 0 }, { scene: 'b', x: 40, y: 40 }, { scene: 'b', x: 2, y: 1 }]) {
     equal(leadTo(p.scenes[0], 'door-1', to), true);
     world.player.scene = 'a'; world.player.x = 1; world.player.y = 0;
@@ -591,7 +602,7 @@ test('adventure: every piece\'s cell has the piece\'s blockade, water blocks, an
   const at = p.start.x + ',' + p.start.y;
   equal([s.blockade[at], s.buildings[at]], [undefined, undefined]);
   for (const [key, name] of Object.entries(s.buildings)) equal(s.blockade[key] ?? null, PIECES[name].blockade ?? null, key);
-  for (const [key, ground] of Object.entries(s.terrain)) if (ground === 'water') equal(s.blockade[key], 'block', key);
+  for (const [key, ground] of Object.entries(s.terrain)) if (ground === 'water') equal(s.blockade[key], 'solid', key);
 });
 
 // ---- art.js: the sheets' art ----

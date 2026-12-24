@@ -89,7 +89,7 @@ the console's menu, Dev Mode and a hidden page stop the steps; the picture stays
     {
       "id": "inicio", "name": "Início",
       "background": [], "terrain": { "0,0": "grass", "1,0": "water" },
-      "blockade": { "1,0": "block" }, "buildings": { "2,3": "wall", "2,2": "roof-red" }, "actors": [], "logic": []
+      "blockade": { "1,0": "solid" }, "buildings": { "2,3": "wall", "2,2": "roof-red" }, "actors": [], "logic": []
     }
   ]
 }
@@ -112,18 +112,19 @@ the console's menu, Dev Mode and a hidden page stop the steps; the picture stays
   width and height: reading it fills the empty cells of that rectangle with grass (they
   were walkable) and drops the size.
 - `blockade`: "x,y" → its kind (`BLOCKADES` in `project.js`), what the cell does to
-  walking and to seeing through. All three stop walking; they differ in seeing:
-  - `"block"`: never see-through (a fence, water, a rock);
-  - `"solid"`: never see-through (a house's walls and windows);
-  - `"veil"`: covers the hero and dithers away around him (a roof, a tree, a pine).
+  walking and to seeing through. Only two kinds exist:
+  - `"solid"`: nobody walks, never see-through (walls, windows, fence, water, rock);
+  - `"veil"`: the hero walks through/under it, and it dithers away around him
+    (a roof, a tree, a pine) — the sprite knows somebody is beneath it.
     Not a smooth fade: checkerboard rings centred on the hero, about 20% of the pixels
     left where he stands, thickening outward until whole again halfway through the
     neighbouring cells (`engine/veil.js`; the radius is small on purpose).
   History, so nobody rebuilds it: there was once an `"opaque"` kind (walkable, never
   see-through, for doors). It proved useless — a door cell needs no blockade at all,
   the hero steps on it and leaves — so on 2026-12-24 opaque died and veil took the
-  fading job. Format 5 (project.js `upgrade()`): old files read opaque cells free and
-  roofs/trees that were `"block"` as `"veil"`; a blockade painted by hand stays.
+  fading job. A `"block"` kind identical to solid died the same day. Format 6
+  (project.js `upgrade()`): old files read opaque cells free, roofs/trees that were
+  `"block"` as `"veil"`, every other `"block"` as `"solid"`.
   Others may come (swim only, a ledge you only jump down...); the table will grow.
   An unknown kind blocks and never fades.
 - `buildings` (format 3): "x,y" → a piece of the kit (`pieces.js`). Format 2 had a list
@@ -139,8 +140,8 @@ the console's menu, Dev Mode and a hidden page stop the steps; the picture stays
   A piece may be taller than its cell (a tree): its bottom sits on the cell's bottom.
   Things are drawn by the row they stand on, a structure by its front (`standingRow`):
   structures are general, not only houses — joined pieces and veil pieces in a column
-  draw as one, over the hero behind them, and their veil pieces dither away around
-  him. The hero walks on the free cells behind a roof or tree, never on the veil cell.
+  draw as one, over the hero behind or beneath them, and their veil pieces dither
+  away around him. The hero walks onto veil cells: under the canopy, behind the roof.
 - The layers are listed in **building order**, the tabs of the editor: background
   (layers of colour, image or tiles, with parallax), terrain (tiles, autotile recipes,
   variants), buildings (the kit's pieces), actors (any thing; standing still or walking is
@@ -171,7 +172,7 @@ how**.
   project's place) and, once a project has left the game (an import, a newer map), **Back to
   the previous project**: the last one comes back and this one is kept in its turn (the last
   5: `store.js`).
-- footer, one row: the part's material (terrain: the ground; blockade: blocked / solid / veil; buildings: the piece, with its picture; the bucket turns a
+- footer, one row: the part's material (terrain: the ground; blockade: solid / veil; buildings: the piece, with its picture; the bucket turns a
   joined group of one piece into another, a red roof into a blue one) | the tools, a light face each with its real button and an
   icon: **A pencil · B eraser · C bucket** (in Actors, where nothing is filled, C is a **hand**: on the hero it opens who plays; later it opens a thing's sheet, like a door's destination), then **D**: held, it turns L and R into
   **undo and redo** (their tabs show arrows instead of magnifiers while D is held); D alone
@@ -187,9 +188,10 @@ L, R, A, B, C, D are the console's pictures of the buttons (`Handheld.art()`: th
 colours and gamepad profile), placed in the editor's own page, so an open list goes over
 them; the console's hints (`Handheld.hints()`) show only while a list is open.
 
-**Blockade** is its own layer (`scene.blockade`): where nobody may walk, whatever the art,
-so a wall can be invisible and a bridge can cross water. Editing it dims the terrain and
-marks each cell with its kind (blocked: a red cross; solid: the cross, filled; veil: an amber checkerboard), picked in the footer's list; A puts it, B frees, D puts it on a
+**Blockade** is its own layer (`scene.blockade`): what a cell does to walking and
+seeing, whatever the art, so a wall can be invisible and a bridge can cross water.
+Editing it dims the terrain and marks each cell with its kind (solid: a red cross,
+filled; veil: an amber checkerboard), picked in the footer's list; A puts it, B frees, D puts it on a
 whole joined area of the same ground (a lake in one tap).
 
 **The cursor goes up to 8 cells past what is painted** (past the player, in an empty

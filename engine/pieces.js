@@ -295,14 +295,14 @@ export const PIECES = {
   door: { label: { pt: 'Porta', en: 'Door' }, join: true, art: (a) => rows(door(a)) },
   'roof-red': { label: { pt: 'Telhado vermelho', en: 'Red roof' }, blockade: 'veil', join: true, art: (a, s) => rows(roof(['r', 'R', 'L', 'D'])(a, s)) },
   'roof-blue': { label: { pt: 'Telhado azul', en: 'Blue roof' }, blockade: 'veil', join: true, art: (a, s) => rows(roof(['u', 'U', 'v', 'V'])(a, s)) },
-  fence: { label: { pt: 'Cerca', en: 'Fence' }, blockade: 'block', join: true, art: (a) => rows(fence(a)) },
+  fence: { label: { pt: 'Cerca', en: 'Fence' }, blockade: 'solid', join: true, art: (a) => rows(fence(a)) },
   tree: { label: { pt: 'Árvore', en: 'Tree' }, blockade: 'veil', variants: 2, art: (a, s, v) => rows(tree(v === 1)) },
   pine: { label: { pt: 'Pinheiro', en: 'Pine' }, blockade: 'veil', art: () => rows(pine()) },
-  bush: { label: { pt: 'Arbusto', en: 'Bush' }, blockade: 'block', variants: 2, art: (a, s, v) => rows(bush(v === 1)) },
-  lamp: { label: { pt: 'Poste', en: 'Lamp' }, blockade: 'block', art: () => LAMP },
-  crate: { label: { pt: 'Caixote', en: 'Crate' }, blockade: 'block', art: () => CRATE },
-  rock: { label: { pt: 'Pedra', en: 'Rock' }, blockade: 'block', art: () => ROCK },
-  stump: { label: { pt: 'Toco', en: 'Stump' }, blockade: 'block', art: () => STUMP },
+  bush: { label: { pt: 'Arbusto', en: 'Bush' }, blockade: 'solid', variants: 2, art: (a, s, v) => rows(bush(v === 1)) },
+  lamp: { label: { pt: 'Poste', en: 'Lamp' }, blockade: 'solid', art: () => LAMP },
+  crate: { label: { pt: 'Caixote', en: 'Crate' }, blockade: 'solid', art: () => CRATE },
+  rock: { label: { pt: 'Pedra', en: 'Rock' }, blockade: 'solid', art: () => ROCK },
+  stump: { label: { pt: 'Toco', en: 'Stump' }, blockade: 'solid', art: () => STUMP },
 };
 
 // What a piece on a cell looks like: its art and a key for caching the picture (the same

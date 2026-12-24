@@ -76,7 +76,7 @@ export function fill(scene, x, y, tile) {
 
 // Blockade: block one cell with a kind (project.js BLOCKADES), or free it (null).
 // Returns true if it changed.
-export function block(scene, x, y, kind = 'block') {
+export function block(scene, x, y, kind = 'solid') {
   const key = cellKey(x, y);
   if (!inside(scene, x, y) || (scene.blockade[key] ?? null) === kind) return false;
   if (kind) scene.blockade[key] = kind;
@@ -87,7 +87,7 @@ export function block(scene, x, y, kind = 'block') {
 // Blockade bucket: blocks with `kind` (or frees, null) the cell and every cell joined to
 // it with the same terrain and the same blockade, within fillBox, so one tap blocks a
 // whole lake. Returns how many changed.
-export function fillBlock(scene, x, y, kind = 'block') {
+export function fillBlock(scene, x, y, kind = 'solid') {
   if (!inside(scene, x, y)) return 0;
   const key = cellKey(x, y);
   const ground = scene.terrain[key];
@@ -108,7 +108,7 @@ export function fillBlock(scene, x, y, kind = 'block') {
 }
 
 // Buildings: puts a piece on a cell (pieces.js). The cell gets the piece's blockade (a wall
-// is solid, a door opaque, a tree blocks) or none; it can be changed by hand afterwards.
+// is solid, a tree blocks, a door none) or none; it can be changed by hand afterwards.
 // Returns true if anything changed.
 export function place(scene, x, y, piece) {
   if (!inside(scene, x, y) || !PIECES[piece]) return false;

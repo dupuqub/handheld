@@ -45,17 +45,19 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
   cantos redondos). A cena Início do Adventure virou uma cidadezinha (praça, 3 casas, lago,
   horta cercada, floresta no topo). `revision` no project.json: cópia editada de revisão
   antiga dá lugar ao arquivo novo e fica guardada à parte.
-- **Tipos de bloqueio** (24/12, modelo final do usuário): Bloqueado e Sólido (não passa,
-  nunca fica transparente: cerca/água/pedra; paredes e janelas) e **Véu** (não passa;
-  cobre o herói e some em xadrez ao redor dele: telhado, árvore, pinheiro). O véu não é
+- **Tipos de bloqueio** (24/12, modelo final do usuário): só dois. **Sólido** (não
+  passa, nunca fica transparente: paredes, janelas, cerca, água, pedra) e **Véu**
+  (**passa**: o herói anda por baixo e o sprite some em xadrez ao redor dele:
+  telhado, árvore, pinheiro). O véu não é
   fade suave: anéis de dither centrados no herói, ~20% dos pixels onde ele está,
   engrossando até ficar inteiro já na metade das células vizinhas (`engine/veil.js`,
   raio 16 px). Houve um terceiro tipo, Opaco (passa, nunca fica transparente: porta),
   morto em 24/12: era inútil, a célula da porta não precisa de bloqueio nenhum (o herói
-  pisa e vai para outra cena). Formato 5: arquivos antigos leem "opaque" livre e
-  telhado/árvore que eram "block" como "veil"; bloqueio pintado à mão fica. Estruturas
-  são gerais (não só casas): peças que se juntam e peças véu numa coluna desenham como
-  uma coisa só, pela frente (`standingRow`). A cidade está na revisão 2 por isso.
+  pisa e vai para outra cena). Um tipo "block", idêntico ao sólido, morreu no mesmo
+  dia. Formato 6: arquivos antigos leem "opaque" livre, telhado/árvore que eram
+  "block" como "veil" e o resto do "block" como "solid". Estruturas são gerais (não
+  só casas): peças que se juntam e peças véu numa coluna desenham como uma coisa só,
+  pela frente (`standingRow`). A cidade está na revisão 3 por isso.
 - **Arte nova no 2D** (21/12): a entrega da Astra (branch `entrega/adventure-vila-01`) entrou
   na engine 2D de hoje: só as folhas de cor e o `sheets.json`, em `engine/art/`, lidos por
   `engine/art.js`. O editor e o mapa não mudam (os nomes continuam: grama, parede, árvore).
@@ -162,8 +164,8 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
   - zoom: abas saindo dos cantos do rodapé (L com lupa −, lupa + com R); deitado, saem do topo,
     porque lá o L e o R ficam em cima do aparelho. As abas entram na barra para sobrar **uma**
     margem entre a lupa e os controles da barra, não duas (o usuário insistiu nisso);
-  - **Bloqueio**: camada própria; cada célula bloqueada guarda o tipo (`"block"` por enquanto,
-    outros tipos podem vir: o usuário ainda não sabe quais);
+  - **Bloqueio**: camada própria; cada célula guarda o tipo (só `"solid"` e `"veil"`,
+    ver Tipos de bloqueio acima);
   - **cena sem tamanho** (formato 2 do projeto): a cena é o que está pintado e cresce enquanto se
     pinta; só se anda em chão pintado e não bloqueado; a câmera do jogo para na borda do pintado;
     no Dev Mode o cursor vai no máximo 8 células além do pintado, para ninguém se perder no vazio;
