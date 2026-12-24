@@ -7,7 +7,7 @@
 import { TILE, findScene, bounds, fades } from './project.js';
 import { playerPixel, WALK_STEPS } from './sim.js';
 import { pieceAt, blockadeAt, AS_BUILT } from './cells.js';
-import { VEIL_RADIUS, veilKeeps } from './veil.js';
+import { VEIL_RADIUS, veilKeeps, veilObscures } from './veil.js';
 import { picture as sheetPicture, groundOps, pieceOps, heroOps, hasBox } from './art.js';
 import { TILES, PALETTE, variantOf, edgeArt, cellHash } from './tiles.js';
 import { PIECES, PIECE_PALETTE, pieceLook, standingRow } from './pieces.js';
@@ -169,13 +169,16 @@ export function draw(context, world, project, options = {}) {
     // A veil piece (roof) or a canopy (tree/pine: solid cell, veil above) covering the
     // hero dithers away around him: checkerboard
     // rings, ~8% left at his centre, whole again VEIL_RADIUS pixels out (veil.js).
-    // Only when he is beneath/behind its front (it draws over him: he walked under
-    // the veil, or behind the structure) and within the circle.
+    // Only when it actually obscures him (below).
     const hero = { x: Math.round(me.x) - camera.x + TILE / 2, y: Math.round(me.y) - camera.y + TILE / 2 };
-    const behind = playerHere && Math.round(me.y) + TILE <= thing.ground;
-    if (behind && (PIECES[thing.name].canopy || fades(blockadeAt(game, scene, thing.x, thing.y)))
-      && hero.x > ix - VEIL_RADIUS && hero.x < ix + image.width + VEIL_RADIUS
-      && hero.y > iy - VEIL_RADIUS && hero.y < iy + image.height + VEIL_RADIUS) {
+    // Only when the sprite actually covers him (veilObscures): above the roof or
+    // beside the tree nothing is obscured, so nothing dithers.
+    const heroRect = { x: Math.round(me.x) - camera.x, y: Math.round(me.y) - camera.y, width: TILE, height: TILE };
+    const onVeil = Math.floor(me.x / TILE) === thing.x && Math.floor(me.y / TILE) === thing.y
+      && fades(blockadeAt(game, scene, thing.x, thing.y));
+    if (playerHere && (PIECES[thing.name].canopy || fades(blockadeAt(game, scene, thing.x, thing.y)))
+      && veilObscures(heroRect, { x: ix, y: iy, width: image.width, height: image.height },
+        Math.round(me.y) + TILE, thing.ground, onVeil)) {
       context.drawImage(veiled(image, ix, iy, hero), ix, iy);
     } else context.drawImage(image, ix, iy);
   }

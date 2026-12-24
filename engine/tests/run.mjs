@@ -12,7 +12,7 @@ import { createStore } from '../store.js';
 import { TILES, PALETTE, variantOf } from '../tiles.js';
 import { paint, erase, line, fill, block, fillBlock, place, unplace, fillPieces, placeStart, chooseHero, createHistory, placeDoor, removeActor, leadTo } from '../edit.js';
 import { PIECES, PIECE_PALETTE, pieceLook, standingRow, isStructure } from '../pieces.js';
-import { VEIL_RADIUS, VEIL_CENTER, veilCoverage, veilKeeps } from '../veil.js';
+import { VEIL_RADIUS, VEIL_CENTER, veilCoverage, veilKeeps, veilObscures } from '../veil.js';
 import { groundOps, pieceOps, heroOps, refsUsed, moving, pictureSize, ARRIVING, ABOVE } from '../art.js';
 
 let failed = 0;
@@ -754,6 +754,24 @@ test('structures: joined pieces and veil pieces stand on their front, others on 
     [true, true, true, true, false, false]);
   const at = (x, y) => ({ '0,0': 'roof-red', '0,1': 'wall', '0,2': 'door', '1,0': 'tree', '2,0': 'rock' })[x + ',' + y];
   equal([standingRow(at, 0, 0), standingRow(at, 0, 1), standingRow(at, 1, 0), standingRow(at, 2, 0)], [2, 2, 0, 0]);
+});
+
+test('veil: dithers only when actually obscured: not above a roof, not beside a tree', () => {
+  // TILE 16. Roof top row at (5,5): sprite 16x16 at (80,80), house front row 7 (ground 128).
+  const roof = { x: 80, y: 80, width: 16, height: 16 };
+  const cell = (x, y) => ({ x: x * 16, y: y * 16, width: 16, height: 16 });
+  equal(veilObscures(cell(5, 4), roof, 80, 128), false);          // above the roof: nothing obscured
+  equal(veilObscures(cell(5, 5), roof, 96, 128, true), true);     // on the veil, under it
+  equal(veilObscures(cell(5, 5), roof, 96, 96, true), true);      // lone roof: front is its own row
+  equal(veilObscures(cell(4, 5), roof, 96, 128), false);          // beside the roof
+  equal(veilObscures(cell(5, 8), roof, 144, 128), false);         // in front of the house
+  // Tree at (5,5): sprite 32x48 at (72,48), front ground 96.
+  const tree = { x: 72, y: 48, width: 32, height: 48 };
+  equal(veilObscures(cell(4, 5), tree, 96, 96), false);           // beside the tree: he draws over it
+  equal(veilObscures(cell(6, 5), tree, 96, 96), false);
+  equal(veilObscures(cell(5, 4), tree, 80, 96), true);            // behind the canopy
+  equal(veilObscures(cell(5, 6), tree, 112, 96), false);          // in front of the tree
+  equal(veilObscures(cell(5, 2), tree, 48, 96), false);           // above the canopy: sprite ends at 48
 });
 
 console.log(failed ? `\n${failed} failed` : '\nall passed');

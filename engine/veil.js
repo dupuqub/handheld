@@ -27,3 +27,18 @@ const BAYER = [
 export function veilKeeps(x, y, distance) {
   return BAYER[((y % 8) + 8) % 8][((x % 8) + 8) % 8] / 64 < veilCoverage(distance);
 }
+
+// Does this piece actually obscure the hero? Only then does it dither (the user,
+// 2026-12-24: walking above a roof or beside a tree obscures nothing, so no veil).
+// Rects are {x, y, width, height} in the same pixels. The sprite must overlap the
+// hero's cell, and the hero must be behind the piece's front row (ground rows: his
+// feet vs its front) — or standing on the veil cell itself (onVeil: a lone roof,
+// whose front is its own row). Beside a tree his feet match its front and he draws
+// over it; above a roof the sprite never reaches him. Proximity alone is nothing.
+export function veilObscures(heroRect, spriteRect, heroGround, frontGround, onVeil = false) {
+  const overlaps = heroRect.x < spriteRect.x + spriteRect.width
+    && spriteRect.x < heroRect.x + heroRect.width
+    && heroRect.y < spriteRect.y + spriteRect.height
+    && spriteRect.y < heroRect.y + heroRect.height;
+  return overlaps && (heroGround < frontGround || onVeil);
+}

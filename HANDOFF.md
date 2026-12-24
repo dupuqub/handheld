@@ -64,11 +64,13 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
   pintado à mão numa delas é sobrescrito na próxima edição de casa na coluna).
   Árvore/pinheiro: **sólido embaixo, véu em cima** (24/12, depois) — a célula é
   sólida (ninguém anda no tronco) e a copa é o véu, só no render (`canopy` em
-  pieces.js), sumindo em xadrez com o herói atrás; na frente, inteira. Formato 7
+  pieces.js), sumindo em xadrez com o herói atrás; na frente, inteira. O véu só age quando o
+  sprite realmente cobre o herói (`veilObscures`: sobreposição + atrás da frente,
+  ou sobre a célula véu): acima do telhado ou ao lado da árvore, nada some (24/12). Formato 7
   migra as colunas (fileiras baixas de telhado viram sólidas), formato 8 as árvores;
   ler qualquer projeto recalcula topos de casa e células de árvore, então cópia
   local salva não guarda telhado inteiro véu. Adventure revisão 5: 14 véu, 179
-  sólido no início. `sw.js`: cache `poketo-shell-v2` (v1 nunca subiu; `veil.js`
+  sólido no início. `sw.js`: cache `poketo-shell-v3` (v1 nunca subiu; `veil.js`
   faltava na lista) e activate apaga caches velhos. Estruturas são gerais (não
   só casas): peças que se juntam, véu e copa numa coluna desenham como uma coisa só,
   pela frente (`standingRow`). A cidade está na revisão 5 por isso.

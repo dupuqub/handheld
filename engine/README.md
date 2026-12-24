@@ -130,7 +130,10 @@ the console's menu, Dev Mode and a hidden page stop the steps; the picture stays
   saved local copy cannot keep a whole roof veil. A tree/pine is solid below, veil
   above: its cell is `"solid"` (nobody walks onto the trunk) and its canopy is the
   veil, in render only (`canopy` in pieces.js), dithering checkerboard around the
-  hero behind it; in front of it, it is whole.
+  hero behind it; in front of it, it is whole. The dither applies only when the
+  sprite actually obscures him (`veilObscures` in veil.js: sprite overlaps his
+  cell and he is behind its front, or on the veil cell): walking above a roof or
+  beside a tree obscures nothing, so nothing dithers (the user, 2026-12-24).
   History, so nobody rebuilds it: there was once an `"opaque"` kind (walkable, never
   see-through, for doors). It proved useless — a door cell needs no blockade at all,
   the hero steps on it and leaves — so on 2026-12-24 opaque died and veil took the
