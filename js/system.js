@@ -117,6 +117,9 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
   }
   renderHints();
   let keys = { ...defaults };
+  // What the remapped keys are called, by their place on the keyboard (KeyboardEvent.code):
+  // while L or R (Shift) is held, the browser calls the 1 key '!'.
+  let places = {};
   let profile = 'POKETO';
   try {
     const saved = JSON.parse(localStorage.getItem(storage));
@@ -124,6 +127,9 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
     const values = Object.keys(defaults).map(action => saved?.keys?.[action]);
     if (values.every(validKey) && new Set(values).size === values.length) {
       for (const action of Object.keys(keys)) keys[action] = saved.keys[action];
+      // Keys saved before their places were: a number's is known.
+      for (const key of values) if (/^[0-9]$/.test(key)) places['Digit' + key] = key;
+      for (const [code, key] of Object.entries(saved.places ?? {})) if (validKey(key)) places[code] = key;
     }
   } catch { /* Storage can be unavailable. */ }
 
@@ -173,7 +179,7 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
   function save() {
     applyProfile();
     renderHints();
-    try { localStorage.setItem(storage, JSON.stringify({ keys, profile })); }
+    try { localStorage.setItem(storage, JSON.stringify({ keys, places, profile })); }
     catch { /* Keep playing with session settings. */ }
   }
 
@@ -219,7 +225,15 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
   let selected = 0;
   let capture = null;
   let rows = [];
+  // The cartridge going into the console after Play. Any other page, or closing the menu,
+  // calls it off.
+  let inserting = null;
+  function stopInserting() {
+    clearTimeout(inserting);
+    inserting = null;
+  }
   function show(next, index = 0) {
+    stopInserting();
     page = next;
     selected = index;
     capture = null;
@@ -371,9 +385,10 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
       // at the bottom of the screen when standing; see .game-card in console.css).
       const play = item(current ? t('resume') : t('play'), () => {
         if (current) return close();
+        if (inserting) return;   // Play pressed twice
         // The cartridge goes up into the console, then the new game loads.
         cart.classList.add('inserting');
-        setTimeout(() => {
+        inserting = setTimeout(() => {
           paused = false;
           dev.device.classList.remove('paused');
           given = false;
@@ -442,6 +457,7 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
       }
       item(t('restore'), () => {
         keys = { ...defaults };
+        places = {};
         save();
         show('keys');
       });
@@ -458,6 +474,7 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
   }
   function close() {
     if (!cartridge.path) return;   // with no cartridge there is nothing to go back to
+    stopInserting();
     panel.hidden = true;
     capture = null;
     dev.device.classList.remove('in-system');
@@ -480,15 +497,17 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
     else if (page === 'keys') show('pad', Object.keys(profiles).length);
     else show('settings', page === 'pad' ? 0 : 1);
   }
-  function actionFor(key) {
+  function actionFor(key, code) {
+    key = places[code] ?? key;
     const exact = Object.keys(keys).find(action => keys[action] === key);
     if (!exact && (key === 'shiftleft' || key === 'shiftright')) {
       return Object.keys(keys).find(action => keys[action] === 'shift');
     }
     return exact;
   }
-  function intercept(key) {
+  function intercept(key, code) {
     if (panel.hidden) return false;
+    key = places[code] ?? key;
     if (key === 'escape') back();
     else if (capture && validKey(key)) {
       const other = actionFor(key);
@@ -497,6 +516,7 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
         keys[other] = key === 'shiftleft' ? 'shiftright' : 'shiftleft';
       } else if (other) keys[other] = keys[capture];
       keys[capture] = key;
+      if (code) places[code] = key;
       save();
       back();
     } else return Boolean(capture);
@@ -510,6 +530,7 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
       }
     }
     cartridge.send({ type: 'analog', x: 0, y: 0 });
+    cartridge.send({ type: 'aim', x: 0, y: 0, click: false, right: false });
     cartridge.send({ type: 'pause' });
   }
 

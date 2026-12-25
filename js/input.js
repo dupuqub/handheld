@@ -70,7 +70,7 @@ export function createInput(dev, system, emit) {
   const holders = Object.fromEntries(BUTTONS.map((button) => [button, new Set()]));   // fingers and keys on each button
   const fingers = new Map();   // pointerId -> the button under that finger (null when on none)
   const moveKeys = new Set();
-  const pressedKeys = new Map();
+  const pressedKeys = new Map();   // key on the keyboard (its place) -> the action it is holding
   const padButtons = new Map();
   const bindings = new Map();
   let padX = 0;
@@ -200,12 +200,15 @@ export function createInput(dev, system, emit) {
     }
     name = name.toLowerCase();
     if (!enabled) return false;
-    if (down && system.intercept(name)) return true;
-    const action = down ? system.actionFor(name) : pressedKeys.get(name);
+    if (down && system.intercept(name, code)) return true;
+    // A press and its release are matched by the key's place on the keyboard: its name may
+    // change in between (pressed as '1', it is let go as '!' if Shift went down meanwhile).
+    const place = code || name;
+    const action = down ? system.actionFor(name, code) : pressedKeys.get(place);
     if (!action) return false;
-    if (down) pressedKeys.set(name, action);
-    else pressedKeys.delete(name);
-    if (BUTTONS.includes(action)) hold(action, `key:${name}`, down);
+    if (down) pressedKeys.set(place, action);
+    else pressedKeys.delete(place);
+    if (BUTTONS.includes(action)) hold(action, `key:${place}`, down);
     else {
       if (down) moveKeys.add(action);
       else moveKeys.delete(action);

@@ -9,6 +9,7 @@ files, assets/, layout.json with left/top/w/h in pixels) into art/layers/.
   EXHAUST slots are merged into it, so they take the plastic colour.
 - Each button's grey layer becomes part-<o>-<name>.png and its white GLOSS layer
   part-<o>-<name>-gloss.png (drawn on top, never coloured, moves with the button).
+  The console asks only for the ones in GLOSSY (js/device.js); sw.js lists them too.
 - The analog caps: V/JOYSTICK.png -> part-joystick.png, assets/PAD.png -> part-pad.png.
 - Everything is scaled so the long side is 2880 px, and layout.json gets every
   position (centre and width, as js/device.js expects).

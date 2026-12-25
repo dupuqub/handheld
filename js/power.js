@@ -20,6 +20,7 @@ export function turnOff() {
 
 function waitForPower() {
   const on = () => location.reload();
+  window.focus();   // the game's page may have the keyboard (it was clicked): the key must come here
   addEventListener('keydown', on, { once: true });
   curtain.addEventListener('pointerdown', on, { once: true });
   // A gamepad turns it on with a new press: the button that chose Turn off is still held.

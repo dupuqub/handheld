@@ -29,17 +29,27 @@ export function createCartridge(screen, path, { onReady, onKey, onExit, onSystem
     else if (message.type === 'key') onKey(String(message.key), Boolean(message.down), message.code, message.location);
   });
 
+  // Puts a page on the screen in the place of the one that is there. Changing frame.src would
+  // add each game to the browser's history: Back would then bring an old game to the screen
+  // behind the console's back, instead of leaving the console.
+  function show(address) {
+    // Once the game is clicked, its page gets the keyboard and passes the keys on to this one
+    // (sdk/handheld.js). It is about to go away: take the keyboard back.
+    window.focus();
+    frame.contentWindow.location.replace(new URL(address, location.href).href);
+  }
+
   return {
     get path() { return path; },
     // Puts another cartridge in: the iframe loads it and says 'ready' again.
     load(next) {
       path = next;
-      frame.src = next;
+      show(next);
     },
     // Takes the cartridge out: the screen is empty until another one is loaded.
     unload() {
       path = null;
-      frame.src = 'about:blank';
+      show('about:blank');
     },
     send(message) {
       frame.contentWindow?.postMessage(message, '*');

@@ -5,11 +5,14 @@
 // - the kept projects: the ones that left the game when a newer file or an import took
 //   their place, the latest last. Dev Mode brings them back (its project menu);
 // - the save (save.js): what happened in the game. A new map never touches it.
-// The storage may be full or off: the game goes on without it (a write says false).
+// The storage is small (and shared with every other project of this address). When it is full,
+// kept projects give way, the oldest first: the map being made and the save come before them.
+// If that is not enough, or the storage is off, a write says false and the game goes on
+// without it.
 
 import { readProject } from './project.js';
 
-const KEPT = 5;   // kept projects, at most: the storage is small, and a full one saves nothing
+const KEPT = 5;   // kept projects, at most
 
 // storage: injectable for tests (Node has no localStorage).
 export function createStore(path, storage = browserStorage()) {
@@ -34,7 +37,28 @@ export function createStore(path, storage = browserStorage()) {
     kept = structuredClone(list);   // the project that plays goes on changing
     return true;
   }
-  const keep = (project) => setKept([...kept, project].slice(-KEPT));
+  // The same for a list `project` has just joined: when they don't all fit, the others give
+  // way, the oldest first.
+  function setKeptWith(project, list) {
+    while (!setKept(list)) {
+      const oldest = list.findIndex((other) => other !== project);
+      if (oldest < 0) return false;   // it doesn't fit even alone
+      list = list.filter((other, i) => i !== oldest);
+    }
+    return true;
+  }
+  const keep = (project) => setKeptWith(project, [...kept, project].slice(-KEPT));
+  // The player's map and save: when one doesn't fit, the kept projects give way, all but the
+  // latest. If that was for nothing, they stay.
+  function writeFirst(key, value) {
+    const before = kept;
+    while (!write(key, value)) {
+      if (kept.length > 1 && setKept(kept.slice(1))) continue;
+      if (kept !== before) setKept(before);
+      return false;
+    }
+    return true;
+  }
   gatherOldKeys();
 
   // Until 2026-12-22 each one had a key of its own ('-r<revision>', '-before-import'), and
@@ -68,24 +92,25 @@ export function createStore(path, storage = browserStorage()) {
       remove(copyKey);
       return file;
     },
-    writeCopy: (project) => write(copyKey, project),
+    writeCopy: (project) => writeFirst(copyKey, project),
 
-    // The project that plays is about to leave: keep it.
+    // The project that plays is about to leave: keep it (false: it can't be).
     keep,
     get hasKept() { return kept.length > 0; },
     // The latest kept comes back and `project` goes to the other end of the line, so asking
-    // again and again goes through all of them and back to this one. Null: there is none.
+    // again and again goes through all of them and back to this one. Null: there is none, or
+    // no room to keep `project`.
     previous(project) {
       try {
         const next = readProject(kept.at(-1));
-        return setKept([project, ...kept.slice(0, -1)]) ? next : null;
+        return setKeptWith(project, [project, ...kept.slice(0, -1)]) ? next : null;
       } catch {
         return null;
       }
     },
 
     readSave: () => read(saveKey),
-    writeSave: (save) => write(saveKey, save),
+    writeSave: (save) => writeFirst(saveKey, save),
   };
 }
 

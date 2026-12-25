@@ -254,8 +254,8 @@ test('save: format 1 (no pieces) comes up to 2 with all it had; one from a newer
 });
 
 // A localStorage for the tests: takes `keys` as they are found on a device; `full` refuses
-// every write, as a full one does.
-function fakeStorage(keys = {}) {
+// every write, as a full one does, and `room` is how many characters fit in all.
+function fakeStorage(keys = {}, room = Infinity) {
   const values = new Map(Object.entries(keys).map(([key, value]) => [key, JSON.stringify(value)]));
   return {
     full: false,
@@ -263,7 +263,8 @@ function fakeStorage(keys = {}) {
     key: (i) => [...values.keys()][i] ?? null,
     getItem: (key) => values.get(key) ?? null,
     setItem(key, value) {
-      if (this.full) throw new Error('full');
+      const others = [...values].reduce((sum, [other, text]) => sum + (other === key ? 0 : text.length), 0);
+      if (this.full || others + value.length > room) throw new Error('full');
       values.set(key, value);
     },
     removeItem: (key) => { values.delete(key); },
@@ -313,6 +314,39 @@ test('store: full or off, the game plays and an edited copy is not lost', () => 
   equal([store.writeSave({}), store.keep(map('x', 1)), store.hasKept], [false, false, false]);
   const off = createStore('games/x/', null);
   equal([off.choose(map('town', 1)).title, off.readSave(), off.writeSave({})], ['town', null, false]);
+});
+
+// Projects as big as `size` of the tests' small storages take: the title makes the weight.
+const heavy = (name, size = 1) => map(name.padEnd(10000 * size, '.'), 1);
+const names = (projects) => projects.map((p) => p.title.replaceAll('.', '')).join(' ');
+const keptIn = (storage) => names(JSON.parse(storage.getItem(COPY + '-kept')) ?? []);
+const copyIn = (storage) => names([JSON.parse(storage.getItem(COPY))]);
+test('store: with no room for all, the oldest kept projects give way to the one that leaves', () => {
+  const storage = fakeStorage({}, 35000);
+  const store = createStore('games/x/', storage);
+  equal(['a', 'b', 'c', 'd'].map((name) => store.keep(heavy(name))), [true, true, true, true]);
+  equal(keptIn(storage), 'b c d');
+  equal([store.keep(heavy('e', 2)), keptIn(storage)], [true, 'd e']);
+  equal([store.keep(heavy('huge', 4)), keptIn(storage)], [false, 'd e'], 'not even alone: nothing changes');
+});
+test('store: an edit and the save take the room of the oldest kept projects, never of the latest', () => {
+  const storage = fakeStorage({}, 35000);
+  const store = createStore('games/x/', storage);
+  for (const name of ['a', 'b', 'c']) store.keep(heavy(name));
+  equal([store.writeCopy(heavy('mine')), copyIn(storage), keptIn(storage)], [true, 'mine', 'b c']);
+  equal([store.writeSave({ step: 'x'.repeat(8000) }), keptIn(storage)], [true, 'c']);
+  store.writeSave({});
+  store.keep(heavy('d'));
+  equal([store.writeCopy(heavy('bigger', 3)), copyIn(storage), keptIn(storage)], [false, 'mine', 'c d'], 'no use: nothing changes');
+});
+test('store: going back to the previous project keeps this one, or doesn\'t go', () => {
+  const storage = fakeStorage({}, 25000);
+  const store = createStore('games/x/', storage);
+  store.keep(heavy('a'));
+  store.keep(heavy('b'));
+  equal(store.previous(heavy('huge', 3)), null);
+  equal(keptIn(storage), 'a b');
+  equal([names([store.previous(heavy('mine', 2))]), keptIn(storage)], ['b', 'mine']);
 });
 
 test('tiles: every tile is 16 × 16, in the palette', () => {

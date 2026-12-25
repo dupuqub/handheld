@@ -182,15 +182,17 @@ how**.
   picked one on the cursor's cell (the hero: the start, and the player with it; a door: a
   new one, leading nowhere), B takes a door away. The hand (C) on a door opens its sheet,
   the scenes it may lead to: picking one goes there, A (or a click) marks the arrival cell
-  and comes back, B cancels. Only a cell where the hero can be is taken: elsewhere the cursor
-  is red (and a door whose arrival was later blocked or erased does nothing). Doors are marked in Actors (blue: leads somewhere; red:
+  and comes back, B cancels. The hero and an arrival go only on a cell where the hero can be:
+  elsewhere the cursor is red (and a door whose arrival was later blocked or erased does nothing). Doors are marked in Actors (blue: leads somewhere; red:
   nowhere), and with the cursor on one the hints say where it leads.
   Then a small button for the whole project: **Export project** (on a phone the share
   sheet, elsewhere a download of `<game>-project.json`, laid out like the cartridge's own
   file by `projectText()`: one map row per line), **Import project** (a file takes the
   project's place) and, once a project has left the game (an import, a newer map), **Back to
   the previous project**: the last one comes back and this one is kept in its turn (the last
-  5: `store.js`).
+  5, fewer when the device's storage is full: `store.js`). When there is no room to keep this
+  one, Import asks first and Back to the previous says no. Picked with A, all three happen as
+  A is let go: browsers open files and the share sheet only right after a touch ends.
 - footer, one row: the part's material (terrain: the ground; blockade: solid / veil; buildings: the piece, with its picture; the bucket turns a
   joined group of one piece into another, a red roof into a blue one) | the tools, a light face each with its real button and an
   icon: **A pencil · B eraser · C bucket** (in Actors, where nothing is filled, C is a **hand**: on the hero it opens who plays; later it opens a thing's sheet, like a door's destination), then **D**: held, it turns L and R into
@@ -242,6 +244,7 @@ switching scenes was tried and removed; C reaching the header was tried and remo
 Leaving returns to wherever the player is. Edits go to the player's own copy of the
 project, `localStorage['poketo-project-v1:games/<id>/']` (there is one only after an edit), played from then on; the
 cartridge's `project.json` stays the copy the game came with (restoring it: to come).
+While the device has no room for them, the header says that the map is not being saved.
 Still missing: the right stick as a mouse, panning with touch, undo.
 
 ## Save

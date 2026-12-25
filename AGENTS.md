@@ -72,7 +72,8 @@ at phone sizes.
 - A cartridge is a page in `games/<id>/`, listed in `games/list.json`, with
   `games/<id>/info.json` for the Library. The console boots with no cartridge into the
   system menu (Poketo page); games are picked in the Library (SYSTEM → Library, `page 'library'`/`'game'` in js/system.js); Play swaps the
-  iframe (`cartridge.load`), with no reload. It runs in an iframe on the screen and talks to the console only through
+  iframe (`cartridge.load`), with no reload and nothing added to the browser's history: Back
+  leaves the console. It runs in an iframe on the screen and talks to the console only through
   messages; `sdk/handheld.js` wraps them for the game.
 - On a game's page L and R, or the analog left / right, go to the previous / next cartridge of the Library (wrapping).
   `"wip": true` in info.json marks a cartridge as unfinished; it is locked (padlock, no Play)
@@ -157,7 +158,8 @@ cartridge (`"engine": 1` in its info.json). Tests: `node engine/tests/run.mjs`.
   analog keeps following its finger outside the stick. Hit areas are bigger than the caps.
 - Keyboard (defaults, remappable in SYSTEM → Settings → Keyboard, saved in
   `poketo-controls-v1`): WASD = analog; K L I J = A B C D; left / right Shift = L / R;
-  Space = PAUSE; Enter = SYSTEM.
+  Space = PAUSE; Enter = SYSTEM. A remapped key is saved with its place on the keyboard
+  (`places`): while L or R (Shift) is held, the browser calls the 1 key "!".
 - Gamepad: the left stick and D-pad are the analog; the right stick is sent as `aim`
   with two mouse buttons, L2/L3 = left click and R2/R3 = right click (the user's choice,
   2026-12-21; Dev Mode uses it as a mouse).
@@ -177,7 +179,9 @@ cartridge (`"engine": 1` in its info.json). Tests: `node engine/tests/run.mjs`.
   at 30 steps a second (open the console as `/?debug` for a line with the scene, the cell and
   the rate); SYSTEM → Dev Mode edits it.
 - The service worker and the browser's module cache can serve old files while testing:
-  unregister the worker and clear caches, or serve on a new port.
+  unregister the worker and clear caches, or serve on a new port. A server that stops
+  answering does it too: after 4 s of silence the worker uses the files it kept, for a minute
+  or until the console starts again.
 
 ## Working with the user
 - Talks by voice (Portuguese), often while doing something else (often gaming). Keep

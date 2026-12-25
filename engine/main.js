@@ -134,7 +134,7 @@ function saveCopySoon() {
 function saveCopy() {
   clearTimeout(copyTimer);
   copyTimer = null;
-  store.writeCopy(project);
+  editor.showSaved(store.writeCopy(project));
 }
 addEventListener('pagehide', () => { if (copyTimer !== null) saveCopy(); });   // an edit still waiting
 

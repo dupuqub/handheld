@@ -5,6 +5,9 @@
 // Every control but the analog: four face buttons, SELECT, START and the two
 // triangle buttons (L, R) in the corners.
 export const CAPS = ['a', 'b', 'c', 'd', 'select', 'start', 'l', 'r'];
+// The caps whose art has a gloss layer (part-<model>-<name>-gloss.png). When new art brings
+// another one, add it here and to the list in sw.js.
+export const GLOSSY = ['a', 'b', 'c', 'd'];
 const KIND = {
   analog: 'analog',
   a: 'button', b: 'button', c: 'button', d: 'button',

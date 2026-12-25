@@ -69,13 +69,19 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     pt: {
       scene: 'Cena', part: 'Parte', ground: 'Chão', piece: 'Peça',
       background: 'Fundo', terrain: 'Terreno', blockade: 'Bloqueio', buildings: 'Construções', actors: 'Atores', logic: 'Lógica',
-      paint: 'Pintar', erase: 'Apagar', fill: 'Balde', hand: 'Mão', door: 'Porta', leadsTo: 'Leva para', nowhere: 'Não leva a lugar nenhum', arrival: 'Chegada', cancel: 'Cancelar', undo: 'Desfazer', hero: 'Herói', boy: 'Menino', girl: 'Menina', project: 'Projeto', export: 'Exportar projeto', import: 'Importar projeto', previous: 'Voltar ao projeto anterior', importFailed: 'Esse arquivo não é um projeto que esta versão lê.', open: 'Abrir', choose: 'Escolher', close: 'Fechar',
+      paint: 'Pintar', erase: 'Apagar', fill: 'Balde', hand: 'Mão', door: 'Porta', leadsTo: 'Leva para', nowhere: 'Não leva a lugar nenhum', arrival: 'Chegada', cancel: 'Cancelar', undo: 'Desfazer', hero: 'Herói', boy: 'Menino', girl: 'Menina', project: 'Projeto', export: 'Exportar projeto', import: 'Importar projeto', previous: 'Voltar ao projeto anterior', importFailed: 'Esse arquivo não é um projeto que esta versão lê.',
+      notSaved: 'O mapa não está sendo salvo neste aparelho. Exporte o projeto para não perder.',
+      importLoses: 'Não há espaço neste aparelho para guardar o projeto atual: se você importar, ele se perde. Importar mesmo assim?',
+      previousFailed: 'Não deu para voltar: não há espaço neste aparelho para guardar o projeto atual.', open: 'Abrir', choose: 'Escolher', close: 'Fechar',
       solid: 'Sólido', veil: 'Véu', block: 'Bloquear', free: 'Liberar', zoom: 'Zoom',
     },
     en: {
       scene: 'Scene', part: 'Part', ground: 'Ground', piece: 'Piece',
       background: 'Background', terrain: 'Terrain', blockade: 'Blockade', buildings: 'Buildings', actors: 'Actors', logic: 'Logic',
-      paint: 'Paint', erase: 'Erase', fill: 'Bucket', hand: 'Hand', door: 'Door', leadsTo: 'Leads to', nowhere: 'Leads nowhere', arrival: 'Arrival', cancel: 'Cancel', undo: 'Undo', hero: 'Hero', boy: 'Boy', girl: 'Girl', project: 'Project', export: 'Export project', import: 'Import project', previous: 'Back to the previous project', importFailed: 'That file is not a project this version reads.', open: 'Open', choose: 'Choose', close: 'Close',
+      paint: 'Paint', erase: 'Erase', fill: 'Bucket', hand: 'Hand', door: 'Door', leadsTo: 'Leads to', nowhere: 'Leads nowhere', arrival: 'Arrival', cancel: 'Cancel', undo: 'Undo', hero: 'Hero', boy: 'Boy', girl: 'Girl', project: 'Project', export: 'Export project', import: 'Import project', previous: 'Back to the previous project', importFailed: 'That file is not a project this version reads.',
+      notSaved: 'The map is not being saved on this device. Export the project so you do not lose it.',
+      importLoses: 'There is no room on this device to keep the current project: if you import, it is lost. Import anyway?',
+      previousFailed: 'Could not go back: there is no room on this device to keep the current project.', open: 'Open', choose: 'Choose', close: 'Close',
       solid: 'Solid', veil: 'Veil', block: 'Block', free: 'Free', zoom: 'Zoom',
     },
   });
@@ -103,7 +109,10 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   header.className = 'dev';
   const top = document.createElement('div');
   top.className = 'row';
-  header.append(top);
+  const notice = document.createElement('div');   // while the edits can't be saved (showSaved)
+  notice.className = 'row notice';
+  notice.hidden = true;
+  header.append(top, notice);
   const groundTab = document.createElement('footer');   // the material and the tools
   groundTab.className = 'ground-tab';
   document.body.append(header, groundTab);
@@ -142,7 +151,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   const blockMenu = createDropdown({ className: 'ground', label: () => t('blockade'), onToggle: () => hints(), onPick: (kind) => { blockKind = kind; if (tool === 'eraser') tool = 'brush'; texts(); render(); } });
   // Buildings: the kit's pieces (pieces.js), each with its picture.
   const pieceMenu = createDropdown({ className: 'ground', label: () => t('piece'), onToggle: () => hints(), onPick: (name) => { piece = name; if (tool === 'eraser') tool = 'brush'; texts(); render(); } });
-  const projectMenu = createDropdown({ className: 'project', label: () => t('project'), onToggle: () => hints(), icon: ICONS.project, onPick: (action) => ({ export: exportProject, import: () => importInput.click(), previous: previousProject })[action]() });
+  const projectMenu = createDropdown({ className: 'project', label: () => t('project'), onToggle: () => hints(), icon: ICONS.project, onPick: (action) => whenLetGo({ export: exportProject, import: () => importInput.click(), previous: previousProject }[action]) });
   top.append(sceneMenu.root, partMenu.root, projectMenu.root);
   const importInput = document.createElement('input');
   importInput.type = 'file';
@@ -154,6 +163,14 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     if (file) file.text().then(importProject);
   };
   header.append(importInput);
+  // Runs `action` when A is let go, or at once if A isn't what picked it (a tap, a click).
+  // Browsers open files and the share sheet only for a touch that has just ended: when A goes
+  // down on the screen, the last one may be long gone.
+  let onLetGo = null;
+  function whenLetGo(action) {
+    if (Handheld.state.a) onLetGo = action;
+    else action();
+  }
   // Actors: the hero for now. Picking one changes who plays; A puts the hero (where a new
   // game begins) on the cursor's cell.
   const heroMenu = createDropdown({ className: 'ground', label: () => t('hero'), onToggle: () => hints(), onPick: (look) => {
@@ -310,6 +327,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   const openMenu = () => menus.find((menu) => menu.isOpen) ?? null;
 
   function texts() {
+    notice.textContent = t('notSaved');
     sceneMenu.set(project.scenes.map((scene) => ({ value: scene.id, label: scene.name })), sceneId);
     const actions = store.hasKept ? ['export', 'import', 'previous'] : ['export', 'import'];
     projectMenu.set(actions.map((action) => ({ value: action, label: t(action) })), null);
@@ -511,8 +529,8 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
         if (changed) onChange();
         return changed;
       }
-      // A (the pencil) puts the hero on the cell.
-      const moved = using === 'brush' && history.changeStart(project, world.player, () => placeStart(project, world.player, sceneId, x, y));
+      // A (the pencil) puts the hero on the cell, if the hero can be there.
+      const moved = using === 'brush' && heroFits(x, y) && history.changeStart(project, world.player, () => placeStart(project, world.player, sceneId, x, y));
       if (moved) onChange();
       return moved;
     }
@@ -543,7 +561,8 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
-  // Import: a project file takes this one's place.
+  // Import: a project file takes this one's place. This one is kept (store.js); when it can't
+  // be, the player decides.
   function importProject(text) {
     let next;
     try {
@@ -553,7 +572,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
       alert(t('importFailed'));
       return;
     }
-    store.keep(project);
+    if (!store.keep(project) && !confirm(t('importLoses'))) return;
     replaceProject(next);
   }
   // The one before comes back (after an import, or a newer map from the cartridge), and this
@@ -561,6 +580,7 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
   function previousProject() {
     const next = store.previous(project);
     if (next) replaceProject(next);
+    else alert(t('previousFailed'));
   }
   // Another project takes this one's place. The player starts over at its start; undo starts
   // empty. It counts as new as this one, or the next visit would take it for an old map and
@@ -588,10 +608,10 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     const door = project.scenes.find((x) => x.id === arrival.from)?.actors.find((a) => a.id === arrival.door);
     goToScene(id, door?.to?.scene === id ? { x: door.to.x, y: door.to.y } : undefined);
   }
-  const canArrive = () => canEnter(AS_BUILT, scene(), cursor.x, cursor.y);
+  const heroFits = (x, y) => canEnter(AS_BUILT, scene(), x, y);
   function endArrival(mark) {
     if (!arrival) return;
-    if (mark && !canArrive()) return render();
+    if (mark && !heroFits(cursor.x, cursor.y)) return render();
     const { door, from, at } = arrival;
     arrival = null;
     if (mark) {
@@ -619,12 +639,14 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     for (const { span, lens, arrow } of zoomIcons) span.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${on ? arrow : lens}</svg>`;
   }
 
-  // Red cursor when what happens now (or next) erases, or where a door can't lead.
+  // Red cursor when what happens now (or next) erases, or where the hero can't be: a door
+  // doesn't lead there, and A doesn't put the hero there.
   function redCursor() {
-    if (arrival) return !canArrive();
-    if (stroke) return stroke.tool === 'eraser';
-    if (using === 'pad') return Boolean(Handheld.state.b);
-    return tool === 'eraser';
+    if (arrival) return !heroFits(cursor.x, cursor.y);
+    // On the console's buttons no tool is picked: A paints, and B erases while it is held.
+    const now = stroke ? stroke.tool : using !== 'pad' ? tool : Handheld.state.b ? 'eraser' : 'brush';
+    if (now === 'eraser') return true;
+    return now === 'brush' && part === 'actors' && actorKind === 'hero' && !heroFits(cursor.x, cursor.y);
   }
   function render() {
     if (!open) return;
@@ -798,6 +820,11 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     if (TOOL_OF[button]) history.end();   // A, B or C let go: the action is over
     if (button === 'd') arrows(false);
     if (open && button === 'b') render();
+    if (button === 'a' && onLetGo) {
+      const action = onLetGo;
+      onLetGo = null;
+      action();
+    }
   });
   function tick(now) {
     if (!open) return;
@@ -840,11 +867,19 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
       held = null;
       sheetDoor = null;
       arrival = null;
+      onLetGo = null;
       arrows(false);
       document.body.classList.remove('dev-mode');
       Handheld.hints([]);
     },
     render,
+    // The last edits were saved on the device (main.js saveCopy), or they couldn't be: the
+    // header says so for as long as that lasts.
+    showSaved(saved) {
+      if (notice.hidden === saved) return;
+      notice.hidden = saved;
+      render();
+    },
   };
 }
 

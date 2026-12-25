@@ -153,9 +153,28 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
   pintar; importar e desfazer trocam o herói na hora; PAUSE e SYSTEM valem durante o
   carregamento; as cores do console abrem também no menu; se um arquivo falta ao ligar, a
   tela preta diz e um toque tenta de novo; a linha de teste só aparece com `/?debug`.
-  Vistos e não mexidos: A duas vezes em Play carrega o jogo duas vezes; os 8 brilhos
-  (`-gloss.png`) que não existem dão 404 a cada início; "Pausa" escrita no CSS fica em
+  Vistos e não mexidos: "Pausa" escrita no CSS fica em
   português com o console em inglês; `bounds()` pesa em mapa grande (13 ms em 200×200).
+- **Consertos da revisão técnica** (25/12, o usuário: "fix all technical plz"):
+  - **conexão muda** (o servidor não responde nem dá erro): depois de 4 s sem chegar nada, de
+    arquivo nenhum, valem os arquivos guardados no aparelho, por 1 minuto ou até o console
+    ligar de novo (`sw.js`, v5; antes ele ficava preto, esperando). O worker só apaga os
+    caches do Poketo: os outros projetos do mesmo endereço usam o mesmo armazenamento. Só são
+    pedidos os brilhos (`-gloss.png`) que existem (`GLOSSY`, js/device.js);
+  - **Voltar do navegador**: trocar de jogo não entra mais no histórico (`show`,
+    js/cartridge.js). O Voltar sai do console, e Desligar fecha a janela também depois de jogar;
+  - **teclado**: depois de um clique no jogo ele volta para o console quando o jogo sai e ao
+    desligar. Teclas remapeadas são reconhecidas pelo lugar (`places`, js/system.js): com o
+    Shift (L / R) apertado, o navegador chama a tecla 1 de "!";
+  - **Play**: sair da página do jogo antes de o cartucho entrar (B, lados, L/R, SYSTEM)
+    cancela, e A duas vezes carrega uma vez só;
+  - **analógico direito**: solta quando o menu do sistema abre;
+  - **armazenamento cheio** (`engine/store.js`): os projetos guardados dão lugar, o mais antigo
+    primeiro. Se nem assim o mapa cabe, o cabeçalho do Dev Mode avisa enquanto durar; importar
+    pergunta antes, quando o projeto atual não tem como ser guardado;
+  - **menu do projeto com o A**: a ação acontece ao soltar, porque o navegador só abre arquivos
+    e o compartilhar logo depois de um toque que terminou;
+  - **herói no Dev Mode**: só é posto onde pode ficar (cursor vermelho no resto).
 - **Save das árvores e pedras** (22/12, o passo antes dos golpes): o save (formato 2) guarda,
   por célula, a peça que era e o que está lá agora: árvore cortada é toco, pedra quebrada é
   nada, e a célula dela fica livre para andar (`engine/cells.js`). O mapa do Dev Mode não
@@ -233,6 +252,9 @@ engine; `"engine": 1` e `"wip": true` no info.json; é onde se testa a engine e 
 
 ## Coisas que não foram verificadas
 
+- Consertos da revisão técnica (25/12): testados no Chrome (toque, teclado e gamepad simulados)
+  e no WebKitGTK, que tem o motor do Safari. Faltam um celular de verdade (o Voltar do Android,
+  importar e exportar com o A), um controle real, o Safari e o Firefox.
 - L2/L3 e R2/R3 como cliques (21/12): testado só simulando as mensagens; falta o controle real.
 
 - Eu (agente) não testei nada em celular ou controle físico. O usuário usou um controle real

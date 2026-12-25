@@ -6,7 +6,7 @@ import { createSystem } from './system.js';
 // an image generator, see art/README.md): this code only places, paints and
 // moves those layers.
 
-import { buildDevice, drawShell, fitDevice, CAPS } from './device.js';
+import { buildDevice, drawShell, fitDevice, CAPS, GLOSSY } from './device.js';
 import { loadImage, tint, placeWells } from './art.js';
 import { createInput } from './input.js';
 import { loadSettings, saveSettings, createCustomizer } from './custom.js';
@@ -45,8 +45,9 @@ function loadModel(o) {
     loadImage(`${LAYERS}body-${o}-plastic.png`),
     loadImage(`${LAYERS}body-${o}-fixed.png`),
     ...CAPS.map((name) => loadImage(`${LAYERS}part-${o}-${name}.png`)),
-    // Gloss layers are optional: not every art set has them.
-    ...CAPS.map((name) => loadImage(`${LAYERS}part-${o}-${name}-gloss.png`).catch(() => null)),
+    // Ask only for the gloss layers there are: the start waits for each answer, and sw.js,
+    // which doesn't let a dead connection hold it, knows only files that exist.
+    ...CAPS.map((name) => (GLOSSY.includes(name) ? loadImage(`${LAYERS}part-${o}-${name}-gloss.png`).catch(() => null) : null)),
   ]).then(([plastic, fixed, ...rest]) => ({
     plastic,
     fixed,
